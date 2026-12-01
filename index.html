@@ -97,7 +97,6 @@
           </div>
         </div>
 
-        <!-- Khu vực sát tab Thành viên đăng nhập (User): Trung Tâm Quản Trị Admin + Đăng nhập / Thoát User -->
         <div id="navUserAdminZone" class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="navBtn-admin" onclick="switchMainView('admin')" class="nav-pill hidden px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-300 hover:bg-amber-500/15 border border-amber-500/40 whitespace-nowrap cursor-pointer">
             👑 Trung Tâm Quản Trị Admin
@@ -597,7 +596,6 @@
 
   <script>
     const STORAGE_KEY = 'lunch_app_state_v2026_12';
-    // Tách cấu hình thanh toán (STK, MoMo) khỏi mã nguồn & tách khỏi dữ liệu đồng bộ chung
     const LOCAL_PAYMENT_CONFIG_KEY = 'lunch_app_local_payment_cfg_v1';
 
     const DEFAULT_MEMBERS = [
@@ -1271,8 +1269,7 @@
         ...list.map(x => `- ${x.dishName}: ${x.qty}`),
         `Tổng cộng: ${totalMeals} phần`
       ];
-      document.getElementById('summaryPreviewBox').textContent = lines.join('
-');
+      document.getElementById('summaryPreviewBox').textContent = lines.join('\n');
     }
 
     function copySummary() {
@@ -1285,8 +1282,7 @@
         `THỰC ĐƠN HÔM NAY (${getTodayVN()}):`,
         ...state.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)
       ];
-      navigator.clipboard?.writeText(lines.join('
-')).then(() => alert('Đã copy thực đơn Zalo!'));
+      navigator.clipboard?.writeText(lines.join('\n')).then(() => alert('Đã copy thực đơn Zalo!'));
     }
 
     function handleQuickAddOrder(e) {
