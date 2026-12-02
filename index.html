@@ -18,51 +18,48 @@
 </head>
 <body class="bg-[#17253B] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- MÀN HÌNH ĐĂNG NHẬP BẮT BUỘC KHI CHƯA CÓ PHIÊN -->
+  <!-- MÀN HÌNH ĐĂNG NHẬP TỐI GIẢN KHI CHƯA CÓ PHIÊN HỢP LỆ -->
   <div id="gateLoginScreen" class="fixed inset-0 z-40 bg-[#0E1726] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 my-auto">
       <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
         <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xl">🍱</div>
         <div>
           <h1 class="text-lg font-extrabold text-slate-900">Cơm Trưa Nội Bộ</h1>
-          <p class="text-xs text-slate-500">Đăng nhập để mở khóa thực đơn & đồng bộ Real-time</p>
+          <p class="text-xs text-slate-500">Đăng nhập thành viên để mở khóa thực đơn</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-        <button type="button" id="gateTabMember" onclick="switchGateMode('member')" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs cursor-pointer">👤 Thành viên</button>
-        <button type="button" id="gateTabAdmin" onclick="switchGateMode('admin')" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer">🔐 Quản trị Admin</button>
+      <form id="gateMemberForm" onsubmit="submitGateMemberLogin(event)" class="space-y-4">
+        <div>
+          <label for="gateMemberNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">Họ và tên thành viên</label>
+          <input
+            type="text"
+            id="gateMemberNameInput"
+            oninput="clearGateLoginError()"
+            placeholder="VD: Nguyễn Văn An hoặc An Nguyễn Văn"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" id="gateRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+          <span>Lưu cho lần đăng nhập sau</span>
+        </label>
+
+        <p id="gateLoginError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer">
+          Đăng nhập
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>Quản trị viên hệ thống?</span>
+        <button type="button" onclick="openAdminLoginFromGate()" class="font-bold text-amber-600 hover:text-amber-700 cursor-pointer">
+          🔐 Đăng nhập Admin
+        </button>
       </div>
-
-      <!-- Form đăng nhập Thành viên: Cách 1 chọn danh sách + Cách 2 nhập tên trực tiếp -->
-      <form id="gateMemberForm" onsubmit="submitGateMemberLogin(event)" class="space-y-3.5">
-        <div>
-          <label for="gateMemberSelect" class="block text-xs font-bold text-slate-700 mb-1">Cách 1 – Chọn từ danh sách thành viên</label>
-          <select id="gateMemberSelect" onchange="onGateSelectChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900"></select>
-        </div>
-
-        <div class="relative flex items-center py-0.5">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="px-2.5 text-[11px] font-bold uppercase text-slate-400">Hoặc</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
-
-        <div>
-          <label for="gateMemberDirectInput" class="block text-xs font-bold text-slate-700 mb-1">Cách 2 – Điền tên trực tiếp (tự thêm nếu chưa có)</label>
-          <input type="text" id="gateMemberDirectInput" oninput="onGateDirectInput()" placeholder="Nhập họ tên của bạn..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900" />
-        </div>
-
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer">Đăng nhập & Vào Thực Đơn</button>
-      </form>
-
-      <!-- Form đăng nhập Admin -->
-      <form id="gateAdminForm" onsubmit="submitGateAdminLogin(event)" class="hidden space-y-3">
-        <div>
-          <label for="gateAdminPassInput" class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu Admin</label>
-          <input type="password" id="gateAdminPassInput" required placeholder="Nhập mật khẩu Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900" />
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Đăng nhập Admin</button>
-      </form>
     </div>
   </div>
 
@@ -122,10 +119,10 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="navBtn-admin" onclick="switchMainTab('admin')" class="nav-pill hidden px-3.5 py-2 rounded-xl text-sm font-bold text-amber-300 bg-amber-500/10 border-2 border-amber-500/40 hover:bg-amber-500/20 whitespace-nowrap cursor-pointer">👑 Quản Trị Admin</button>
-            <button type="button" id="navMemberSessionBtn" onclick="handleMemberAuthClick()" class="px-3.5 py-2 rounded-xl text-sm font-bold text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 whitespace-nowrap cursor-pointer">
-              👤 <span id="navMemberSessionLabel">Đăng nhập User</span>
-            </button>
-            <button type="button" id="navMemberLogoutBtn" onclick="logoutMemberSession()" class="hidden px-3 py-2 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 whitespace-nowrap cursor-pointer">🚪 Thoát User</button>
+            <span id="navMemberBadge" class="hidden px-3.5 py-2 rounded-xl text-sm font-bold text-sky-200 bg-sky-500/15 border border-sky-400/40 whitespace-nowrap">
+              👤 <span id="navMemberSessionLabel"></span>
+            </span>
+            <button type="button" id="navMemberLogoutBtn" onclick="logoutMemberSession()" class="hidden px-3 py-2 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 whitespace-nowrap cursor-pointer">🚪 Thoát</button>
           </div>
         </div>
       </div>
@@ -411,15 +408,22 @@
                 </div>
               </div>
 
+              <!-- QUẢN LÝ THÀNH VIÊN + NÚT GẠT BẬT/TẮT QUYỀN ĐĂNG NHẬP -->
               <div id="adminSec-members" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between">
                   <h3 class="text-sm sm:text-base font-bold text-slate-900">👥 Quản lý thành viên</h3>
+                  <span class="text-xs text-slate-500">Nút gạt Bật/Tắt quyền đăng nhập</span>
                 </div>
-                <form onsubmit="addMemberFromAdmin(event)" class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2">
+                <form onsubmit="addMemberFromAdmin(event)" class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                   <input type="text" id="newMemberName" required placeholder="Họ tên thành viên mới *" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm" />
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input type="checkbox" id="newMemberCanLogin" checked class="sr-only peer" />
+                    <div class="w-10 h-5 bg-slate-300 peer-checked:bg-emerald-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition peer-checked:translate-x-5"></div>
+                    <span class="text-xs font-bold text-slate-700">Cho phép đăng nhập</span>
+                  </label>
                   <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
                 </form>
-                <div id="adminMembersManageList" class="max-h-72 overflow-y-auto divide-y divide-slate-200 bg-white rounded-xl border border-slate-200"></div>
+                <div id="adminMembersManageList" class="max-h-80 overflow-y-auto divide-y divide-slate-200 bg-white rounded-xl border border-slate-200"></div>
               </div>
             </div>
 
@@ -483,21 +487,6 @@
       <form onsubmit="submitAdminLogin(event)" class="space-y-3">
         <input type="password" id="adminLoginInput" required placeholder="Nhập mật khẩu Admin" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Đăng nhập</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="memberLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('memberLoginModal')">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold">👤 Thành viên đăng nhập / Thoát</h3><button type="button" onclick="closeModal('memberLoginModal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button></div>
-      <div id="memberCurrentSessionBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 flex items-center justify-between gap-2">
-        <div class="text-xs text-sky-900">Đang đăng nhập: <strong id="modalCurrentMemberName">--</strong></div>
-        <button type="button" onclick="logoutMemberSession()" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white cursor-pointer">Thoát</button>
-      </div>
-      <form onsubmit="submitMemberLogin(event)" class="space-y-3">
-        <select id="memberLoginSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium"></select>
-        <input type="text" id="memberLoginDirectInput" placeholder="Hoặc nhập tên mới..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold cursor-pointer">Đăng nhập thành viên</button>
       </form>
     </div>
   </div>
@@ -668,13 +657,14 @@
       adminPass: '123456',
       adminDisplayName: 'Admin',
       currentMember: '',
+      rememberMe: true,
       currentView: 'menu',
       // Dữ liệu chung (đồng bộ Real-time qua Firebase)
       isLocked: false,
       menuPublished: true,
       kitchenStatus: 'pending',
       priceRules: { normal: 40000, noRice: 30000, special: 42000 },
-      members: DEFAULT_MEMBERS.map((name, i) => ({ id: 'u_' + (i + 1), name, debt: 0 })),
+      members: DEFAULT_MEMBERS.map((name, i) => ({ id: 'u_' + (i + 1), name, debt: 0, canLogin: true })),
       menuItems: DEFAULT_MENU.map(m => ({ ...m })),
       orders: [],
       paymentLogs: []
@@ -687,6 +677,7 @@
     let lastKitchenSummaryText = '';
     let dbRef = null;
     let isFirebaseReady = false;
+    let hasReceivedCloudSnapshot = false;
 
     const $ = id => document.getElementById(id);
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -728,15 +719,59 @@
       return base;
     }
 
+    // Chuẩn hóa chuỗi và tách tokens để so khớp linh hoạt thứ tự từ (Họ + Tên lót + Tên / Tên + Họ + Tên lót)
+    function normalizeForTokenMatch(raw) {
+      return String(raw || '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function getSortedTokensKey(raw) {
+      const norm = normalizeForTokenMatch(raw);
+      if (!norm) return '';
+      return norm.split(' ').filter(Boolean).sort().join(' ');
+    }
+
+    function findMemberByFlexibleName(inputName) {
+      const targetKey = getSortedTokensKey(inputName);
+      if (!targetKey) return null;
+      return state.members.find(m => getSortedTokensKey(m.name) === targetKey) || null;
+    }
+
+    // Kiểm tra quyền truy cập của thành viên hiện tại; nếu bị Admin tắt quyền thì đẩy ra màn hình đăng nhập
+    function validateCurrentMemberAccess() {
+      if (!isMemberLoggedIn()) return true;
+      if (isFirebaseReady && !hasReceivedCloudSnapshot) return true;
+      const matched = findMemberByFlexibleName(state.currentMember);
+      if (!matched) {
+        state.currentMember = '';
+        savePersonalSession();
+        showGateError('Tên thành viên không tồn tại, vui lòng kiểm tra lại');
+        return false;
+      }
+      if (matched.canLogin === false) {
+        state.currentMember = '';
+        savePersonalSession();
+        showGateError('Tài khoản hiện đang bị khóa quyền đăng nhập');
+        return false;
+      }
+      state.currentMember = matched.name;
+      return true;
+    }
+
     // Lưu phiên đăng nhập cá nhân vào localStorage
     function savePersonalSession() {
       enforceMemberLock();
       try {
+        const shouldPersistMember = Boolean(state.rememberMe && state.currentMember);
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
           isAdmin: Boolean(state.isAdmin),
           adminPass: state.adminPass || '123456',
           adminDisplayName: state.adminDisplayName || 'Admin',
-          currentMember: state.currentMember || '',
+          currentMember: shouldPersistMember ? state.currentMember : '',
+          rememberMe: Boolean(state.rememberMe),
           currentView: state.currentView || 'menu'
         }));
       } catch (e) {}
@@ -751,7 +786,8 @@
           state.isAdmin = Boolean(s.isAdmin);
           if (s.adminPass) state.adminPass = String(s.adminPass);
           if (s.adminDisplayName) state.adminDisplayName = String(s.adminDisplayName);
-          state.currentMember = String(s.currentMember || '');
+          state.rememberMe = s.rememberMe !== undefined ? Boolean(s.rememberMe) : true;
+          state.currentMember = state.rememberMe ? String(s.currentMember || '') : '';
           state.currentView = String(s.currentView || 'menu');
         }
         enforceMemberLock();
@@ -764,7 +800,12 @@
         menuPublished: Boolean(state.menuPublished),
         kitchenStatus: state.kitchenStatus || 'pending',
         priceRules: { normal: 40000, noRice: 30000, special: 42000, ...(state.priceRules || {}) },
-        members: Array.isArray(state.members) ? state.members : [],
+        members: Array.isArray(state.members) ? state.members.map(m => ({
+          id: m.id,
+          name: m.name,
+          debt: Number(m.debt) || 0,
+          canLogin: m.canLogin !== false
+        })) : [],
         menuItems: Array.isArray(state.menuItems) ? state.menuItems : [],
         orders: Array.isArray(state.orders) ? state.orders : [],
         paymentLogs: Array.isArray(state.paymentLogs) ? state.paymentLogs : []
@@ -777,9 +818,14 @@
       state.menuPublished = data.menuPublished !== undefined ? Boolean(data.menuPublished) : true;
       state.kitchenStatus = data.kitchenStatus || 'pending';
       state.priceRules = { normal: 40000, noRice: 30000, special: 42000, ...(data.priceRules || {}) };
-      state.members = Array.isArray(data.members) && data.members.length
+      const rawMembers = Array.isArray(data.members) && data.members.length
         ? data.members
-        : DEFAULT_MEMBERS.map((name, i) => ({ id: 'u_' + (i + 1), name, debt: 0 }));
+        : DEFAULT_MEMBERS.map((name, i) => ({ id: 'u_' + (i + 1), name, debt: 0, canLogin: true }));
+      state.members = rawMembers.map(m => ({
+        ...m,
+        debt: Number(m.debt) || 0,
+        canLogin: m.canLogin !== false
+      }));
       state.menuItems = Array.isArray(data.menuItems) ? data.menuItems : [];
       state.orders = Array.isArray(data.orders) ? data.orders : [];
       state.paymentLogs = Array.isArray(data.paymentLogs) ? data.paymentLogs : [];
@@ -819,14 +865,15 @@
         isFirebaseReady = true;
 
         onValue(dbRef, snapshot => {
+          hasReceivedCloudSnapshot = true;
           const val = snapshot.val();
           if (!val) {
-            // Khởi tạo node lần đầu trên Firebase nếu đang trống
             set(dbRef, buildSharedCloudData()).catch(() => {});
             renderAll();
             return;
           }
           applyCloudSnapshot(val);
+          validateCurrentMemberAccess();
           renderAll();
         }, error => {
           console.error('Lỗi onValue:', error);
@@ -918,32 +965,18 @@
       setText('syncMomoSummary', securePaymentVault.momoPhone ? maskSecret(securePaymentVault.momoPhone) : 'Chưa cấu hình');
     }
 
-    // Đăng nhập 2 cách: chọn từ danh sách hoặc điền tên trực tiếp (tự thêm vào danh sách nếu chưa có)
-    function ensureMemberInSharedList(name) {
-      const clean = String(name || '').trim();
-      if (!clean) return '';
-      const existing = state.members.find(m => m.name.toLowerCase() === clean.toLowerCase());
-      if (existing) return existing.name;
-      state.members.push({ id: uid('u'), name: clean, debt: 0 });
-      return clean;
+    function showGateError(msg) {
+      const el = $('gateLoginError');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
     }
 
-    function switchGateMode(mode) {
-      const isAdminMode = mode === 'admin';
-      setHidden('gateMemberForm', isAdminMode);
-      setHidden('gateAdminForm', !isAdminMode);
-      const mBtn = $('gateTabMember');
-      const aBtn = $('gateTabAdmin');
-      if (mBtn) mBtn.className = `py-2 rounded-lg text-xs sm:text-sm font-bold cursor-pointer ${!isAdminMode ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
-      if (aBtn) aBtn.className = `py-2 rounded-lg text-xs sm:text-sm font-bold cursor-pointer ${isAdminMode ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
-    }
-
-    function onGateSelectChange() {
-      if (($('gateMemberSelect')?.value || '').trim()) setVal('gateMemberDirectInput', '');
-    }
-
-    function onGateDirectInput() {
-      if (($('gateMemberDirectInput')?.value || '').trim()) setVal('gateMemberSelect', '');
+    function clearGateLoginError() {
+      const el = $('gateLoginError');
+      if (!el) return;
+      el.textContent = '';
+      el.classList.add('hidden');
     }
 
     function renderGateScreen() {
@@ -951,27 +984,44 @@
       setHidden('gateLoginScreen', unlocked);
       setHidden('appShell', !unlocked);
       if (!unlocked) {
-        const curSel = $('gateMemberSelect')?.value || '';
-        setHtml('gateMemberSelect', '<option value="">-- Chọn tên thành viên --</option>' +
-          state.members.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === curSel ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join(''));
+        const remEl = $('gateRememberCheckbox');
+        if (remEl) remEl.checked = Boolean(state.rememberMe);
       }
     }
 
     function submitGateMemberLogin(e) {
       e.preventDefault();
-      const typed = ($('gateMemberDirectInput')?.value || '').trim();
-      const picked = ($('gateMemberSelect')?.value || '').trim();
-      const rawName = typed || picked;
-      if (!rawName) return alert('Vui lòng chọn tên trong danh sách hoặc nhập tên của bạn!');
+      clearGateLoginError();
+      const rawInput = ($('gateMemberNameInput')?.value || '').trim();
+      if (!rawInput) {
+        showGateError('Tên thành viên không tồn tại, vui lòng kiểm tra lại');
+        return;
+      }
 
-      const finalName = ensureMemberInSharedList(rawName);
-      state.currentMember = finalName;
+      const matched = findMemberByFlexibleName(rawInput);
+      if (!matched) {
+        showGateError('Tên thành viên không tồn tại, vui lòng kiểm tra lại');
+        return;
+      }
+
+      if (matched.canLogin === false) {
+        showGateError('Tài khoản hiện đang bị khóa quyền đăng nhập');
+        return;
+      }
+
+      state.currentMember = matched.name;
       state.isAdmin = false;
+      state.rememberMe = Boolean($('gateRememberCheckbox')?.checked);
       state.currentView = 'menu';
-      setVal('gateMemberDirectInput', '');
-      saveState();
+      setVal('gateMemberNameInput', '');
+      savePersonalSession();
       switchMainTab('menu');
       renderAll();
+    }
+
+    function openAdminLoginFromGate() {
+      setVal('adminLoginInput', '');
+      openModal('adminLoginModal');
     }
 
     async function submitGateAdminLogin(e) {
@@ -983,7 +1033,7 @@
       state.currentView = 'menu';
       setVal('gateAdminPassInput', '');
       await loadSecurePaymentConfig();
-      saveState();
+      savePersonalSession();
       switchMainTab('menu');
       renderAll();
     }
@@ -1019,38 +1069,11 @@
       } else alert('Mật khẩu Admin không đúng!');
     }
 
-    function handleMemberAuthClick() {
-      setHtml('memberLoginSelect', '<option value="">-- Chọn tên thành viên --</option>' +
-        state.members.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === state.currentMember ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join(''));
-      setVal('memberLoginDirectInput', '');
-      setHidden('memberCurrentSessionBox', !isMemberLoggedIn());
-      setText('modalCurrentMemberName', state.currentMember || '--');
-      openModal('memberLoginModal');
-    }
-
     function logoutMemberSession() {
       state.currentMember = '';
       state.isAdmin = false;
       state.currentView = 'menu';
-      closeModal('memberLoginModal');
       savePersonalSession();
-      renderAll();
-    }
-
-    function submitMemberLogin(e) {
-      e.preventDefault();
-      const typed = ($('memberLoginDirectInput')?.value || '').trim();
-      const picked = ($('memberLoginSelect')?.value || '').trim();
-      const rawName = typed || picked;
-      if (!rawName) return alert('Vui lòng chọn tên hoặc nhập tên mới!');
-      const finalName = ensureMemberInSharedList(rawName);
-      state.currentMember = finalName;
-      state.isAdmin = false;
-      state.currentView = 'menu';
-      selectedDebtIds.clear();
-      closeModal('memberLoginModal');
-      saveState();
-      switchMainTab('menu');
       renderAll();
     }
 
@@ -1125,7 +1148,8 @@
         setHidden('btnAdminAuth', false);
       }
 
-      setText('navMemberSessionLabel', memberActive ? `User: ${state.currentMember}` : 'Đăng nhập User');
+      setText('navMemberSessionLabel', state.currentMember);
+      setHidden('navMemberBadge', !memberActive);
       setHidden('navMemberLogoutBtn', !memberActive);
 
       ['adminToolbar', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu', 'adminCreateMenuForm', 'btnAddMemberDebt', 'btnBulkReceive', 'btnDeleteMemberLogs', 'navBtn-detail', 'navBtn-summary', 'navBtn-payments']
@@ -1255,6 +1279,7 @@
     }
 
     function applyMenuSelection() {
+      if (!validateCurrentMemberAccess()) { renderAll(); return; }
       if (state.isLocked && !hasAdmin()) return alert('Sổ đặt cơm hôm nay đã khóa!');
       const memberName = getActiveOrdererName();
       if (!memberName) return alert('Vui lòng đăng nhập User hoặc Admin trước khi đặt món!');
@@ -1461,8 +1486,13 @@
     function renderMembersDirectory() {
       setHtml('viewMembersDirectoryGrid', state.members.map((m, i) => {
         const debt = Number(m.debt) || 0;
+        const canLogin = m.canLogin !== false;
         return `<div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50">
-          <div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">${i + 1}</span><span class="text-sm font-semibold text-slate-900">${escapeHtml(m.name)}</span></div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">${i + 1}</span>
+            <span class="text-sm font-semibold text-slate-900">${escapeHtml(m.name)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${canLogin ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${canLogin ? 'Được phép đăng nhập' : 'Khóa đăng nhập'}</span>
+          </div>
           <span class="text-xs font-bold ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${debt > 0 ? 'Nợ: ' + formatVND(debt) : 'Đã thanh toán'}</span>
         </div>`;
       }).join(''));
@@ -1509,7 +1539,7 @@
       const total = qty * price;
       state.orders.push({ id: uid('ord'), memberName, dishName, qty, price, total, createdAt: getNowTimeVN(), received: false });
       let mem = state.members.find(m => m.name.toLowerCase() === memberName.toLowerCase());
-      if (!mem) { mem = { id: uid('u'), name: memberName, debt: 0 }; state.members.push(mem); }
+      if (!mem) { mem = { id: uid('u'), name: memberName, debt: 0, canLogin: true }; state.members.push(mem); }
       mem.debt = (Number(mem.debt) || 0) + total;
       e.target.reset();
       setVal('qdQty', 1);
@@ -1628,6 +1658,15 @@
       renderAll();
     }
 
+    function toggleMemberLoginPermission(memberId, allowed) {
+      if (!hasAdmin()) return;
+      const mem = state.members.find(m => m.id === memberId);
+      if (!mem) return;
+      mem.canLogin = Boolean(allowed);
+      saveState();
+      renderAll();
+    }
+
     function renderAdminView() {
       if (!hasAdmin()) return;
       syncAdminPaymentSummary();
@@ -1636,13 +1675,23 @@
       setVal('rulePriceNoRice', state.priceRules.noRice ?? 30000);
       setVal('rulePriceSpecial', state.priceRules.special ?? 42000);
 
-      setHtml('adminMembersManageList', state.members.map(m => `<div class="p-3 flex items-center justify-between gap-2">
-        <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${escapeHtml(m.name)}</span>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="editMemberName('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer">Sửa</button>
-          <button type="button" onclick="removeMember('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
-        </div>
-      </div>`).join(''));
+      setHtml('adminMembersManageList', state.members.map(m => {
+        const enabled = m.canLogin !== false;
+        return `<div class="p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0 flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${escapeHtml(m.name)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${enabled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${enabled ? 'Bật' : 'Tắt'}</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none" title="Bật / Tắt quyền đăng nhập">
+              <input type="checkbox" ${enabled ? 'checked' : ''} onchange="toggleMemberLoginPermission('${m.id}', this.checked)" class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-300 peer-checked:bg-emerald-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition peer-checked:translate-x-5"></div>
+            </label>
+            <button type="button" onclick="editMemberName('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer">Sửa</button>
+            <button type="button" onclick="removeMember('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
+          </div>
+        </div>`;
+      }).join(''));
     }
 
     function savePriceRules() {
@@ -1682,8 +1731,10 @@
       if (!hasAdmin()) return;
       const name = ($('newMemberName')?.value || '').trim();
       if (!name) return;
-      state.members.push({ id: uid('u'), name, debt: 0 });
+      const canLogin = $('newMemberCanLogin') ? Boolean($('newMemberCanLogin').checked) : true;
+      state.members.push({ id: uid('u'), name, debt: 0, canLogin });
       setVal('newMemberName', '');
+      if ($('newMemberCanLogin')) $('newMemberCanLogin').checked = true;
       saveState();
       renderAll();
     }
@@ -1737,7 +1788,7 @@
         const riceLabel = noRice ? 'Không cơm' : 'Có cơm';
         state.orders.push({ id: uid('ord'), memberName, baseDishName: dish || 'Cơm trưa', dishName: `${dish || 'Cơm trưa'} (${riceLabel})`, withRice: !noRice, qty, price, total, createdAt: nowStr, received: false });
         let mem = state.members.find(m => m.name.toLowerCase() === memberName.toLowerCase());
-        if (!mem) { mem = { id: uid('u'), name: memberName, debt: 0 }; state.members.push(mem); }
+        if (!mem) { mem = { id: uid('u'), name: memberName, debt: 0, canLogin: true }; state.members.push(mem); }
         mem.debt = (Number(mem.debt) || 0) + total;
       });
       saveState();
@@ -1879,10 +1930,8 @@
 
     // Gắn toàn bộ handler vào window vì <script type="module"> có scope riêng
     Object.assign(window, {
-      switchGateMode, onGateSelectChange, onGateDirectInput,
-      submitGateMemberLogin, submitGateAdminLogin,
-      handleAdminAuthClick, submitAdminLogin,
-      handleMemberAuthClick, logoutMemberSession, submitMemberLogin,
+      clearGateLoginError, submitGateMemberLogin, openAdminLoginFromGate, submitGateAdminLogin,
+      handleAdminAuthClick, submitAdminLogin, logoutMemberSession,
       switchMainTab, switchMainView,
       openModal, closeModal,
       toggleDraftDish, setDraftRiceOption, stepDraftQty, cancelMenuSelection, applyMenuSelection,
@@ -1890,7 +1939,7 @@
       toggleDebtRow, toggleSelectAllDebt, receiveSingleDebt, clearMemberDebt, bulkReceiveDebt,
       copySummary, copyMenuToZalo, handleQuickAddOrder, toggleOrderReceived,
       renderPaymentsTab, undoPaymentLog, deletePaymentLog, deletePaymentLogsByMember, clearAllPaymentLogs,
-      saveAdminDisplayName, editMemberName, savePriceRules, updateSingleDishPrice,
+      saveAdminDisplayName, editMemberName, toggleMemberLoginPermission, savePriceRules,
       saveMenuItem, deleteMenuDish, addMemberFromAdmin, removeMember, changeAdminPassword,
       toggleLockBook, togglePublishMenu, sendToKitchen, resetKitchen,
       openZaloImportModal, submitZaloImport, confirmRefreshDay,
