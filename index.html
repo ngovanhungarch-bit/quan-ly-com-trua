@@ -6,7 +6,6 @@
   <title>Quản Lý Cơm Trưa Nội Bộ & Công Nợ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } };
   </script>
@@ -39,13 +38,13 @@
         <div id="adminToolbar" class="hidden flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-xl border border-white/10">
           <button type="button" onclick="openZaloImportModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-200 bg-[#15283C] hover:bg-[#1E3752] border border-sky-500/40 whitespace-nowrap cursor-pointer">📥 Import</button>
           <button type="button" onclick="openModal('refreshModal')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-[#182438] hover:bg-[#22324D] border border-[#2D3F5E] whitespace-nowrap cursor-pointer">🔄 Refresh</button>
-          <button type="button" onclick="switchMainView('admin', 'adminSec-password')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 bg-[#262118] hover:bg-[#362F22] border border-amber-500/40 whitespace-nowrap cursor-pointer">🔑 Đổi MK</button>
+          <button type="button" onclick="switchMainTab('admin', 'adminSec-password')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 bg-[#262118] hover:bg-[#362F22] border border-amber-500/40 whitespace-nowrap cursor-pointer">🔑 Đổi MK</button>
           <button type="button" onclick="toggleLockBook()" class="w-8 h-8 rounded-lg text-slate-200 hover:bg-white/15 border border-[#2D3F5E] flex items-center justify-center shrink-0 cursor-pointer" title="Khóa / Mở sổ">
             <span id="lockIcon">🔓</span>
           </button>
         </div>
 
-        <button type="button" id="topNavBtn-membersList" onclick="switchMainView('membersList')" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 whitespace-nowrap cursor-pointer">
+        <button type="button" id="topNavBtn-membersList" onclick="switchMainTab('membersList')" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border-b-2 border-transparent whitespace-nowrap cursor-pointer">
           👥 Thành viên (<span id="topHeaderMemberCount">12</span>)
         </button>
 
@@ -60,19 +59,19 @@
     <div class="bg-[#121D30] border-t border-[#22314A]">
       <div id="mainTopNavBar" class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar py-1.5">
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="navBtn-menu" onclick="switchMainView('menu')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-emerald-600 shadow-xs whitespace-nowrap cursor-pointer">📋 Thực đơn</button>
-          <button type="button" id="navBtn-debt" onclick="switchMainView('debt')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/10 whitespace-nowrap cursor-pointer">💳 Công nợ</button>
+          <button type="button" id="navBtn-menu" onclick="switchMainTab('menu')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-blue-400 border-b-2 border-blue-600 bg-white/5 whitespace-nowrap cursor-pointer">📋 Thực đơn</button>
+          <button type="button" id="navBtn-debt" onclick="switchMainTab('debt')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 border-b-2 border-transparent hover:bg-white/10 whitespace-nowrap cursor-pointer">💳 Công nợ</button>
           <div id="adminNavGroup" class="hidden flex items-center gap-1.5">
-            <button type="button" id="navBtn-summary" onclick="switchMainView('summary')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/10 whitespace-nowrap cursor-pointer">📊 Tổng hợp</button>
-            <button type="button" id="navBtn-detail" onclick="switchMainView('detail')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/10 whitespace-nowrap cursor-pointer">📝 Chi tiết</button>
-            <button type="button" id="navBtn-payments" onclick="switchMainView('payments')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <button type="button" id="navBtn-summary" onclick="switchMainTab('summary')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 border-b-2 border-transparent hover:bg-white/10 whitespace-nowrap cursor-pointer">📊 Tổng hợp</button>
+            <button type="button" id="navBtn-detail" onclick="switchMainTab('detail')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 border-b-2 border-transparent hover:bg-white/10 whitespace-nowrap cursor-pointer">📝 Chi tiết</button>
+            <button type="button" id="navBtn-payments" onclick="switchMainTab('payments')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 border-b-2 border-transparent hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
               ✅ Thanh toán <span id="paymentBadge" class="px-1.5 py-0.5 rounded-full bg-[#EF4444] text-white text-[10px] font-bold">0</span>
             </button>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="navBtn-admin" onclick="switchMainView('admin')" class="nav-pill hidden px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-300 hover:bg-amber-500/15 border border-amber-500/40 whitespace-nowrap cursor-pointer">👑 Trung Tâm Quản Trị Admin</button>
+          <button type="button" id="navBtn-admin" onclick="switchMainTab('admin')" class="nav-pill hidden px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-300 border-b-2 border-transparent hover:bg-amber-500/15 whitespace-nowrap cursor-pointer">👑 Trung Tâm Quản Trị Admin</button>
           <button type="button" id="navMemberSessionBtn" onclick="handleMemberAuthClick()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 whitespace-nowrap cursor-pointer">
             👤 <span id="navMemberSessionLabel">Đăng nhập User</span>
           </button>
@@ -196,7 +195,7 @@
           <span id="debtActivePill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-600 border border-red-100">0 đang nợ</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnAddMemberDebt" onclick="switchMainView('admin', 'adminSec-members')" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">➕ Thành viên</button>
+          <button type="button" id="btnAddMemberDebt" onclick="switchMainTab('admin', 'adminSec-members')" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">➕ Thành viên</button>
           <button type="button" id="btnBulkReceive" onclick="bulkReceiveDebt()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💰 Nhận đã chọn (<span id="bulkCount">0</span>)</button>
           <input type="text" id="debtSearchInput" oninput="renderDebtTable()" placeholder="🔍 Tìm tên..." class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm w-40" />
           <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
@@ -306,56 +305,31 @@
           <span class="text-2xl">👑</span>
           <div>
             <h2 class="font-bold text-base sm:text-lg">Trung Tâm Quản Trị Admin</h2>
-            <p class="text-xs text-white/85">Cấu hình QR & MoMo, bảng giá, thành viên & mật khẩu</p>
+            <p class="text-xs text-white/85">Cấu hình QR & MoMo (mã hóa AES-GCM), bảng giá, thành viên & mật khẩu</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="scrollToAdminSection('adminSec-paymentConfig')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-500/25 hover:bg-pink-500/40 text-pink-200 border border-pink-400/40 cursor-pointer">💳 QR & MoMo</button>
-          <button type="button" onclick="scrollToAdminSection('adminSec-pricing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-emerald-200 cursor-pointer">💲 Giá món</button>
-          <button type="button" onclick="scrollToAdminSection('adminSec-members')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">👥 Thành viên</button>
-          <button type="button" onclick="scrollToAdminSection('adminSec-password')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 cursor-pointer">🔑 Đổi MK</button>
+          <button type="button" onclick="openQrModal(null)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-500/25 hover:bg-pink-500/40 text-pink-200 border border-pink-400/40 cursor-pointer">💳 Cấu hình QR & MoMo</button>
+          <button type="button" onclick="switchMainTab('admin', 'adminSec-pricing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-emerald-200 cursor-pointer">💲 Giá món</button>
+          <button type="button" onclick="switchMainTab('admin', 'adminSec-members')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">👥 Thành viên</button>
+          <button type="button" onclick="switchMainTab('admin', 'adminSec-password')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 cursor-pointer">🔑 Đổi MK</button>
         </div>
       </div>
 
       <div class="p-5 sm:p-6 space-y-6">
-        <!-- CẤU HÌNH QR & MOMO TRÊN CÙNG + ĐỒNG BỘ -->
-        <div id="adminSec-paymentConfig" class="bg-pink-50/40 rounded-2xl border border-pink-200 p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">💳 Cấu hình chuyển khoản QR & MoMo (Đồng bộ toàn bộ mã QR)</h3>
-              <p class="text-xs text-slate-500">Lưu trên trình duyệt hiện tại và áp dụng ngay cho mọi nút QR</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="clearLocalPaymentConfig()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">Xóa cấu hình</button>
-              <button type="button" onclick="saveLocalPaymentConfig()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white cursor-pointer">💾 Lưu & Đồng bộ QR</button>
+        <!-- Tóm tắt bảo mật thông tin chuyển khoản -->
+        <div class="bg-pink-50/50 rounded-2xl border border-pink-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1 text-xs">
+            <div class="font-bold text-slate-900 flex items-center gap-1.5">🔒 Thông tin chuyển khoản VietQR & MoMo (Đã mã hóa cục bộ AES-GCM)</div>
+            <div class="text-slate-600">
+              Ngân hàng: <strong id="syncBankSummary" class="font-mono text-slate-900">--</strong> ·
+              Chủ TK: <strong id="syncOwnerSummary" class="text-slate-900">--</strong> ·
+              MoMo: <strong id="syncMomoSummary" class="font-mono text-pink-700">--</strong>
             </div>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white p-3.5 rounded-xl border border-pink-100">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Mã ngân hàng (VD: VCB, MB, TCB)</label>
-              <input type="text" id="cfgBankCode" oninput="syncPaymentPreview()" placeholder="VD: MB" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm uppercase" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Số tài khoản</label>
-              <input type="text" id="cfgAccountNo" oninput="syncPaymentPreview()" placeholder="Số tài khoản" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-mono" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Chủ tài khoản</label>
-              <input type="text" id="cfgAccountName" oninput="syncPaymentPreview()" placeholder="Họ tên chủ TK" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Số điện thoại / MoMo</label>
-              <input type="text" id="cfgMomoPhone" oninput="syncPaymentPreview()" placeholder="SĐT MoMo" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-mono" />
-            </div>
-          </div>
-
-          <div id="adminPaymentSyncedBox" class="bg-white rounded-xl border border-pink-200 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="space-y-1">
-              <div class="font-bold text-slate-800">Thông tin chuyển khoản đang đồng bộ:</div>
-              <div class="text-slate-600">Ngân hàng: <strong id="syncBankSummary" class="font-mono text-slate-900">--</strong> · Chủ TK: <strong id="syncOwnerSummary" class="text-slate-900">--</strong> · MoMo: <strong id="syncMomoSummary" class="font-mono text-pink-700">--</strong></div>
-            </div>
-            <button type="button" onclick="openQrModal(null)" class="px-3.5 py-1.5 rounded-xl font-bold bg-pink-100 hover:bg-pink-200 text-pink-800 cursor-pointer">🔍 Xem thử mã QR</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="clearSecurePaymentConfig()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">Xóa thông tin bảo mật</button>
+            <button type="button" onclick="openQrModal(null)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white cursor-pointer">💳 Mở cấu hình QR & MoMo</button>
           </div>
         </div>
 
@@ -405,9 +379,9 @@
   </main>
 
   <!-- MODALS -->
-  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('adminLoginModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold">🔐 Đăng nhập Admin</h3><button type="button" onclick="closeModal('adminLoginModal')" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">🔐 Đăng nhập Admin</h3><button type="button" onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button></div>
       <form onsubmit="submitAdminLogin(event)" class="space-y-3">
         <input type="password" id="adminLoginInput" required placeholder="Nhập mật khẩu Admin" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Đăng nhập</button>
@@ -415,9 +389,9 @@
     </div>
   </div>
 
-  <div id="memberLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+  <div id="memberLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('memberLoginModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold">👤 Thành viên đăng nhập / Thoát</h3><button type="button" onclick="closeModal('memberLoginModal')" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">👤 Thành viên đăng nhập / Thoát</h3><button type="button" onclick="closeModal('memberLoginModal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button></div>
       <div id="memberCurrentSessionBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 flex items-center justify-between gap-2">
         <div class="text-xs text-sky-900">Đang đăng nhập: <strong id="modalCurrentMemberName">--</strong></div>
         <button type="button" onclick="logoutMemberSession()" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white cursor-pointer">Thoát</button>
@@ -429,24 +403,118 @@
     </div>
   </div>
 
-  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold">💳 Thanh toán QR & MoMo</h3><button type="button" onclick="closeModal('qrModal')" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
-      <div id="qrMissingConfigNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">Chưa cấu hình tài khoản ngân hàng hoặc MoMo. Admin có thể cài đặt tại mục <strong>QR & MoMo</strong> trong Trung Tâm Quản Trị Admin.</div>
-      <div class="space-y-1.5 text-xs sm:text-sm bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-        <div class="flex justify-between"><span class="text-slate-500">Người thanh toán:</span><strong id="qrMemberName">--</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Ngân hàng / STK:</span><strong id="qrBankInfo" class="font-mono">--</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Chủ tài khoản:</span><strong id="qrAccountOwner">--</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">MoMo:</span><strong id="qrMomoInfo" class="font-mono text-pink-700">--</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Số tiền:</span><strong id="qrAmountText" class="text-rose-600 font-extrabold">0đ</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Nội dung CK:</span><strong id="qrContentText" class="font-mono">--</strong></div>
+  <!-- MODAL QR & MOMO HOÀN THIỆN 2 CỘT (md:col-span-6) -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal('qrModal')">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">💳 Thanh Toán VietQR & Ví MoMo</h3>
+          <p class="text-xs text-slate-500">Thông tin tài khoản được mã hóa cục bộ, không lưu lộ trên mã nguồn</p>
+        </div>
+        <button type="button" onclick="closeModal('qrModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
       </div>
-      <div class="flex items-center justify-center bg-white border border-slate-200 rounded-xl p-4 min-h-[180px]"><div id="qrcodeContainer"></div></div>
-      <div class="flex justify-end"><button type="button" onclick="closeModal('qrModal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Đóng</button></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        <!-- CỘT TRÁI (md:col-span-6): VietQR Config + MoMo Config -->
+        <div class="md:col-span-6 space-y-4">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-bold text-blue-700">🏦 Cấu hình VietQR</h4>
+              <span id="qrSecurityTag" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🔒 Bảo mật</span>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label for="qrBankSelect" class="block font-semibold text-slate-700 mb-1">Chọn ngân hàng</label>
+                <select id="qrBankSelect" onchange="updateVietQrPreview()" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 font-medium">
+                  <option value="MB">MB Bank (MB)</option>
+                  <option value="VCB">Vietcombank (VCB)</option>
+                  <option value="TCB">Techcombank (TCB)</option>
+                  <option value="ICB">VietinBank (ICB)</option>
+                  <option value="BIDV">BIDV (BIDV)</option>
+                  <option value="ACB">ACB (ACB)</option>
+                  <option value="TPB">TPBank (TPB)</option>
+                  <option value="VPB">VPBank (VPB)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="qrAccountInput" class="block font-semibold text-slate-700 mb-1">Số tài khoản</label>
+                <input type="password" id="qrAccountInput" autocomplete="off" oninput="updateVietQrPreview()" placeholder="Chỉ Admin mới thấy/sửa số gốc" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-900" />
+              </div>
+
+              <div>
+                <label for="qrAccountNameInput" class="block font-semibold text-slate-700 mb-1">Tên chủ tài khoản</label>
+                <input type="text" id="qrAccountNameInput" autocomplete="off" oninput="updateVietQrPreview()" placeholder="VD: NGUYEN VAN A" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white uppercase text-slate-900" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="qrAmountInput" class="block font-semibold text-slate-700 mb-1">Số tiền (VNĐ)</label>
+                  <input type="number" id="qrAmountInput" min="0" step="1000" oninput="updateVietQrPreview()" placeholder="40000" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-bold text-rose-600" />
+                </div>
+                <div>
+                  <label for="qrNoteInput" class="block font-semibold text-slate-700 mb-1">Nội dung chuyển khoản</label>
+                  <input type="text" id="qrNoteInput" oninput="updateVietQrPreview()" placeholder="COM TRUA" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-800" />
+                </div>
+              </div>
+
+              <div id="adminQrSaveGroup" class="hidden pt-1 flex items-center gap-2">
+                <button type="button" onclick="saveSecurePaymentConfig()" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer">💾 Lưu cấu hình VietQR</button>
+                <button type="button" onclick="toggleRevealAccount()" id="btnRevealAccount" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer" title="Hiện/Ẩn STK">👁️</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Khối cấu hình tương tự cho MoMo -->
+          <div class="bg-pink-50/50 rounded-xl border border-pink-200 p-4 space-y-2.5 text-xs">
+            <h4 class="text-xs sm:text-sm font-bold text-pink-700">📱 Cấu hình Ví MoMo</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="qrMomoPhoneInput" class="block font-semibold text-slate-700 mb-1">Số điện thoại MoMo</label>
+                <input type="password" id="qrMomoPhoneInput" autocomplete="off" oninput="updateVietQrPreview()" placeholder="SĐT ví MoMo" class="w-full px-3 py-2 rounded-lg border border-pink-200 bg-white font-mono" />
+              </div>
+              <div>
+                <label for="qrMomoOwnerInput" class="block font-semibold text-slate-700 mb-1">Tên chủ ví MoMo</label>
+                <input type="text" id="qrMomoOwnerInput" autocomplete="off" oninput="updateVietQrPreview()" placeholder="Tên hiển thị MoMo" class="w-full px-3 py-2 rounded-lg border border-pink-200 bg-white" />
+              </div>
+            </div>
+            <div id="adminMomoSaveGroup" class="hidden pt-1">
+              <button type="button" onclick="saveSecurePaymentConfig()" class="w-full py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-bold cursor-pointer">💾 Lưu cấu hình MoMo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI (md:col-span-6): Khung xem trước mã QR, tóm tắt & 2 nút -->
+        <div class="md:col-span-6 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col justify-between space-y-4">
+          <div class="flex flex-col items-center justify-center bg-white rounded-xl border border-slate-200 p-4 min-h-[235px]">
+            <img id="vietQrImage" alt="Mã QR thanh toán" class="hidden max-w-[210px] w-full h-auto rounded-lg" />
+            <div id="vietQrPlaceholder" class="text-center space-y-1.5 px-3">
+              <div class="text-3xl">📷</div>
+              <p class="text-xs font-semibold text-slate-600">Chưa có thông tin tài khoản để tạo mã QR</p>
+              <p class="text-[11px] text-slate-400">Admin cần nhập Ngân hàng + Số tài khoản và bấm Lưu cấu hình.</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">Ngân hàng:</span><strong id="qrSummaryBank" class="text-slate-900">--</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Số tài khoản:</span><strong id="qrSummaryAccount" class="font-mono text-slate-900">--</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Chủ tài khoản:</span><strong id="qrSummaryOwner" class="text-slate-900">--</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Ví MoMo:</span><strong id="qrSummaryMomo" class="font-mono text-pink-700">--</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Số tiền:</span><strong id="qrSummaryAmount" class="text-rose-600 font-extrabold">0đ</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Nội dung:</span><strong id="qrSummaryNote" class="font-mono text-slate-800">--</strong></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="downloadQrImage()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer">⬇️ Tải mã QR</button>
+            <button type="button" onclick="copyQrAccountNumber()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold cursor-pointer">📋 Sao chép số tài khoản</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div id="zaloImportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+  <div id="zaloImportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('zaloImportModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-bold">📥 Import danh sách Zalo</h3><button type="button" onclick="closeModal('zaloImportModal')" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
       <textarea id="zaloImportTextarea" rows="6" placeholder="Ví dụ:&#10;Minh Trang - Cơm sườn bì chả&#10;Tuấn - Cơm gà xối mỡ (x2)" class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono"></textarea>
@@ -457,7 +525,7 @@
     </div>
   </div>
 
-  <div id="refreshModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+  <div id="refreshModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('refreshModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-bold">🔄 Làm mới ngày hôm nay</h3><button type="button" onclick="closeModal('refreshModal')" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
       <p class="text-xs sm:text-sm text-slate-600">Xóa danh sách suất đặt hôm nay và đặt lại trạng thái bếp?</p>
@@ -470,7 +538,7 @@
 
   <script>
     const STORAGE_KEY = 'lunch_app_state_v2026_12';
-    const PAYMENT_CFG_KEY = 'lunch_app_local_payment_cfg_v1';
+    const SECURE_PAYMENT_KEY = 'lunch_app_secure_payment_v2';
     const DEFAULT_MEMBERS = [
       'Ngô Văn Hưng', 'Hoa Anh Đào', 'M Tuan', 'Phạm Sinh',
       'Nguyễn Thị Minh Trang', 'Đào Ngọc Minh Trang', 'Đặng Thị Trang', 'Thắng',
@@ -491,9 +559,12 @@
       priceRules: { normal: 40000, noRice: 30000, special: 42000 },
       members: [], menuItems: [], orders: [], paymentLogs: []
     };
-    let paymentCfg = { bankCode: '', accountNo: '', accountName: '', momoPhone: '' };
+
+    // Dữ liệu giải mã chỉ giữ trong RAM khi phiên hợp lệ, không lộ plaintext trong HTML/localStorage
+    let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '' };
     let draftSelection = {};
     let selectedDebtIds = new Set();
+    let currentQrUrl = '';
 
     const $ = id => document.getElementById(id);
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -503,6 +574,11 @@
     const formatVND = n => (Number(n) || 0).toLocaleString('vi-VN') + 'đ';
     const uid = p => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
     const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const maskSecret = s => {
+      const str = String(s || '').trim();
+      if (!str) return 'Chưa cấu hình';
+      return str.length <= 4 ? '****' : '*'.repeat(str.length - 4) + str.slice(-4);
+    };
 
     const getTodayVN = () => new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
     const getNowTimeVN = () => new Date().toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
@@ -515,6 +591,96 @@
         state.isAdmin = false;
         if (['admin', 'summary', 'detail', 'payments'].includes(state.currentView)) state.currentView = 'menu';
       }
+    }
+
+    // Mã hóa AES-GCM bằng Web Crypto API để bảo vệ STK & MoMo khi lưu cục bộ
+    async function deriveCryptoKey(secret, salt) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function saveSecurePaymentConfig() {
+      if (!hasAdmin()) return alert('Chỉ Admin mới có quyền lưu thông tin ngân hàng & MoMo.');
+      securePaymentVault = {
+        bankCode: ($('qrBankSelect')?.value || 'MB').trim().toUpperCase(),
+        accountNo: ($('qrAccountInput')?.value || '').trim(),
+        accountName: ($('qrAccountNameInput')?.value || '').trim().toUpperCase(),
+        momoPhone: ($('qrMomoPhoneInput')?.value || '').trim(),
+        momoOwner: ($('qrMomoOwnerInput')?.value || '').trim()
+      };
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveCryptoKey(state.adminPass + '::vietqr_vault', salt);
+        const cipher = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          key,
+          new TextEncoder().encode(JSON.stringify(securePaymentVault))
+        );
+        const payload = {
+          s: Array.from(salt),
+          iv: Array.from(iv),
+          d: Array.from(new Uint8Array(cipher)),
+          pub: {
+            bankCode: securePaymentVault.bankCode,
+            accountName: securePaymentVault.accountName,
+            maskedAcc: maskSecret(securePaymentVault.accountNo),
+            maskedMomo: maskSecret(securePaymentVault.momoPhone)
+          }
+        };
+        localStorage.setItem(SECURE_PAYMENT_KEY, JSON.stringify(payload));
+      } catch (e) {}
+      updateVietQrPreview();
+      syncAdminPaymentSummary();
+      alert('Đã mã hóa và lưu thông tin chuyển khoản an toàn.');
+    }
+
+    async function loadSecurePaymentConfig() {
+      try {
+        const raw = localStorage.getItem(SECURE_PAYMENT_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed?.s && parsed?.iv && parsed?.d && crypto?.subtle) {
+          const key = await deriveCryptoKey(state.adminPass + '::vietqr_vault', new Uint8Array(parsed.s));
+          const plain = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: new Uint8Array(parsed.iv) },
+            key,
+            new Uint8Array(parsed.d)
+          );
+          const data = JSON.parse(new TextDecoder().decode(plain));
+          securePaymentVault = {
+            bankCode: String(data.bankCode || 'MB').toUpperCase(),
+            accountNo: String(data.accountNo || ''),
+            accountName: String(data.accountName || '').toUpperCase(),
+            momoPhone: String(data.momoPhone || ''),
+            momoOwner: String(data.momoOwner || '')
+          };
+        }
+      } catch (e) {}
+      syncAdminPaymentSummary();
+    }
+
+    function clearSecurePaymentConfig() {
+      if (!hasAdmin()) return;
+      securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '' };
+      try { localStorage.removeItem(SECURE_PAYMENT_KEY); } catch (e) {}
+      syncAdminPaymentSummary();
+      updateVietQrPreview();
+      alert('Đã xóa sạch thông tin ngân hàng & MoMo.');
+    }
+
+    function syncAdminPaymentSummary() {
+      const hasAcc = Boolean(securePaymentVault.accountNo);
+      setText('syncBankSummary', hasAcc ? `${securePaymentVault.bankCode} - ${maskSecret(securePaymentVault.accountNo)}` : 'Chưa cấu hình');
+      setText('syncOwnerSummary', securePaymentVault.accountName || '--');
+      setText('syncMomoSummary', securePaymentVault.momoPhone ? maskSecret(securePaymentVault.momoPhone) : 'Chưa cấu hình');
     }
 
     function initDefaultState() {
@@ -542,52 +708,6 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function loadPaymentCfg() {
-      try {
-        const raw = localStorage.getItem(PAYMENT_CFG_KEY);
-        if (raw) {
-          const p = JSON.parse(raw);
-          paymentCfg = {
-            bankCode: String(p.bankCode || '').trim().toUpperCase(),
-            accountNo: String(p.accountNo || '').trim(),
-            accountName: String(p.accountName || '').trim(),
-            momoPhone: String(p.momoPhone || '').trim()
-          };
-        }
-      } catch (e) {}
-    }
-
-    function syncPaymentPreview() {
-      const bank = ($('cfgBankCode')?.value || '').trim().toUpperCase();
-      const acc = ($('cfgAccountNo')?.value || '').trim();
-      const owner = ($('cfgAccountName')?.value || '').trim();
-      const momo = ($('cfgMomoPhone')?.value || '').trim();
-      setText('syncBankSummary', bank && acc ? `${bank} - ${acc}` : (bank || acc || '--'));
-      setText('syncOwnerSummary', owner || '--');
-      setText('syncMomoSummary', momo || '--');
-    }
-
-    function saveLocalPaymentConfig() {
-      if (!hasAdmin()) return alert('Quyền Admin đang bị khóa khi đăng nhập thành viên.');
-      paymentCfg = {
-        bankCode: ($('cfgBankCode')?.value || '').trim().toUpperCase(),
-        accountNo: ($('cfgAccountNo')?.value || '').trim(),
-        accountName: ($('cfgAccountName')?.value || '').trim(),
-        momoPhone: ($('cfgMomoPhone')?.value || '').trim()
-      };
-      try { localStorage.setItem(PAYMENT_CFG_KEY, JSON.stringify(paymentCfg)); } catch (e) {}
-      syncPaymentPreview();
-      alert('Đã lưu và đồng bộ cấu hình QR & MoMo.');
-    }
-
-    function clearLocalPaymentConfig() {
-      if (!hasAdmin()) return alert('Quyền Admin đang bị khóa khi đăng nhập thành viên.');
-      paymentCfg = { bankCode: '', accountNo: '', accountName: '', momoPhone: '' };
-      try { localStorage.removeItem(PAYMENT_CFG_KEY); } catch (e) {}
-      renderAdminView();
-      alert('Đã xóa cấu hình QR & MoMo.');
-    }
-
     const openModal = id => $(id)?.classList.remove('hidden');
     const closeModal = id => $(id)?.classList.add('hidden');
 
@@ -604,12 +724,13 @@
       }
     }
 
-    function submitAdminLogin(e) {
+    async function submitAdminLogin(e) {
       e.preventDefault();
       if (isMemberLoggedIn()) { closeModal('adminLoginModal'); return alert('Quyền Admin đang bị khóa.'); }
       if (($('adminLoginInput')?.value || '') === state.adminPass) {
         state.isAdmin = true;
         closeModal('adminLoginModal');
+        await loadSecurePaymentConfig();
         saveState();
         renderAll();
       } else alert('Mật khẩu Admin không đúng!');
@@ -645,37 +766,43 @@
       renderAll();
     }
 
-    function switchMainView(viewName, scrollSecId) {
+    // Chuyển Tab chính (hỗ trợ cả switchMainTab và switchMainView)
+    function switchMainTab(tabName, scrollSecId) {
       enforceMemberLock();
-      if (['admin', 'summary', 'detail', 'payments'].includes(viewName) && !hasAdmin()) viewName = 'menu';
-      state.currentView = viewName;
+      if (['admin', 'summary', 'detail', 'payments'].includes(tabName) && !hasAdmin()) tabName = 'menu';
+      state.currentView = tabName;
       saveState();
       renderNavActive();
       document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
-      const target = $('viewPanel-' + viewName) || $('viewPanel-menu');
+      const target = $('viewPanel-' + tabName) || $('viewPanel-menu');
       if (target) target.classList.remove('hidden');
 
-      if (viewName === 'menu') renderMenuView();
-      else if (viewName === 'debt') renderDebtTable();
-      else if (viewName === 'membersList') renderMembersDirectory();
-      else if (viewName === 'summary') renderSummaryView();
-      else if (viewName === 'detail') renderDetailView();
-      else if (viewName === 'payments') renderPaymentsTab();
-      else if (viewName === 'admin') {
+      if (tabName === 'menu') renderMenuView();
+      else if (tabName === 'debt') renderDebtTable();
+      else if (tabName === 'membersList') renderMembersDirectory();
+      else if (tabName === 'summary') renderSummaryView();
+      else if (tabName === 'detail') renderDetailView();
+      else if (tabName === 'payments') renderPaymentsTab();
+      else if (tabName === 'admin') {
         renderAdminView();
         if (scrollSecId) $(scrollSecId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
+    const switchMainView = switchMainTab;
 
     function renderNavActive() {
       document.querySelectorAll('.nav-pill').forEach(btn => {
-        btn.classList.remove('bg-emerald-600', 'text-white', 'font-bold', 'shadow-xs');
-        btn.classList.add(btn.id === 'navBtn-admin' ? 'text-amber-300' : (btn.id === 'navBtn-membersList' ? 'text-emerald-200' : 'text-slate-300'), 'font-semibold');
+        btn.classList.remove('text-blue-400', 'text-blue-600', 'border-blue-600', 'font-bold', 'bg-white/5');
+        btn.classList.add(
+          btn.id === 'navBtn-admin' ? 'text-amber-300' : (btn.id === 'topNavBtn-membersList' ? 'text-emerald-200' : 'text-slate-300'),
+          'border-transparent',
+          'font-semibold'
+        );
       });
       const active = $('navBtn-' + state.currentView) || (state.currentView === 'membersList' ? $('topNavBtn-membersList') : null);
       if (active) {
-        active.classList.remove('text-slate-300', 'text-amber-300', 'text-emerald-200', 'font-semibold');
-        active.classList.add('bg-emerald-600', 'text-white', 'font-bold', 'shadow-xs');
+        active.classList.remove('text-slate-300', 'text-amber-300', 'text-emerald-200', 'border-transparent', 'font-semibold');
+        active.classList.add('text-blue-400', 'border-blue-600', 'font-bold', 'bg-white/5');
       }
     }
 
@@ -839,7 +966,7 @@
       renderAll();
     }
 
-    // 1. CÔNG NỢ: Tên người đặt - Còn nợ - Tổng đặt - Đã nhận - Chuyển khoản (Nhận, QR, Xóa)
+    // CÔNG NỢ: Tên người đặt - Còn nợ - Tổng đặt - Đã nhận - Chuyển khoản (Nhận, QR, Xóa)
     function renderDebtTable() {
       const canAdmin = hasAdmin();
       const kw = ($('debtSearchInput')?.value || '').trim().toLowerCase();
@@ -943,7 +1070,7 @@
       }).join(''));
     }
 
-    // 2. TỔNG HỢP: liệt kê số lượng món, món trùng ghi số
+    // TỔNG HỢP: gom món trùng tên và ghi số lượng
     function renderSummaryView() {
       if (!hasAdmin()) return;
       const map = new Map();
@@ -1017,7 +1144,7 @@
       if (ord) { ord.received = !ord.received; saveState(); renderAll(); }
     }
 
-    // 3. THANH TOÁN: nút Xóa kế bên nút Hoàn tác tại cột Thao tác
+    // THANH TOÁN: nút Xóa kế bên nút Hoàn tác
     function renderPaymentsTab() {
       if (!hasAdmin()) return;
       const cur = $('paymentFilterMemberSelect')?.value || 'ALL';
@@ -1075,15 +1202,9 @@
       renderAll();
     }
 
-    // 4. ADMIN
     function renderAdminView() {
       if (!hasAdmin()) return;
-      setVal('cfgBankCode', paymentCfg.bankCode || '');
-      setVal('cfgAccountNo', paymentCfg.accountNo || '');
-      setVal('cfgAccountName', paymentCfg.accountName || '');
-      setVal('cfgMomoPhone', paymentCfg.momoPhone || '');
-      syncPaymentPreview();
-
+      syncAdminPaymentSummary();
       setVal('rulePriceNormal', state.priceRules.normal ?? 40000);
       setVal('rulePriceNoRice', state.priceRules.noRice ?? 30000);
       setVal('rulePriceSpecial', state.priceRules.special ?? 42000);
@@ -1169,7 +1290,7 @@
       renderAll();
     }
 
-    function changeAdminPassword(e) {
+    async function changeAdminPassword(e) {
       e.preventDefault();
       if (!hasAdmin()) return;
       const oldP = $('oldAdminPass')?.value || '', newP = $('newAdminPass')?.value || '', confP = $('confirmAdminPass')?.value || '';
@@ -1177,8 +1298,9 @@
       if (newP.length < 4 || newP !== confP) return alert('Mật khẩu mới tối thiểu 4 ký tự và phải khớp!');
       state.adminPass = newP;
       e.target.reset();
+      await saveSecurePaymentConfig();
       saveState();
-      alert('Đã cập nhật mật khẩu Admin!');
+      alert('Đã cập nhật mật khẩu Admin và mã hóa lại thông tin chuyển khoản!');
     }
 
     function toggleLockBook() { if (hasAdmin()) { state.isLocked = !state.isLocked; saveState(); renderAll(); } }
@@ -1224,36 +1346,102 @@
       renderAll();
     }
 
+    // MỞ MODAL QR & TỰ ĐỘNG TẠO LINK ẢNH VIETQR
     function openQrModal(memberName) {
       const target = memberName || state.currentMember || 'Thành viên';
       const mem = state.members.find(m => m.name === target);
       const amt = mem ? Math.max(0, Number(mem.debt) || 0) : 0;
-      const content = `COM TRUA ${target}`.toUpperCase().replace(/\s+/g, ' ').trim();
-      const hasBank = Boolean(paymentCfg.bankCode && paymentCfg.accountNo);
-      const hasMomo = Boolean(paymentCfg.momoPhone);
+      const note = `COM TRUA ${target}`.toUpperCase().replace(/\s+/g, ' ').trim();
+      const canAdmin = hasAdmin();
 
-      setHidden('qrMissingConfigNotice', hasBank || hasMomo);
-      setText('qrMemberName', target);
-      setText('qrBankInfo', hasBank ? `${paymentCfg.bankCode} - ${paymentCfg.accountNo}` : 'Chưa cấu hình');
-      setText('qrAccountOwner', paymentCfg.accountName || 'Chưa cấu hình');
-      setText('qrMomoInfo', hasMomo ? paymentCfg.momoPhone : 'Chưa cấu hình');
-      setText('qrAmountText', formatVND(amt));
-      setText('qrContentText', content);
+      setHidden('adminQrSaveGroup', !canAdmin);
+      setHidden('adminMomoSaveGroup', !canAdmin);
 
-      const box = $('qrcodeContainer');
-      if (box) {
-        box.innerHTML = '';
-        if ((hasBank || hasMomo) && typeof QRCode !== 'undefined') {
-          new QRCode(box, {
-            text: JSON.stringify({ bank: paymentCfg.bankCode || undefined, acc: paymentCfg.accountNo || undefined, owner: paymentCfg.accountName || undefined, momo: paymentCfg.momoPhone || undefined, amount: amt, note: content }),
-            width: 156,
-            height: 156
-          });
-        } else {
-          box.innerHTML = '<span class="text-xs text-slate-400 text-center">Vui lòng cấu hình Ngân hàng hoặc MoMo để tạo mã QR.</span>';
-        }
-      }
+      setVal('qrBankSelect', securePaymentVault.bankCode || 'MB');
+      setVal('qrAccountInput', securePaymentVault.accountNo || '');
+      setVal('qrAccountNameInput', securePaymentVault.accountName || '');
+      setVal('qrAmountInput', amt);
+      setVal('qrNoteInput', note);
+      setVal('qrMomoPhoneInput', securePaymentVault.momoPhone || '');
+      setVal('qrMomoOwnerInput', securePaymentVault.momoOwner || '');
+
+      // Chỉ Admin mới được sửa thông tin ngân hàng/MoMo; người dùng chỉ chỉnh số tiền & nội dung
+      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput'].forEach(id => {
+        const el = $(id);
+        if (el) el.disabled = !canAdmin;
+      });
+      if ($('qrAccountInput')) $('qrAccountInput').type = 'password';
+      if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = 'password';
+
+      updateVietQrPreview();
       openModal('qrModal');
+    }
+
+    function toggleRevealAccount() {
+      if (!hasAdmin()) return;
+      const accEl = $('qrAccountInput');
+      const momoEl = $('qrMomoPhoneInput');
+      if (accEl) accEl.type = accEl.type === 'password' ? 'text' : 'password';
+      if (momoEl) momoEl.type = momoEl.type === 'password' ? 'text' : 'password';
+    }
+
+    function updateVietQrPreview() {
+      const bank = ($('qrBankSelect')?.value || securePaymentVault.bankCode || 'MB').trim().toUpperCase();
+      const acc = ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
+      const owner = ($('qrAccountNameInput')?.value || securePaymentVault.accountName || '').trim().toUpperCase();
+      const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
+      const note = ($('qrNoteInput')?.value || '').trim();
+      const momo = ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim();
+
+      setText('qrSummaryBank', bank || '--');
+      setText('qrSummaryAccount', maskSecret(acc));
+      setText('qrSummaryOwner', owner || '--');
+      setText('qrSummaryMomo', maskSecret(momo));
+      setText('qrSummaryAmount', formatVND(amount));
+      setText('qrSummaryNote', note || '--');
+
+      const img = $('vietQrImage');
+      const ph = $('vietQrPlaceholder');
+      if (bank && acc) {
+        const params = new URLSearchParams();
+        if (amount > 0) params.set('amount', String(amount));
+        if (note) params.set('addInfo', note);
+        if (owner) params.set('accountName', owner);
+        currentQrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bank)}-${encodeURIComponent(acc)}-compact2.png?${params.toString()}`;
+        if (img) {
+          img.src = currentQrUrl;
+          img.classList.remove('hidden');
+        }
+        ph?.classList.add('hidden');
+      } else {
+        currentQrUrl = '';
+        img?.classList.add('hidden');
+        ph?.classList.remove('hidden');
+      }
+    }
+
+    async function downloadQrImage() {
+      if (!currentQrUrl) return alert('Chưa có mã QR để tải xuống!');
+      try {
+        const res = await fetch(currentQrUrl);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `VietQR_${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        window.open(currentQrUrl, '_blank');
+      }
+    }
+
+    function copyQrAccountNumber() {
+      const acc = ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
+      if (!acc) return alert('Chưa có số tài khoản để sao chép!');
+      navigator.clipboard?.writeText(acc).then(() => alert('Đã sao chép số tài khoản!'));
     }
 
     function renderAll() {
@@ -1272,20 +1460,20 @@
         bar.addEventListener('click', e => {
           const btn = e.target.closest('.nav-pill');
           if (!btn?.id) return;
-          const view = btn.id.startsWith('navBtn-') ? btn.id.replace('navBtn-', '') : (btn.id.startsWith('topNavBtn-') ? btn.id.replace('topNavBtn-', '') : '');
-          if (!view) return;
+          const tab = btn.id.startsWith('navBtn-') ? btn.id.replace('navBtn-', '') : (btn.id.startsWith('topNavBtn-') ? btn.id.replace('topNavBtn-', '') : '');
+          if (!tab) return;
           e.preventDefault();
           e.stopPropagation();
-          switchMainView(view);
+          switchMainTab(tab);
         });
       }
     }
 
-    function bootApp() {
-      loadPaymentCfg();
+    async function bootApp() {
       loadState();
+      await loadSecurePaymentConfig();
       bindTabEvents();
-      switchMainView(state.currentView || 'menu');
+      switchMainTab(state.currentView || 'menu');
       renderAll();
     }
 
