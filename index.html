@@ -631,25 +631,23 @@
     import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
     // =========================================================================
-    // [BẮT BUỘC] DÁN CẤU HÌNH FIREBASE THẬT CỦA BẠN VÀO ĐÂY
-    // Lấy tại: Firebase Console -> Project settings -> Your apps -> SDK setup/config
-    // Và bật Realtime Database với Rules cho phép đọc/ghi (.read: true, .write: true)
+    // CẤU HÌNH FIREBASE THẬT CỦA DỰ ÁN quan-ly-com-trua
     // =========================================================================
     const FIREBASE_CONFIG = {
-      apiKey: 'YOUR_FIREBASE_API_KEY',
-      authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-      databaseURL: 'https://YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app',
-      projectId: 'YOUR_PROJECT_ID',
-      appId: 'YOUR_FIREBASE_APP_ID'
+      apiKey: 'AIzaSyCvQamEl_dRcHR3pDkJHE6myKw1LVtDphE',
+      authDomain: 'quan-ly-com-trua.firebaseapp.com',
+      databaseURL: 'https://quan-ly-com-trua-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'quan-ly-com-trua',
+      storageBucket: 'quan-ly-com-trua.firebasestorage.app',
+      messagingSenderId: '819060208243',
+      appId: '1:819060208243:web:9343c0464772c2b507f006'
     };
     const CLOUD_ROOT_PATH = 'lunch_app_ssot_v1';
     // =========================================================================
 
-    // localStorage CHỈ lưu phiên đăng nhập cá nhân trên thiết bị hiện tại
     const PERSONAL_SESSION_KEY = 'lunch_app_personal_session_v2';
     const SECURE_PAYMENT_KEY = 'lunch_app_secure_payment_v2';
 
-    // Phiên cá nhân trên thiết bị hiện tại (KHÔNG phải dữ liệu chung)
     let sessionState = {
       isAdmin: false,
       adminPass: '123456',
@@ -659,7 +657,6 @@
       currentView: 'menu'
     };
 
-    // Single Source of Truth trên Cloud (khởi tạo trống, luôn đồng bộ qua onValue)
     let cloudData = {
       isLocked: false,
       menuPublished: true,
@@ -672,7 +669,7 @@
     };
 
     let syncStatus = {
-      mode: 'unconfigured', // 'online' | 'unconfigured' | 'error'
+      mode: 'unconfigured',
       label: '⚠️ Chưa điền Config thật',
       detail: 'Vui lòng dán FIREBASE_CONFIG thật và mở Rules đọc/ghi trên Firebase Realtime Database.'
     };
@@ -726,7 +723,6 @@
       return base;
     }
 
-    // Chuẩn hóa chuỗi và tách tokens để so khớp linh hoạt thứ tự từ
     function normalizeForTokenMatch(raw) {
       return String(raw || '')
         .toLowerCase()
@@ -794,7 +790,6 @@
       setHidden('appCloudErrorBanner', !showErr);
     }
 
-    // Kiểm tra quyền của thành viên hiện tại khi snapshot Cloud cập nhật
     function validateCurrentMemberAccess() {
       if (!isMemberLoggedIn()) return true;
       if (!isCloudConfigured || !hasReceivedCloudSnapshot) return true;
@@ -893,7 +888,6 @@
       };
     }
 
-    // Ghi trực tiếp từng nhánh/dữ liệu lên Cloud Database (Single Source of Truth)
     async function writeCloudPath(subPath, value) {
       if (!isCloudConfigured || !db) {
         setSyncIndicator('unconfigured', '⚠️ Chưa điền Config thật', 'Chưa thể ghi Cloud vì FIREBASE_CONFIG đang dùng giá trị mẫu.');
@@ -910,7 +904,6 @@
       }
     }
 
-    // Gắn bộ lắng nghe trực tiếp onValue ngay từ lúc mở trang (trước cả khi đăng nhập)
     function attachRealtimeListeners() {
       const hasRealKey = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_');
       const hasRealUrl = FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes('YOUR_PROJECT_ID');
@@ -1623,7 +1616,7 @@
       setText('col2Count', `${pending.length} suất`);
       setText('col3Count', `${done.length} suất`);
       setHtml('col2List', !pending.length ? '<div class="py-8 text-center text-xs text-slate-400">Không còn suất thiếu.</div>' : pending.map(o => `<div class="bg-white p-3 rounded-xl border border-amber-200 flex items-center justify-between gap-2"><div class="text-xs font-semibold">${escapeHtml(o.memberName)} — ${escapeHtml(o.dishName)} (×${o.qty})</div><button type="button" onclick="toggleOrderReceived('${o.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer">Xong</button></div>`).join(''));
-      setHtml('col3List', !done.length ? '<div class="py-8 text-center text-xs text-slate-400">Chưa có suất đã nhận.</div>' : done.map(o => `<div class="bg-white p-3 rounded-xl border border-emerald-200 flex items-center justify-between gap-2"><div class="text-xs font-semibold">${escapeHtml(o.memberName)} — ${escapeHtml(o.dishName)} (×${o.qty})</div><button type="button" onclick="toggleOrderReceived('${o.id}')" class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">Hoàn tác</button></div>`).join(''));
+      setHtml('col3List', !done.length ? '<div class="py-8 text-center text-xs text-slate-400">Chưa có suất đã nhận.</div>' : done.map(o => `<div class="bg-white p-3 rounded-xl border border-emerald-200 flex items-center justify-between gap-2"><div class="text-xs font-semibold">${escapeHtml(o.memberName)} — ${escapeHtml(o.dishName)} (×${o.qty})</div><button type="button" onclick="toggleOrderReceived('${o.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">Hoàn tác</button></div>`).join(''));
     }
 
     async function toggleOrderReceived(id) {
