@@ -56,17 +56,17 @@
       </div>
     </div>
 
-    <!-- THANH ĐIỀU HƯỚNG 5 TABS NỔI BẬT -->
+    <!-- THANH ĐIỀU HƯỚNG 5 TABS: Thực đơn -> Chi tiết -> Công nợ -> Tổng hợp -> Thanh toán -->
     <div class="bg-[#121D30] border-t border-[#22314A]">
       <div id="mainTopNavBar" class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar py-2">
         <div class="flex items-center gap-2 shrink-0">
           <button type="button" id="navBtn-menu" onclick="switchMainTab('menu')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📋 Thực đơn</button>
+          <button type="button" id="navBtn-detail" onclick="switchMainTab('detail')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📝 Chi tiết</button>
           <button type="button" id="navBtn-debt" onclick="switchMainTab('debt')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">💳 Công nợ</button>
           <button type="button" id="navBtn-summary" onclick="switchMainTab('summary')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📊 Tổng hợp</button>
           <button type="button" id="navBtn-payments" onclick="switchMainTab('payments')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
             ✅ Thanh toán <span id="paymentBadge" class="px-2 py-0.5 rounded-full bg-[#EF4444] text-white text-xs font-extrabold">0</span>
           </button>
-          <button type="button" id="navBtn-detail" onclick="switchMainTab('detail')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📝 Chi tiết</button>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
@@ -152,7 +152,6 @@
           <div id="menuCol1DishList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[390px] overflow-y-auto pr-1"></div>
 
           <div class="pt-3 border-t border-white/15 space-y-3">
-            <!-- TỰ ĐỘNG NHẬN DIỆN NGƯỜI ĐẶT ĐANG ĐĂNG NHẬP (CỐ ĐỊNH, KHÔNG CHỌN LẠI) -->
             <div class="flex items-center justify-between gap-2 bg-[#18263D] px-3.5 py-2.5 rounded-xl border border-white/10">
               <span class="text-xs sm:text-sm font-bold text-slate-300">👤 Người đặt:</span>
               <span id="menuAutoOrdererBadge" class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs sm:text-sm font-extrabold">Chưa đăng nhập User</span>
@@ -172,20 +171,54 @@
           </div>
         </div>
 
+        <!-- MỤC 2: CÁC MÓN ĐÃ ĐẶT + NÚT TỔNG HỢP GỬI NHÀ BẾP -->
         <div class="lg:col-span-5 bg-emerald-50/40 rounded-2xl border border-emerald-200 p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-slate-900">2. 🛒 Các món đã đặt</h3>
               <p id="menuCol2FilterLabel" class="text-xs text-slate-500">Hiển thị các món đã Apply</p>
             </div>
-            <span id="menuCol2CountBadge" class="px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-extrabold">0 suất</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openKitchenSummaryModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs cursor-pointer">🍳 Tổng hợp gửi nhà bếp</button>
+              <span id="menuCol2CountBadge" class="px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-extrabold">0 suất</span>
+            </div>
           </div>
           <div id="menuCol2OrderedList" class="space-y-2.5 max-h-[480px] overflow-y-auto min-h-[260px] pr-1"></div>
         </div>
       </div>
     </section>
 
-    <!-- 2. CÔNG NỢ -->
+    <!-- 2. CHI TIẾT -->
+    <section id="viewPanel-detail" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <h3 class="text-sm font-bold text-slate-900">📝 Theo dõi chi tiết suất cơm (3 cột)</h3>
+        <form onsubmit="handleQuickAddOrder(event)" class="flex flex-wrap items-center gap-2">
+          <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
+          <datalist id="memberSuggestions"></datalist>
+          <input type="text" id="qdDish" list="menuSuggestions" required placeholder="Món *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-40" />
+          <datalist id="menuSuggestions"></datalist>
+          <input type="number" id="qdQty" value="1" min="1" max="20" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-14 text-center" />
+          <input type="number" id="qdPrice" value="40000" step="1000" min="0" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-24" />
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
+        </form>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-sm font-bold"><span>1. Người đặt</span><span id="col1Count" class="px-2 py-0.5 rounded-full bg-white text-slate-900 text-xs font-extrabold">0 suất</span></div>
+          <div id="col1List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
+        </div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50/30 overflow-hidden">
+          <div class="px-4 py-2.5 bg-amber-500 text-white flex justify-between items-center text-sm font-bold"><span>2. Còn thiếu</span><span id="col2Count" class="px-2 py-0.5 rounded-full bg-white text-amber-800 text-xs font-extrabold">0 suất</span></div>
+          <div id="col2List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/30 overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#059669] text-white flex justify-between items-center text-sm font-bold"><span>3. Đã nhận</span><span id="col3Count" class="px-2 py-0.5 rounded-full bg-white text-emerald-800 text-xs font-extrabold">0 suất</span></div>
+          <div id="col3List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CÔNG NỢ -->
     <section id="viewPanel-debt" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -220,7 +253,7 @@
       <div id="viewMembersDirectoryGrid" class="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
     </section>
 
-    <!-- 3. TỔNG HỢP -->
+    <!-- 4. TỔNG HỢP -->
     <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -239,7 +272,7 @@
       </div>
     </section>
 
-    <!-- 4. THANH TOÁN -->
+    <!-- 5. THANH TOÁN -->
     <section id="viewPanel-payments" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <h3 class="text-base font-bold text-slate-900">✅ Lịch sử xác nhận thanh toán</h3>
@@ -267,36 +300,6 @@
       </div>
     </section>
 
-    <!-- 5. CHI TIẾT -->
-    <section id="viewPanel-detail" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
-      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <h3 class="text-sm font-bold text-slate-900">📝 Theo dõi chi tiết suất cơm (3 cột)</h3>
-        <form onsubmit="handleQuickAddOrder(event)" class="flex flex-wrap items-center gap-2">
-          <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
-          <datalist id="memberSuggestions"></datalist>
-          <input type="text" id="qdDish" list="menuSuggestions" required placeholder="Món *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-40" />
-          <datalist id="menuSuggestions"></datalist>
-          <input type="number" id="qdQty" value="1" min="1" max="20" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-14 text-center" />
-          <input type="number" id="qdPrice" value="40000" step="1000" min="0" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-24" />
-          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
-        </form>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
-          <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-sm font-bold"><span>1. Người đặt</span><span id="col1Count" class="px-2 py-0.5 rounded-full bg-white text-slate-900 text-xs font-extrabold">0 suất</span></div>
-          <div id="col1List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-        </div>
-        <div class="rounded-xl border border-amber-200 bg-amber-50/30 overflow-hidden">
-          <div class="px-4 py-2.5 bg-amber-500 text-white flex justify-between items-center text-sm font-bold"><span>2. Còn thiếu</span><span id="col2Count" class="px-2 py-0.5 rounded-full bg-white text-amber-800 text-xs font-extrabold">0 suất</span></div>
-          <div id="col2List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-        </div>
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50/30 overflow-hidden">
-          <div class="px-4 py-2.5 bg-[#059669] text-white flex justify-between items-center text-sm font-bold"><span>3. Đã nhận</span><span id="col3Count" class="px-2 py-0.5 rounded-full bg-white text-emerald-800 text-xs font-extrabold">0 suất</span></div>
-          <div id="col3List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-        </div>
-      </div>
-    </section>
-
     <!-- TRUNG TÂM QUẢN TRỊ ADMIN -->
     <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
       <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-3">
@@ -304,7 +307,7 @@
           <span class="text-2xl">👑</span>
           <div>
             <h2 class="font-bold text-base sm:text-lg">Trung Tâm Quản Trị Admin</h2>
-            <p class="text-xs text-white/85">Cấu hình QR & MoMo (mã hóa AES-GCM), bảng giá, thành viên & mật khẩu</p>
+            <p class="text-xs text-white/85">Tên hiển thị Admin, QR & MoMo (mã hóa AES-GCM), bảng giá & thành viên</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -316,6 +319,18 @@
       </div>
 
       <div class="p-5 sm:p-6 space-y-6">
+        <!-- TÊN HIỂN THỊ CỦA ADMIN -->
+        <div class="bg-amber-50/60 rounded-2xl border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-bold text-slate-900">🪪 Tên thật hiển thị của Admin khi đặt cơm</div>
+            <p class="text-xs text-slate-600">Dùng để ghi nhận đúng tên người đặt khi Admin thao tác đặt món</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="text" id="adminDisplayNameInput" placeholder="Nhập tên hiển thị của Admin *" class="flex-1 sm:w-60 px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm font-semibold text-slate-900" />
+            <button type="button" onclick="saveAdminDisplayName()" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">💾 Lưu tên</button>
+          </div>
+        </div>
+
         <div class="bg-pink-50/50 rounded-2xl border border-pink-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="space-y-1 text-xs">
             <div class="font-bold text-slate-900">🔒 Thông tin chuyển khoản VietQR & MoMo (Đã mã hóa cục bộ AES-GCM)</div>
@@ -346,10 +361,10 @@
               <div id="adminPricingDishList" class="max-h-60 overflow-y-auto divide-y divide-slate-200 bg-white rounded-xl border border-slate-200"></div>
             </div>
 
+            <!-- QUẢN LÝ THÀNH VIÊN: KHÔNG HIỂN THỊ SỐ LƯỢNG, CÓ NÚT CHỈNH SỬA (EDIT) TÊN -->
             <div id="adminSec-members" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm sm:text-base font-bold text-slate-900">👥 Quản lý thành viên</h3>
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><span id="adminMemberTotalLabel">12</span> TV</span>
               </div>
               <form onsubmit="addMemberFromAdmin(event)" class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2">
                 <input type="text" id="newMemberName" required placeholder="Họ tên thành viên mới *" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm" />
@@ -376,7 +391,43 @@
     </section>
   </main>
 
-  <!-- MODALS -->
+  <!-- MODAL TỔNG HỢP GỬI NHÀ BẾP -->
+  <div id="kitchenSummaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal('kitchenSummaryModal')">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">🍳 Tổng Hợp Gửi Nhà Bếp</h3>
+          <p class="text-xs text-slate-500">Tự động gộp món trùng tên & phân loại Có cơm / Không cơm</p>
+        </div>
+        <button type="button" onclick="closeModal('kitchenSummaryModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold">
+              <th class="py-2.5 px-3">Tên món</th>
+              <th class="py-2.5 px-3 text-center">Loại cơm</th>
+              <th class="py-2.5 px-3 text-right">Số lượng</th>
+            </tr>
+          </thead>
+          <tbody id="kitchenSummaryTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between text-xs font-bold">
+        <span class="text-slate-600">Tổng số suất gửi nhà bếp:</span>
+        <span id="kitchenModalTotalQty" class="text-emerald-700 text-sm font-extrabold">0 phần</span>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="copyKitchenSummaryText()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">📋 Copy danh sách</button>
+        <button type="button" onclick="closeModal('kitchenSummaryModal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS KHÁC -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('adminLoginModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-bold">🔐 Đăng nhập Admin</h3><button type="button" onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button></div>
@@ -543,17 +594,18 @@
     ];
 
     let state = {
-      isAdmin: false, adminPass: '123456', currentMember: '', currentView: 'menu',
+      isAdmin: false, adminPass: '123456', adminDisplayName: 'Admin',
+      currentMember: '', currentView: 'menu',
       isLocked: false, menuPublished: true, kitchenStatus: 'pending',
       priceRules: { normal: 40000, noRice: 30000, special: 42000 },
       members: [], menuItems: [], orders: [], paymentLogs: []
     };
 
     let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '' };
-    // draftSelection[dishId] = { qty: number, withRice: boolean }
     let draftSelection = {};
     let selectedDebtIds = new Set();
     let currentQrUrl = '';
+    let lastKitchenSummaryText = '';
 
     const $ = id => document.getElementById(id);
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -574,6 +626,12 @@
 
     const isMemberLoggedIn = () => Boolean(state.currentMember && String(state.currentMember).trim() !== '');
     const hasAdmin = () => Boolean(state.isAdmin && !isMemberLoggedIn());
+
+    function getActiveOrdererName() {
+      if (isMemberLoggedIn()) return String(state.currentMember).trim();
+      if (hasAdmin()) return String(state.adminDisplayName || 'Admin').trim() || 'Admin';
+      return '';
+    }
 
     function enforceMemberLock() {
       if (isMemberLoggedIn()) {
@@ -715,7 +773,6 @@
       if (isMemberLoggedIn()) { closeModal('adminLoginModal'); return alert('Quyền Admin đang bị khóa.'); }
       if (($('adminLoginInput')?.value || '') === state.adminPass) {
         state.isAdmin = true;
-        // Mặc định sau khi đăng nhập: mở và kích hoạt Tab Thực đơn làm trang đầu tiên
         state.currentView = 'menu';
         closeModal('adminLoginModal');
         await loadSecurePaymentConfig();
@@ -747,7 +804,6 @@
       if (!name) return;
       state.currentMember = name;
       state.isAdmin = false;
-      // Mặc định sau khi đăng nhập: mở và kích hoạt Tab Thực đơn làm trang đầu tiên
       state.currentView = 'menu';
       selectedDebtIds.clear();
       closeModal('memberLoginModal');
@@ -805,12 +861,12 @@
 
       setText('vnDateText', getTodayVN());
       setText('headerMemberCount', `👥 ${n} TV`);
-      ['topHeaderMemberCount', 'kpiTotalMembers', 'adminMemberTotalLabel', 'viewMembersTotalCount', 'viewMembersBadgeCount'].forEach(id => setText(id, n));
+      ['topHeaderMemberCount', 'kpiTotalMembers', 'viewMembersTotalCount', 'viewMembersBadgeCount'].forEach(id => setText(id, n));
       setText('debtMemberCountPill', `${n} thành viên`);
 
       const badge = $('roleBadge');
       if (canAdmin) {
-        setText('roleBadge', '👑 Admin');
+        setText('roleBadge', `👑 ${state.adminDisplayName || 'Admin'}`);
         if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap';
         setText('authBtnLabel', 'Thoát Admin');
         setHidden('btnAdminAuth', false);
@@ -828,11 +884,8 @@
       setText('navMemberSessionLabel', memberActive ? `User: ${state.currentMember}` : 'Đăng nhập User');
       setHidden('navMemberLogoutBtn', !memberActive);
 
-      ['adminToolbar', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu', 'adminCreateMenuForm', 'btnAddMemberDebt', 'btnBulkReceive', 'btnDeleteMemberLogs']
+      ['adminToolbar', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu', 'adminCreateMenuForm', 'btnAddMemberDebt', 'btnBulkReceive', 'btnDeleteMemberLogs', 'navBtn-detail', 'navBtn-summary', 'navBtn-payments']
         .forEach(id => setHidden(id, !canAdmin));
-
-      // Các tab dành riêng cho Admin vẫn ẩn khi chưa là Admin (nhưng thanh 5 tab giữ cấu trúc rõ ràng)
-      ['navBtn-summary', 'navBtn-payments', 'navBtn-detail'].forEach(id => setHidden(id, !canAdmin));
 
       setHidden('lockBadge', !state.isLocked);
       setText('lockIcon', state.isLocked ? '🔒' : '🔓');
@@ -865,8 +918,7 @@
     function renderMenuView() {
       setText('menuDishTotalCount', state.menuItems.length);
 
-      // Tự động hiển thị tên người đặt đang đăng nhập (không có dropdown chọn lại)
-      const ordererName = isMemberLoggedIn() ? state.currentMember : (hasAdmin() ? 'Admin' : '');
+      const ordererName = getActiveOrdererName();
       const badgeEl = $('menuAutoOrdererBadge');
       if (ordererName) {
         setText('menuAutoOrdererBadge', `✅ ${ordererName}`);
@@ -961,8 +1013,8 @@
 
     function applyMenuSelection() {
       if (state.isLocked && !hasAdmin()) return alert('Sổ đặt cơm hôm nay đã khóa!');
-      const memberName = isMemberLoggedIn() ? state.currentMember : (hasAdmin() ? 'Admin' : '');
-      if (!memberName) return alert('Vui lòng đăng nhập User trước khi đặt món!');
+      const memberName = getActiveOrdererName();
+      if (!memberName) return alert('Vui lòng đăng nhập User hoặc Admin trước khi đặt món!');
 
       const picks = Object.entries(draftSelection).filter(([id]) => getDraftEntry(id).qty > 0);
       if (!picks.length) return alert('Vui lòng chọn ít nhất 1 món!');
@@ -972,22 +1024,23 @@
         const d = state.menuItems.find(m => m.id === id);
         const e = getDraftEntry(id);
         if (!d || e.qty <= 0) return;
-        const riceLabel = e.withRice ? 'Có cơm' : 'Không cơm';
-        const unitPrice = getEffectiveUnitPrice(d, e.withRice);
+        const withRice = e.withRice !== false;
+        const riceLabel = withRice ? 'Có cơm' : 'Không cơm';
+        const unitPrice = getEffectiveUnitPrice(d, withRice);
         const total = unitPrice * e.qty;
-        const dishWithOpt = `${d.name} (${riceLabel})`;
         state.orders.push({
           id: uid('ord'),
           memberName,
-          dishName: dishWithOpt,
-          withRice: e.withRice,
+          baseDishName: d.name,
+          dishName: `${d.name} (${riceLabel})`,
+          withRice,
           qty: e.qty,
           price: unitPrice,
           total,
           createdAt: nowStr,
           received: false
         });
-        const mem = state.members.find(m => m.name === memberName);
+        const mem = state.members.find(m => m.name.toLowerCase() === memberName.toLowerCase());
         if (mem) mem.debt = (Number(mem.debt) || 0) + total;
       });
       draftSelection = {};
@@ -1010,6 +1063,53 @@
           </div>
           <button type="button" onclick="deleteOrderedItem('${o.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shrink-0 cursor-pointer">Xóa</button>
         </div>`).join(''));
+    }
+
+    // TỔNG HỢP GỬI NHÀ BẾP: tự động gộp món trùng tên & phân loại Có cơm / Không cơm
+    function openKitchenSummaryModal() {
+      const grouped = new Map();
+      state.orders.forEach(o => {
+        const raw = String(o.dishName || '').trim();
+        if (!raw) return;
+        const noRiceMatch = raw.match(/\((không cơm|ko cơm)\)/i);
+        const withRiceMatch = raw.match(/\(có cơm\)/i);
+        const withRice = o.withRice !== undefined ? Boolean(o.withRice) : !noRiceMatch;
+        const riceType = withRice ? 'Có cơm' : 'Không cơm';
+        const baseName = (o.baseDishName || raw.replace(/\((có cơm|không cơm|ko cơm)\)/gi, '')).trim() || raw;
+        const key = `${baseName.toLowerCase()}__${riceType}`;
+        const cur = grouped.get(key) || { dishName: baseName, riceType, qty: 0 };
+        cur.qty += Number(o.qty) || 1;
+        grouped.set(key, cur);
+      });
+
+      const items = Array.from(grouped.values());
+      const totalQty = items.reduce((s, x) => s + x.qty, 0);
+
+      if (!items.length) {
+        setHtml('kitchenSummaryTableBody', '<tr><td colspan="3" class="py-8 text-center text-slate-400">Chưa có món nào để gửi nhà bếp.</td></tr>');
+        lastKitchenSummaryText = '';
+      } else {
+        setHtml('kitchenSummaryTableBody', items.map(x => `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(x.dishName)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${x.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(x.riceType)}</span>
+          </td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-blue-700">${x.qty}</td>
+        </tr>`).join(''));
+        lastKitchenSummaryText = [
+          `TỔNG HỢP GỬI NHÀ BẾP (${getTodayVN()}):`,
+          ...items.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`),
+          `Tổng cộng: ${totalQty} suất`
+        ].join('\n');
+      }
+
+      setText('kitchenModalTotalQty', `${totalQty} phần`);
+      openModal('kitchenSummaryModal');
+    }
+
+    function copyKitchenSummaryText() {
+      if (!lastKitchenSummaryText) return alert('Chưa có dữ liệu tổng hợp để copy!');
+      navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => alert('Đã copy danh sách gửi nhà bếp!'));
     }
 
     function deleteOrderedItem(orderId) {
@@ -1257,9 +1357,37 @@
       renderAll();
     }
 
+    function saveAdminDisplayName() {
+      if (!hasAdmin()) return;
+      const nextName = ($('adminDisplayNameInput')?.value || '').trim();
+      if (!nextName) return alert('Vui lòng nhập tên hiển thị của Admin!');
+      state.adminDisplayName = nextName;
+      saveState();
+      renderAll();
+      alert('Đã cập nhật tên hiển thị của Admin!');
+    }
+
+    function editMemberName(memberId) {
+      if (!hasAdmin()) return;
+      const mem = state.members.find(m => m.id === memberId);
+      if (!mem) return;
+      const oldName = mem.name;
+      const updated = prompt('Nhập lại tên thành viên:', oldName);
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (!clean || clean === oldName) return;
+      mem.name = clean;
+      state.orders.forEach(o => { if (o.memberName === oldName) o.memberName = clean; });
+      state.paymentLogs.forEach(l => { if (l.memberName === oldName) l.memberName = clean; });
+      if (state.currentMember === oldName) state.currentMember = clean;
+      saveState();
+      renderAll();
+    }
+
     function renderAdminView() {
       if (!hasAdmin()) return;
       syncAdminPaymentSummary();
+      setVal('adminDisplayNameInput', state.adminDisplayName || 'Admin');
       setVal('rulePriceNormal', state.priceRules.normal ?? 40000);
       setVal('rulePriceNoRice', state.priceRules.noRice ?? 30000);
       setVal('rulePriceSpecial', state.priceRules.special ?? 42000);
@@ -1274,8 +1402,9 @@
 
       setHtml('adminMembersManageList', state.members.map(m => `<div class="p-3 flex items-center justify-between gap-2">
         <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${escapeHtml(m.name)}</span>
-        <div class="flex items-center gap-2 shrink-0">
-          <input type="number" step="1000" value="${Number(m.debt) || 0}" onchange="updateMemberDebtDirect('${m.id}', this.value)" class="w-28 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-right text-rose-700" />
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="editMemberName('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer">Sửa</button>
+          <input type="number" step="1000" value="${Number(m.debt) || 0}" onchange="updateMemberDebtDirect('${m.id}', this.value)" class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-right text-rose-700" />
           <button type="button" onclick="removeMember('${m.id}')" class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">Xóa</button>
         </div>
       </div>`).join(''));
@@ -1383,7 +1512,8 @@
         const price = noRice ? (state.priceRules.noRice || 30000)
           : ((low.includes('đặc biệt') || low.includes('bò kho')) ? (state.priceRules.special || 42000) : (state.priceRules.normal || 40000));
         const total = price * qty;
-        state.orders.push({ id: uid('ord'), memberName, dishName: dish || 'Cơm trưa', withRice: !noRice, qty, price, total, createdAt: nowStr, received: false });
+        const riceLabel = noRice ? 'Không cơm' : 'Có cơm';
+        state.orders.push({ id: uid('ord'), memberName, baseDishName: dish || 'Cơm trưa', dishName: `${dish || 'Cơm trưa'} (${riceLabel})`, withRice: !noRice, qty, price, total, createdAt: nowStr, received: false });
         let mem = state.members.find(m => m.name.toLowerCase() === memberName.toLowerCase());
         if (!mem) { mem = { id: uid('u'), name: memberName, debt: 0 }; state.members.push(mem); }
         mem.debt = (Number(mem.debt) || 0) + total;
@@ -1403,7 +1533,7 @@
     }
 
     function openQrModal(memberName) {
-      const target = memberName || state.currentMember || 'Thành viên';
+      const target = memberName || getActiveOrdererName() || 'Thành viên';
       const mem = state.members.find(m => m.name === target);
       const amt = mem ? Math.max(0, Number(mem.debt) || 0) : 0;
       const note = `COM TRUA ${target}`.toUpperCase().replace(/\s+/g, ' ').trim();
