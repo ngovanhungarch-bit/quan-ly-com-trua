@@ -18,82 +18,78 @@
 </head>
 <body class="bg-[#17253B] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- CHỈ BÁO TRẠNG THÁI ĐỒNG BỘ CLOUD CỐ ĐỊNH GÓC MÀN HÌNH -->
-  <div id="floatingSyncStatus" class="fixed bottom-3 right-3 z-50 max-w-xs px-3 py-1.5 rounded-xl text-xs font-bold shadow-lg border bg-slate-900/95 text-amber-300 border-amber-500/40 flex items-center gap-2 pointer-events-none">
-    <span id="floatingSyncDot">⚠️</span>
+  <!-- CHỈ BÁO TRẠNG THÁI KẾT NỐI FIREBASE CỐ ĐỊNH GÓC MÀN HÌNH -->
+  <div id="floatingSyncStatus" class="fixed bottom-3 right-3 z-50 max-w-sm px-3.5 py-2 rounded-xl text-xs font-bold shadow-xl border bg-slate-900/95 text-amber-300 border-amber-500/40 flex items-center gap-2 pointer-events-none">
+    <span id="floatingSyncDot">⏳</span>
     <span id="floatingSyncText" class="truncate">Đang kết nối Firebase...</span>
   </div>
 
-  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <!-- MÀN HÌNH ĐĂNG NHẬP (ẨN TOÀN BỘ MENU & NỘI DUNG WEB KHI CHƯA ĐĂNG NHẬP) -->
   <div id="gateLoginScreen" class="fixed inset-0 z-40 bg-[#0E1726] flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 my-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-7 space-y-5 my-auto">
       <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div
-          id="gateSecretBrandTrigger"
-          onclick="handleSecretBrandTap()"
-          class="flex items-center gap-3 select-none cursor-pointer"
-        >
-          <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xl">🍱</div>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center text-2xl">🍱</div>
           <div>
-            <h1 class="text-lg font-extrabold text-slate-900">Cơm Trưa Nội Bộ</h1>
-            <p id="gateSubtitle" class="text-xs text-slate-500">Đăng nhập thành viên để mở khóa thực đơn</p>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Cơm Trưa Nội Bộ</h1>
+            <p id="gateSubtitle" class="text-xs sm:text-sm text-slate-500">Đăng nhập thành viên để mở khóa thực đơn</p>
           </div>
         </div>
-        <span id="gateCloudBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">⚠️ Đang kết nối</span>
+        <span id="gateCloudBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">⏳ Đang kết nối</span>
       </div>
 
-      <!-- DEBUG ALERT CHI TIẾT KHI LỖI FIREBASE / PERMISSION_DENIED -->
-      <div id="gateDebugAlert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-1.5">
+      <!-- KHUNG BẮT LỖI TRỰC QUAN FIREBASE -->
+      <div id="gateErrorAlert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs sm:text-sm text-rose-900 space-y-1">
         <div class="font-extrabold text-rose-700 flex items-center justify-between gap-2">
-          <span>🚨 DEBUG ALERT — LỖI FIREBASE REALTIME DATABASE</span>
-          <span id="gateDebugCode" class="px-2 py-0.5 rounded bg-rose-200/80 text-[10px] font-mono">ERR</span>
+          <span>🔴 Lỗi kết nối Firebase</span>
+          <span id="gateErrorCode" class="px-2 py-0.5 rounded bg-rose-200 text-xs font-mono">ERR</span>
         </div>
-        <p id="gateDebugMessage" class="font-semibold break-words"></p>
-        <p id="gateDebugHint" class="text-[11px] text-rose-800 leading-relaxed"></p>
+        <p id="gateErrorMessage" class="font-semibold break-words"></p>
+        <p id="gateErrorGuide" class="text-xs text-rose-800 leading-relaxed"></p>
       </div>
 
-      <!-- THANH CHUYỂN 2 TAB CHỈ HIỆN KHI MỞ QUA ĐƯỜNG DẪN ADMIN HOẶC BẤM 5 LẦN VÙNG ẨN -->
-      <div id="gateDualTabBar" class="hidden grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
-        <button
-          type="button"
-          id="gateTabBtn-member"
-          onclick="switchGateTab('member')"
-          class="py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-blue-700 shadow-xs"
-        >
-          👤 Tab Thành viên
-        </button>
+      <!-- 2 TAB CHỮ TO RÕ CHỈ HIỆN KHI CÓ THAM SỐ QUẢN TRỊ (?admin / ?admin=1 / #admin) -->
+      <div id="gateAdminTabs" class="hidden grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
         <button
           type="button"
           id="gateTabBtn-admin"
           onclick="switchGateTab('admin')"
-          class="py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-amber-700"
+          class="py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm"
         >
-          🔐 Tab Admin
+          🔐 Admin
+        </button>
+        <button
+          type="button"
+          id="gateTabBtn-member"
+          onclick="switchGateTab('member')"
+          class="py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700"
+        >
+          👤 Thành viên
         </button>
       </div>
 
       <!-- FORM ĐĂNG NHẬP THÀNH VIÊN -->
       <form id="gateMemberForm" onsubmit="submitGateMemberLogin(event)" class="space-y-4">
         <div>
-          <label for="gateMemberNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">Họ và tên thành viên</label>
+          <label for="gateMemberNameInput" class="block text-sm font-bold text-slate-800 mb-1.5">Họ và tên thành viên</label>
           <input
             type="text"
             id="gateMemberNameInput"
             oninput="clearGateLoginError()"
             placeholder="VD: Nguyễn Văn An hoặc An Nguyễn Văn"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
             required
           />
         </div>
 
-        <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer select-none">
+        <label class="inline-flex items-center gap-2.5 text-sm sm:text-base font-medium text-slate-700 cursor-pointer select-none">
           <input type="checkbox" id="gateRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
           <span>Lưu cho lần đăng nhập sau</span>
         </label>
 
-        <p id="gateLoginError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+        <p id="gateLoginError" class="hidden text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3"></p>
 
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer">
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-base font-extrabold cursor-pointer">
           Đăng nhập
         </button>
       </form>
@@ -101,18 +97,18 @@
       <!-- FORM ĐĂNG NHẬP ADMIN -->
       <form id="gateAdminForm" onsubmit="submitGateAdminLogin(event)" class="hidden space-y-4">
         <div>
-          <label for="gateAdminPassInput" class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu Admin</label>
+          <label for="gateAdminPassInput" class="block text-sm font-bold text-slate-800 mb-1.5">Mật khẩu Admin</label>
           <input
             type="password"
             id="gateAdminPassInput"
             oninput="clearGateAdminError()"
             placeholder="Nhập mật khẩu Admin"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
             required
           />
         </div>
 
-        <div class="flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center justify-between gap-2 text-sm">
           <label class="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer select-none">
             <input type="checkbox" id="gateAdminRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" />
             <span>Lưu cho lần đăng nhập sau</span>
@@ -122,17 +118,17 @@
           </button>
         </div>
 
-        <div id="gateForgotPasswordGuideBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5">
-          <div class="font-extrabold text-amber-900">💡 Cách xem / đặt lại mật khẩu Admin trong Firebase Realtime Database:</div>
-          <p>1. Vào <strong>Firebase Console</strong> → chọn dự án <code class="px-1 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua</code> → mở <strong>Realtime Database</strong>.</p>
-          <p>2. Mở nhánh <code class="px-1 bg-white rounded border border-amber-200 font-mono">lunch_app_ssot_v1 &gt; adminConfig</code>.</p>
-          <p>3. Xem hoặc sửa giá trị <code class="px-1 bg-white rounded border border-amber-200 font-mono">password</code> (mặc định ban đầu nếu chưa tạo trên Cloud là <code class="px-1 bg-white rounded border border-amber-200 font-mono">123456</code>), sau đó bấm Lưu và đăng nhập lại.</p>
+        <div id="gateForgotPasswordGuideBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800 space-y-2">
+          <div class="font-extrabold text-amber-900 text-sm">💡 Hướng dẫn xem hoặc sửa mật khẩu Admin trên Firebase Realtime Database:</div>
+          <p><strong>Bước 1:</strong> Truy cập <strong>Firebase Console</strong> → chọn dự án <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua</code>.</p>
+          <p><strong>Bước 2:</strong> Ở menu bên trái, vào <strong>Build → Realtime Database</strong> (đảm bảo chọn đúng database <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua-default-rtdb</code>).</p>
+          <p><strong>Bước 3:</strong> Mở nhánh <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">lunch_app_ssot_v1</code> → mở <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">adminConfig</code> → xem hoặc sửa trường <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">password</code> (mặc định ban đầu nếu chưa có là <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">123456</code>).</p>
         </div>
 
-        <p id="gateAdminError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+        <p id="gateAdminError" class="hidden text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3"></p>
 
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">
-          🔐 Đăng nhập Admin
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-extrabold cursor-pointer">
+          Đăng nhập
         </button>
       </form>
     </div>
@@ -150,7 +146,7 @@
               <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap">Cơm Trưa Nội Bộ</h1>
               <span id="roleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap">👤 Khách</span>
               <span id="headerMemberCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 whitespace-nowrap">👥 0 TV</span>
-              <span id="cloudSyncBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap">⚠️ Chưa đồng bộ</span>
+              <span id="cloudSyncBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap">⏳ Đang kết nối</span>
               <span id="lockBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 whitespace-nowrap">🔒 Khóa sổ</span>
             </div>
             <p id="vnDateText" class="text-[11px] text-slate-400 font-medium whitespace-nowrap"></p>
@@ -173,8 +169,8 @@
 
           <button type="button" onclick="openQrModal(null)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-pink-200 bg-[#2A1934] hover:bg-[#3A2247] border border-pink-500/40 whitespace-nowrap cursor-pointer">💳 QR & MoMo</button>
 
-          <button type="button" id="btnAdminAuth" onclick="handleAdminAuthClick()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 whitespace-nowrap cursor-pointer">
-            🔐 <span id="authBtnLabel">Thoát Admin</span>
+          <button type="button" id="btnAdminAuth" onclick="logoutAdminSession()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 whitespace-nowrap cursor-pointer">
+            🔐 Thoát Admin
           </button>
         </div>
       </div>
@@ -205,14 +201,14 @@
 
     <!-- MAIN -->
     <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-      <!-- DEBUG ALERT CHI TIẾT BÊN TRONG ỨNG DỤNG -->
-      <div id="appDebugAlert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs text-rose-900 space-y-1.5 shadow-sm">
+      <!-- KHUNG BẮT LỖI TRỰC QUAN FIREBASE TRONG APP -->
+      <div id="appErrorAlert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs sm:text-sm text-rose-900 space-y-1 shadow-sm">
         <div class="font-extrabold text-rose-700 flex items-center justify-between gap-2">
-          <span>🚨 DEBUG ALERT — LỖI KẾT NỐI / QUYỀN FIREBASE REALTIME DATABASE</span>
-          <span id="appDebugCode" class="px-2 py-0.5 rounded bg-rose-200/80 text-[11px] font-mono">ERR</span>
+          <span>🔴 Lỗi kết nối Firebase Realtime Database</span>
+          <span id="appErrorCode" class="px-2 py-0.5 rounded bg-rose-200 text-xs font-mono">ERR</span>
         </div>
-        <p id="appDebugMessage" class="font-bold break-words"></p>
-        <p id="appDebugHint" class="text-[11px] text-rose-800 leading-relaxed"></p>
+        <p id="appErrorMessage" class="font-bold break-words"></p>
+        <p id="appErrorGuide" class="text-xs text-rose-800 leading-relaxed"></p>
       </div>
 
       <!-- KPI & KITCHEN -->
@@ -758,7 +754,8 @@
     const DEFAULT_ADMIN_PASS = '123456';
     // =========================================================================
 
-    const PERSONAL_SESSION_KEY = 'lunch_app_personal_session_v4';
+    // Chỉ dùng localStorage để lưu phiên đăng nhập cá nhân trên trình duyệt (tuyệt đối không lưu dữ liệu chung)
+    const PERSONAL_SESSION_KEY = 'lunch_app_personal_session_v5';
     const SECURE_PAYMENT_KEY = 'lunch_app_secure_payment_v2';
 
     let sessionState = {
@@ -772,12 +769,10 @@
       currentView: 'menu'
     };
 
-    let dualAuthUnlocked = false; // Chỉ true khi vào #admin / ?admin / ?admin=1 hoặc bấm 5 lần vùng ẩn
-    let activeGateTab = 'member'; // 'member' | 'admin' (chỉ dùng khi dualAuthUnlocked === true)
-    let secretTapCount = 0;
-    let secretTapTimer = null;
+    let isAdminRouteMode = false; // True khi đường dẫn có ?admin, ?admin=1 hoặc #admin
+    let gateActiveTab = 'admin'; // Khi isAdminRouteMode === true: mặc định mở tab 'admin', có thể chuyển 'member'
 
-    // 100% dữ liệu dùng chung chỉ lưu trên Cloud qua ref(db, ...) + onValue(...)
+    // Dữ liệu dùng chung 100% đến từ Firebase Realtime Database qua ref(db, ...) + onValue(...)
     let cloudData = {
       isLocked: false,
       menuPublished: true,
@@ -790,12 +785,12 @@
       adminConfig: {}
     };
 
-    let syncStatus = {
-      mode: 'connecting',
-      label: '⏳ Đang kết nối Cloud',
-      code: 'CONNECTING',
+    let syncState = {
+      status: 'connecting', // 'online' | 'connecting' | 'error'
+      label: '⏳ Đang kết nối',
+      code: '',
       message: '',
-      hint: ''
+      guide: ''
     };
 
     let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '' };
@@ -805,8 +800,8 @@
     let currentQrUrl = '';
     let lastKitchenSummaryText = '';
     let db = null;
-    let isCloudConfigured = false;
-    let hasReceivedCloudSnapshot = false;
+    let isCloudReady = false;
+    let hasSnapshot = false;
 
     const $ = id => document.getElementById(id);
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -888,56 +883,42 @@
       return cloudData.members.find(m => getSortedTokensKey(m.name) === targetKey) || null;
     }
 
-    function buildFirebaseDebugHint(code) {
-      const upper = String(code || '').toUpperCase();
+    function buildFirebaseErrorGuide(code, message = '') {
+      const upper = `${code} ${message}`.toUpperCase();
       if (upper.includes('PERMISSION_DENIED')) {
-        return `Nguyên nhân: Firebase Realtime Database từ chối đọc/ghi tại nhánh "${CLOUD_ROOT_PATH}". Cách xử lý: Vào Firebase Console → Realtime Database → tab Rules → cập nhật cho phép đọc/ghi phù hợp (ví dụ tạm mở trong quá trình test: ".read": true, ".write": true) rồi bấm Publish.`;
+        return `Bị chặn quyền PERMISSION_DENIED tại "${CLOUD_ROOT_PATH}". Vào Firebase Console → Realtime Database → Rules → kiểm tra quyền ".read" / ".write" (tạm mở khi kiểm thử: {"rules": {".read": true, ".write": true}}) rồi bấm Publish.`;
       }
-      if (upper.includes('CONFIG_INVALID') || upper.includes('DATABASE_URL')) {
-        return `Nguyên nhân: Cấu hình databaseURL hoặc apiKey chưa hợp lệ (URL hiện tại: "${FIREBASE_CONFIG.databaseURL}"). Cách xử lý: Kiểm tra lại Project Settings & Realtime Database URL trên Firebase Console.`;
+      if (upper.includes('DATABASE_URL') || upper.includes('INVALID') || upper.includes('CONFIG')) {
+        return `Kiểm tra lại firebaseConfig.databaseURL ("${FIREBASE_CONFIG.databaseURL}") và đảm bảo Realtime Database đã được tạo trên Firebase Console.`;
       }
-      return `Nguyên nhân: Mất kết nối mạng, URL Realtime Database không tồn tại hoặc bị chặn bởi Rules/Firewall tại nhánh "${CLOUD_ROOT_PATH}". Cách xử lý: Kiểm tra kết nối mạng, xác nhận Realtime Database đã được tạo (Create Database) và kiểm tra tab Rules trên Firebase Console.`;
+      return `Kiểm tra kết nối mạng, URL Realtime Database ("${FIREBASE_CONFIG.databaseURL}") và tab Rules trên Firebase Console.`;
     }
 
-    function setDebugAlert(mode, code = '', message = '', hint = '') {
-      const isErr = mode === 'error';
-      const resolvedCode = code || (isErr ? 'FIREBASE_ERROR' : 'OK');
-      const resolvedHint = isErr ? (hint || buildFirebaseDebugHint(resolvedCode)) : '';
+    function updateFirebaseStatusUI(status, label, code = '', message = '') {
+      const guide = status === 'error' ? buildFirebaseErrorGuide(code, message) : '';
+      syncState = { status, label, code, message, guide };
 
-      setText('gateDebugCode', resolvedCode);
-      setText('gateDebugMessage', message);
-      setText('gateDebugHint', resolvedHint);
-      setHidden('gateDebugAlert', !isErr || !message);
-
-      setText('appDebugCode', resolvedCode);
-      setText('appDebugMessage', message);
-      setText('appDebugHint', resolvedHint);
-      setHidden('appDebugAlert', !isErr || !message);
-    }
-
-    function setSyncIndicator(mode, label, code = '', message = '', hint = '') {
-      syncStatus = { mode, label, code, message, hint };
-      const dotMap = { online: '🟢', connecting: '⏳', error: '🔴' };
-      setText('floatingSyncDot', dotMap[mode] || '⚠️');
+      const dot = status === 'online' ? '🟢' : (status === 'error' ? '🔴' : '⏳');
+      setText('floatingSyncDot', dot);
       setText('floatingSyncText', label);
 
-      const box = $('floatingSyncStatus');
-      if (box) {
-        const cls = mode === 'online'
+      const floatBox = $('floatingSyncStatus');
+      if (floatBox) {
+        const cls = status === 'online'
           ? 'bg-emerald-950/95 text-emerald-300 border-emerald-500/40'
-          : (mode === 'error'
+          : (status === 'error'
             ? 'bg-rose-950/95 text-rose-200 border-rose-500/50'
             : 'bg-slate-900/95 text-amber-300 border-amber-500/40');
-        box.className = `fixed bottom-3 right-3 z-50 max-w-xs px-3 py-1.5 rounded-xl text-xs font-bold shadow-lg border flex items-center gap-2 pointer-events-none ${cls}`;
+        floatBox.className = `fixed bottom-3 right-3 z-50 max-w-sm px-3.5 py-2 rounded-xl text-xs font-bold shadow-xl border flex items-center gap-2 pointer-events-none ${cls}`;
       }
 
       setText('cloudSyncBadge', label);
       const hdrBadge = $('cloudSyncBadge');
       if (hdrBadge) {
         hdrBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
-          mode === 'online'
+          status === 'online'
             ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-            : (mode === 'error'
+            : (status === 'error'
               ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
               : 'bg-amber-500/20 text-amber-300 border-amber-500/30')
         }`;
@@ -946,27 +927,38 @@
       setText('gateCloudBadge', label);
       const gateBadge = $('gateCloudBadge');
       if (gateBadge) {
-        gateBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap ${
-          mode === 'online'
+        gateBadge.className = `px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${
+          status === 'online'
             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : (mode === 'error'
+            : (status === 'error'
               ? 'bg-rose-50 text-rose-700 border-rose-200'
               : 'bg-amber-50 text-amber-700 border-amber-200')
         }`;
       }
 
-      setDebugAlert(mode, code, message, hint);
+      const showAlert = status === 'error' && Boolean(message);
+      const errCodeLabel = code || 'FIREBASE_ERR';
+
+      setText('gateErrorCode', errCodeLabel);
+      setText('gateErrorMessage', message);
+      setText('gateErrorGuide', guide);
+      setHidden('gateErrorAlert', !showAlert);
+
+      setText('appErrorCode', errCodeLabel);
+      setText('appErrorMessage', message);
+      setText('appErrorGuide', guide);
+      setHidden('appErrorAlert', !showAlert);
     }
 
     function validateCurrentMemberAccess() {
       if (!isMemberLoggedIn()) return true;
-      if (!isCloudConfigured || !hasReceivedCloudSnapshot) return true;
+      if (!isCloudReady || !hasSnapshot) return true;
       const matched = findMemberByFlexibleName(sessionState.currentMember);
       if (!matched) {
         sessionState.role = 'guest';
         sessionState.currentMember = '';
         savePersonalSession();
-        showGateError('Tên thành viên không tồn tại trên Cloud, vui lòng kiểm tra lại');
+        showGateError('Tên thành viên không tồn tại trên hệ thống, vui lòng kiểm tra lại');
         return false;
       }
       if (matched.canLogin === false) {
@@ -980,7 +972,7 @@
       return true;
     }
 
-    // Chỉ lưu phiên đăng nhập cá nhân trên localStorage (tuyệt đối không lưu dữ liệu chung)
+    // Chỉ lưu phiên đăng nhập cá nhân vào localStorage
     function savePersonalSession() {
       enforceRoleConsistency();
       try {
@@ -1083,47 +1075,44 @@
     }
 
     async function writeCloudPath(subPath, value) {
-      if (!isCloudConfigured || !db) {
-        setSyncIndicator(
+      if (!isCloudReady || !db) {
+        updateFirebaseStatusUI(
           'error',
-          '🔴 Lỗi cấu hình Firebase',
-          'CONFIG_INVALID',
-          'Chưa khởi tạo được Firebase Realtime Database.',
-          buildFirebaseDebugHint('CONFIG_INVALID')
+          '🔴 Lỗi kết nối',
+          'DB_NOT_READY',
+          `Firebase Realtime Database chưa sẵn sàng khi ghi "${CLOUD_ROOT_PATH}/${subPath}".`
         );
         return false;
       }
       try {
         await set(ref(db, `${CLOUD_ROOT_PATH}/${subPath}`), value);
-        setSyncIndicator('online', '🟢 Đã đồng bộ Cloud');
+        updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
         return true;
       } catch (err) {
-        const errCode = String(err?.code || 'WRITE_FAILED').toUpperCase();
+        const errCode = String(err?.code || 'WRITE_ERROR').toUpperCase();
         const errMsg = err?.message || String(err);
-        setSyncIndicator(
+        updateFirebaseStatusUI(
           'error',
-          '🔴 Lỗi ghi Database',
+          '🔴 Lỗi kết nối',
           errCode,
-          `Không thể ghi dữ liệu lên "${CLOUD_ROOT_PATH}/${subPath}": ${errMsg}`,
-          buildFirebaseDebugHint(errCode)
+          `Không thể ghi "${CLOUD_ROOT_PATH}/${subPath}": ${errMsg}`
         );
         return false;
       }
     }
 
-    function attachRealtimeListeners() {
+    function initRealtimeDatabase() {
       const dbUrl = String(FIREBASE_CONFIG.databaseURL || '').trim();
-      const validUrlFormat = /^https:\/\/[a-z0-9-]+([a-z0-9.-]*)\.(firebaseio\.com|firebasedatabase\.app)$/i.test(dbUrl);
-      const hasRealKey = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_'));
+      const validUrl = /^https:\/\/[a-z0-9-]+([a-z0-9.-]*)\.(firebaseio\.com|firebasedatabase\.app)$/i.test(dbUrl);
+      const validApiKey = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_'));
 
-      if (!hasRealKey || !validUrlFormat) {
-        isCloudConfigured = false;
-        setSyncIndicator(
+      if (!validApiKey || !validUrl) {
+        isCloudReady = false;
+        updateFirebaseStatusUI(
           'error',
-          '🔴 Sai cấu hình DB',
-          'INVALID_DATABASE_URL',
-          `databaseURL không hợp lệ hoặc thiếu thông tin: "${dbUrl}".`,
-          buildFirebaseDebugHint('CONFIG_INVALID')
+          '🔴 Lỗi kết nối',
+          'INVALID_CONFIG',
+          `Cấu hình Firebase không hợp lệ (databaseURL: "${dbUrl}").`
         );
         return;
       }
@@ -1131,35 +1120,33 @@
       try {
         const app = initializeApp(FIREBASE_CONFIG);
         db = getDatabase(app);
-        isCloudConfigured = true;
-        setSyncIndicator('connecting', '⏳ Đang đồng bộ...');
+        isCloudReady = true;
+        updateFirebaseStatusUI('connecting', '⏳ Đang kết nối');
 
         onValue(ref(db, CLOUD_ROOT_PATH), snapshot => {
-          hasReceivedCloudSnapshot = true;
+          hasSnapshot = true;
           ingestCloudSnapshot(snapshot.val());
-          setSyncIndicator('online', '🟢 Đã đồng bộ Cloud');
+          updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
           validateCurrentMemberAccess();
           renderUI();
         }, error => {
-          const errCode = String(error?.code || 'READ_FAILED').toUpperCase();
+          const errCode = String(error?.code || 'READ_ERROR').toUpperCase();
           const errMsg = error?.message || String(error);
-          setSyncIndicator(
+          updateFirebaseStatusUI(
             'error',
-            '🔴 Lỗi kết nối DB',
+            '🔴 Lỗi kết nối',
             errCode,
-            `Lỗi lắng nghe Realtime Database tại "${CLOUD_ROOT_PATH}": ${errMsg}`,
-            buildFirebaseDebugHint(errCode)
+            `Lỗi đọc dữ liệu Realtime Database tại "${CLOUD_ROOT_PATH}": ${errMsg}`
           );
           renderUI();
         });
       } catch (err) {
         const errCode = String(err?.code || 'INIT_ERROR').toUpperCase();
-        setSyncIndicator(
+        updateFirebaseStatusUI(
           'error',
-          '🔴 Lỗi khởi tạo SDK',
+          '🔴 Lỗi kết nối',
           errCode,
-          `Không thể khởi tạo Firebase SDK: ${err?.message || err}`,
-          buildFirebaseDebugHint(errCode)
+          `Lỗi khởi tạo Firebase SDK: ${err?.message || err}`
         );
       }
     }
@@ -1259,48 +1246,33 @@
       if (box) box.classList.toggle('hidden');
     }
 
-    // Kiểm tra đường dẫn quản trị: ?admin, ?admin=1 hoặc #admin
-    function checkAdminEntryFromUrl() {
+    function detectAdminRoute() {
       try {
         const hash = (window.location.hash || '').toLowerCase().trim();
-        const searchStr = (window.location.search || '').toLowerCase();
+        const search = (window.location.search || '').toLowerCase().trim();
         const params = new URLSearchParams(window.location.search || '');
-        const hasAdminParam = params.has('admin') || /(?:^|[?&])admin(?:=|&|$)/i.test(searchStr);
-        if (hash === '#admin' || hasAdminParam) {
-          dualAuthUnlocked = true;
-          activeGateTab = 'admin';
-          return true;
+        const matched = hash === '#admin' || params.has('admin') || /(?:^|[?&])admin(?:=|&|$)/i.test(search);
+        isAdminRouteMode = matched;
+        if (matched) {
+          gateActiveTab = 'admin';
+        } else {
+          gateActiveTab = 'member';
         }
-      } catch (e) {}
-      return false;
-    }
-
-    // Lối mở bí mật: bấm 5 lần liên tiếp vào vùng logo/tiêu đề trên màn hình đăng nhập
-    function handleSecretBrandTap() {
-      if (hasAnySession()) return;
-      secretTapCount += 1;
-      clearTimeout(secretTapTimer);
-      secretTapTimer = setTimeout(() => {
-        secretTapCount = 0;
-      }, 2500);
-
-      if (secretTapCount >= 5) {
-        secretTapCount = 0;
-        clearTimeout(secretTapTimer);
-        dualAuthUnlocked = true;
-        activeGateTab = 'admin';
-        renderGateScreen();
-        setTimeout(() => $('gateAdminPassInput')?.focus(), 50);
+        return matched;
+      } catch (e) {
+        isAdminRouteMode = false;
+        gateActiveTab = 'member';
+        return false;
       }
     }
 
     function switchGateTab(tab) {
-      if (!dualAuthUnlocked) return;
-      activeGateTab = tab === 'admin' ? 'admin' : 'member';
+      if (!isAdminRouteMode) return;
+      gateActiveTab = tab === 'member' ? 'member' : 'admin';
       clearGateLoginError();
       clearGateAdminError();
       renderGateScreen();
-      if (activeGateTab === 'admin') {
+      if (gateActiveTab === 'admin') {
         setTimeout(() => $('gateAdminPassInput')?.focus(), 40);
       } else {
         setTimeout(() => $('gateMemberNameInput')?.focus(), 40);
@@ -1311,35 +1283,39 @@
       const unlocked = hasAnySession();
       setHidden('gateLoginScreen', unlocked);
       setHidden('appShell', !unlocked);
-      if (!unlocked) {
-        // Mặc định link thường: ẩn 2 tab chuyển đổi, chỉ hiện duy nhất form Thành viên
-        setHidden('gateDualTabBar', !dualAuthUnlocked);
-        const showAdminForm = Boolean(dualAuthUnlocked && activeGateTab === 'admin');
-        setHidden('gateMemberForm', showAdminForm);
-        setHidden('gateAdminForm', !showAdminForm);
+      if (unlocked) return;
 
-        if (dualAuthUnlocked) {
-          setText('gateSubtitle', showAdminForm ? 'Chế độ Admin — Nhập mật khẩu quản trị' : 'Chế độ Thành viên — Nhập họ tên');
-          const btnMem = $('gateTabBtn-member');
-          const btnAdm = $('gateTabBtn-admin');
-          if (btnMem && btnAdm) {
-            if (showAdminForm) {
-              btnAdm.className = 'py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-xs';
-              btnMem.className = 'py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-blue-700';
-            } else {
-              btnMem.className = 'py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer bg-blue-600 text-white shadow-xs';
-              btnAdm.className = 'py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-amber-700';
-            }
+      // Trường hợp 1: Link thông thường -> chỉ hiển thị duy nhất khung Đăng nhập Thành viên, ẩn tab Admin
+      if (!isAdminRouteMode) {
+        setHidden('gateAdminTabs', true);
+        setHidden('gateMemberForm', false);
+        setHidden('gateAdminForm', true);
+        setText('gateSubtitle', 'Đăng nhập thành viên để mở khóa thực đơn');
+      } else {
+        // Trường hợp 2: Link có tham số quản trị -> hiển thị 2 tab chữ to rõ, mặc định mở Tab Admin
+        setHidden('gateAdminTabs', false);
+        const showAdmin = gateActiveTab === 'admin';
+        setHidden('gateMemberForm', showAdmin);
+        setHidden('gateAdminForm', !showAdmin);
+        setText('gateSubtitle', showAdmin ? 'Đăng nhập quản trị viên hệ thống' : 'Đăng nhập thành viên (đặt cơm thử)');
+
+        const btnAdmin = $('gateTabBtn-admin');
+        const btnMember = $('gateTabBtn-member');
+        if (btnAdmin && btnMember) {
+          if (showAdmin) {
+            btnAdmin.className = 'py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm';
+            btnMember.className = 'py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700';
+          } else {
+            btnMember.className = 'py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer bg-blue-600 text-white shadow-sm';
+            btnAdmin.className = 'py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-amber-700';
           }
-        } else {
-          setText('gateSubtitle', 'Đăng nhập thành viên để mở khóa thực đơn');
         }
-
-        const remEl = $('gateRememberCheckbox');
-        if (remEl) remEl.checked = Boolean(sessionState.rememberMe);
-        const adminRemEl = $('gateAdminRememberCheckbox');
-        if (adminRemEl) adminRemEl.checked = Boolean(sessionState.rememberAdmin);
       }
+
+      const remEl = $('gateRememberCheckbox');
+      if (remEl) remEl.checked = Boolean(sessionState.rememberMe);
+      const adminRemEl = $('gateAdminRememberCheckbox');
+      if (adminRemEl) adminRemEl.checked = Boolean(sessionState.rememberAdmin);
     }
 
     function submitGateMemberLogin(e) {
@@ -1351,8 +1327,8 @@
         return;
       }
 
-      if (isCloudConfigured && !hasReceivedCloudSnapshot && syncStatus.mode === 'error') {
-        showGateError('Không thể kết nối Firebase Realtime Database để xác thực thành viên. Xem Debug Alert phía trên.');
+      if (isCloudReady && !hasSnapshot && syncState.status === 'error') {
+        showGateError('Không thể kết nối Firebase Realtime Database. Vui lòng kiểm tra thông báo lỗi ở trên.');
         return;
       }
 
@@ -1372,8 +1348,6 @@
       sessionState.isAdmin = false;
       sessionState.rememberMe = Boolean($('gateRememberCheckbox')?.checked);
       sessionState.currentView = 'menu';
-      dualAuthUnlocked = false;
-      activeGateTab = 'member';
       setVal('gateMemberNameInput', '');
       savePersonalSession();
       switchMainTab('menu');
@@ -1397,8 +1371,6 @@
       sessionState.rememberAdmin = Boolean($('gateAdminRememberCheckbox')?.checked);
       sessionState.adminPass = validPass;
       sessionState.currentView = 'admin';
-      dualAuthUnlocked = false;
-      activeGateTab = 'member';
       setVal('gateAdminPassInput', '');
 
       await loadSecurePaymentConfig();
@@ -1410,17 +1382,14 @@
     const openModal = id => $(id)?.classList.remove('hidden');
     const closeModal = id => $(id)?.classList.add('hidden');
 
-    function handleAdminAuthClick() {
-      if (hasAdmin()) {
-        sessionState.role = 'guest';
-        sessionState.isAdmin = false;
-        sessionState.currentMember = '';
-        sessionState.currentView = 'menu';
-        dualAuthUnlocked = false;
-        activeGateTab = 'member';
-        savePersonalSession();
-        renderUI();
-      }
+    function logoutAdminSession() {
+      sessionState.role = 'guest';
+      sessionState.isAdmin = false;
+      sessionState.currentMember = '';
+      sessionState.currentView = 'menu';
+      detectAdminRoute();
+      savePersonalSession();
+      renderUI();
     }
 
     function logoutMemberSession() {
@@ -1428,8 +1397,7 @@
       sessionState.currentMember = '';
       sessionState.isAdmin = false;
       sessionState.currentView = 'menu';
-      dualAuthUnlocked = false;
-      activeGateTab = 'member';
+      detectAdminRoute();
       savePersonalSession();
       renderUI();
     }
@@ -1492,7 +1460,6 @@
       if (canAdmin) {
         setText('roleBadge', `👑 ${sessionState.adminDisplayName || 'Admin'}`);
         if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap';
-        setText('authBtnLabel', 'Thoát Admin');
         setHidden('btnAdminAuth', false);
       } else if (memberActive) {
         const permLabel = canCurrentMemberCreateDish() ? ' · Được tạo món' : '';
@@ -1558,7 +1525,7 @@
       if (!cloudData.menuPublished && !hasAdmin()) {
         setHtml('menuCol1DishList', '<div class="col-span-full py-10 text-center text-xs sm:text-sm text-white/80 bg-[#18263D] rounded-xl border border-white/10">⏸️ Thực đơn chưa được mở.</div>');
       } else if (!cloudData.menuItems.length) {
-        setHtml('menuCol1DishList', '<div class="col-span-full py-10 text-center text-xs sm:text-sm text-white/80 bg-[#18263D] rounded-xl border border-white/10">Chưa có món ăn trên Cloud.</div>');
+        setHtml('menuCol1DishList', '<div class="col-span-full py-10 text-center text-xs sm:text-sm text-white/80 bg-[#18263D] rounded-xl border border-white/10">Chưa có món ăn trên Firebase.</div>');
       } else {
         setHtml('menuCol1DishList', cloudData.menuItems.map(item => {
           const entry = getDraftEntry(item.id);
@@ -1882,7 +1849,7 @@
 
     function renderMembersDirectory() {
       setHtml('viewMembersDirectoryGrid', !cloudData.members.length
-        ? '<div class="p-8 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Cloud.</div>'
+        ? '<div class="p-8 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Firebase.</div>'
         : cloudData.members.map((m, i) => {
           const debt = Number(m.debt) || 0;
           const canLogin = m.canLogin !== false;
@@ -2133,7 +2100,7 @@
       setVal('rulePriceSpecial', cloudData.priceRules.special ?? 42000);
 
       setHtml('adminMembersManageList', !cloudData.members.length
-        ? '<div class="p-6 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Cloud. Hãy thêm thành viên mới ở phía trên.</div>'
+        ? '<div class="p-6 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Firebase. Hãy thêm thành viên mới ở phía trên.</div>'
         : cloudData.members.map(m => {
           const loginEnabled = m.canLogin !== false;
           const createDishEnabled = m.canCreateDish === true;
@@ -2174,7 +2141,7 @@
         special: Math.max(0, Number($('rulePriceSpecial')?.value) || 42000)
       };
       await writeCloudPath('priceRules', nextRules);
-      alert('Đã lưu quy tắc giá lên Cloud!');
+      alert('Đã lưu quy tắc giá lên Firebase!');
     }
 
     async function saveMenuItem(e) {
@@ -2226,7 +2193,7 @@
       await writeCloudPath('adminConfig', { ...(cloudData.adminConfig || {}), password: newP });
       await saveSecurePaymentConfig();
       savePersonalSession();
-      alert('Đã cập nhật mật khẩu Admin lên Cloud và mã hóa lại thông tin chuyển khoản!');
+      alert('Đã cập nhật mật khẩu Admin lên Firebase và mã hóa lại thông tin chuyển khoản!');
     }
 
     async function toggleLockBook() { if (hasAdmin()) await writeCloudPath('isLocked', !cloudData.isLocked); }
@@ -2385,7 +2352,7 @@
       if (hasAdmin()) { renderDetailView(); renderAdminView(); }
     }
 
-    function bindTabEvents() {
+    function bindEvents() {
       const bar = $('mainTopNavBar');
       if (bar && !bar.dataset.bound) {
         bar.dataset.bound = '1';
@@ -2400,24 +2367,22 @@
         });
       }
 
-      const handleUrlChange = () => {
-        if (!hasAnySession() && checkAdminEntryFromUrl()) {
+      const onRouteChange = () => {
+        detectAdminRoute();
+        if (!hasAnySession()) {
           renderGateScreen();
-          if (activeGateTab === 'admin') {
-            setTimeout(() => $('gateAdminPassInput')?.focus(), 40);
-          }
         }
       };
 
-      window.addEventListener('hashchange', handleUrlChange);
-      window.addEventListener('popstate', handleUrlChange);
+      window.addEventListener('hashchange', onRouteChange);
+      window.addEventListener('popstate', onRouteChange);
     }
 
     Object.assign(window, {
-      handleSecretBrandTap, switchGateTab,
+      switchGateTab,
       clearGateLoginError, submitGateMemberLogin,
       clearGateAdminError, submitGateAdminLogin, toggleGateForgotPasswordGuide,
-      handleAdminAuthClick, logoutMemberSession,
+      logoutAdminSession, logoutMemberSession,
       switchMainTab, switchMainView,
       openModal, closeModal,
       toggleDraftDish, setDraftRiceOption, stepDraftQty, cancelMenuSelection, applyMenuSelection,
@@ -2433,13 +2398,11 @@
     });
 
     async function bootApp() {
+      detectAdminRoute();
       loadPersonalSession();
-      if (!hasAnySession()) {
-        checkAdminEntryFromUrl();
-      }
       if (hasAdmin()) await loadSecurePaymentConfig();
-      bindTabEvents();
-      attachRealtimeListeners();
+      bindEvents();
+      initRealtimeDatabase();
       if (hasAnySession()) {
         switchMainTab(sessionState.currentView || 'menu');
       }
