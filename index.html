@@ -18,12 +18,6 @@
 </head>
 <body class="bg-[#17253B] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- CHỈ BÁO TRẠNG THÁI KẾT NỐI FIREBASE CỐ ĐỊNH GÓC MÀN HÌNH -->
-  <div id="floatingSyncStatus" class="fixed bottom-3 right-3 z-50 max-w-sm px-3.5 py-2 rounded-xl text-xs font-bold shadow-xl border bg-slate-900/95 text-amber-300 border-amber-500/40 flex items-center gap-2 pointer-events-none">
-    <span id="floatingSyncDot">⏳</span>
-    <span id="floatingSyncText" class="truncate">Đang kết nối Firebase...</span>
-  </div>
-
   <!-- MÀN HÌNH ĐĂNG NHẬP (ẨN TOÀN BỘ MENU & NỘI DUNG WEB KHI CHƯA ĐĂNG NHẬP) -->
   <div id="gateLoginScreen" class="fixed inset-0 z-40 bg-[#0E1726] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-7 space-y-5 my-auto">
@@ -32,22 +26,22 @@
           <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center text-2xl">🍱</div>
           <div>
             <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Cơm Trưa Nội Bộ</h1>
-            <p id="gateSubtitle" class="text-xs sm:text-sm text-slate-500">Đăng nhập thành viên để mở khóa thực đơn</p>
+            <p id="gateSubtitle" class="text-sm sm:text-base text-slate-600">Đăng nhập thành viên để mở khóa thực đơn</p>
           </div>
         </div>
-        <span id="gateCloudBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">⏳ Đang kết nối</span>
+        <span id="gateCloudBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">⏳ Đang kết nối</span>
       </div>
 
       <!-- KHUNG BẮT LỖI TRỰC QUAN FIREBASE -->
-      <div id="gateErrorAlert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs sm:text-sm text-rose-900 space-y-1.5">
+      <div id="gateErrorAlert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-sm text-rose-900 space-y-1.5">
         <div class="font-extrabold text-rose-700 flex items-center justify-between gap-2">
           <span>🔴 Cảnh báo kết nối Firebase</span>
           <span id="gateErrorCode" class="px-2 py-0.5 rounded bg-rose-200 text-xs font-mono">ERR</span>
         </div>
         <p id="gateErrorMessage" class="font-semibold break-words"></p>
-        <p id="gateErrorGuide" class="text-xs text-rose-800 leading-relaxed"></p>
+        <p id="gateErrorGuide" class="text-xs sm:text-sm text-rose-800 leading-relaxed"></p>
         <div class="pt-1">
-          <button type="button" onclick="retryFirebaseConnection()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+          <button type="button" onclick="retryFirebaseConnection()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
             🔄 Thử kết nối lại
           </button>
         </div>
@@ -59,7 +53,7 @@
           type="button"
           id="gateTabBtn-admin"
           onclick="switchGateTab('admin')"
-          class="py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm"
+          class="py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm"
         >
           🔐 Admin
         </button>
@@ -67,7 +61,7 @@
           type="button"
           id="gateTabBtn-member"
           onclick="switchGateTab('member')"
-          class="py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700"
+          class="py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700"
         >
           👤 Thành viên
         </button>
@@ -76,25 +70,25 @@
       <!-- FORM ĐĂNG NHẬP THÀNH VIÊN -->
       <form id="gateMemberForm" onsubmit="submitGateMemberLogin(event)" class="space-y-4">
         <div>
-          <label for="gateMemberNameInput" class="block text-sm font-bold text-slate-800 mb-1.5">Họ và tên thành viên</label>
+          <label for="gateMemberNameInput" class="block text-base font-bold text-slate-800 mb-1.5">Họ và tên thành viên</label>
           <input
             type="text"
             id="gateMemberNameInput"
             oninput="clearGateLoginError()"
             placeholder="VD: Nguyễn Văn An hoặc An Nguyễn Văn"
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
             required
           />
         </div>
 
-        <label class="inline-flex items-center gap-2.5 text-sm sm:text-base font-medium text-slate-700 cursor-pointer select-none">
+        <label class="inline-flex items-center gap-2.5 text-base font-medium text-slate-700 cursor-pointer select-none">
           <input type="checkbox" id="gateRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
           <span>Lưu cho lần đăng nhập sau</span>
         </label>
 
-        <p id="gateLoginError" class="hidden text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3"></p>
+        <p id="gateLoginError" class="hidden text-sm sm:text-base font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3"></p>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-base font-extrabold cursor-pointer">
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-base font-extrabold cursor-pointer">
           Đăng nhập
         </button>
       </form>
@@ -102,18 +96,18 @@
       <!-- FORM ĐĂNG NHẬP ADMIN -->
       <form id="gateAdminForm" onsubmit="submitGateAdminLogin(event)" class="hidden space-y-4">
         <div>
-          <label for="gateAdminPassInput" class="block text-sm font-bold text-slate-800 mb-1.5">Mật khẩu Admin</label>
+          <label for="gateAdminPassInput" class="block text-base font-bold text-slate-800 mb-1.5">Mật khẩu Admin</label>
           <input
             type="password"
             id="gateAdminPassInput"
             oninput="clearGateAdminError()"
             placeholder="Nhập mật khẩu Admin"
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
             required
           />
         </div>
 
-        <div class="flex items-center justify-between gap-2 text-sm">
+        <div class="flex items-center justify-between gap-2 text-sm sm:text-base">
           <label class="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer select-none">
             <input type="checkbox" id="gateAdminRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" />
             <span>Lưu cho lần đăng nhập sau</span>
@@ -123,16 +117,16 @@
           </button>
         </div>
 
-        <div id="gateForgotPasswordGuideBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800 space-y-2">
-          <div class="font-extrabold text-amber-900 text-sm">💡 Hướng dẫn xem hoặc sửa mật khẩu Admin trên Firebase Realtime Database:</div>
+        <div id="gateForgotPasswordGuideBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-slate-800 space-y-2">
+          <div class="font-extrabold text-amber-900 text-base">💡 Hướng dẫn xem hoặc sửa mật khẩu Admin trên Firebase Realtime Database:</div>
           <p><strong>Bước 1:</strong> Truy cập <strong>Firebase Console</strong> → chọn dự án <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua</code>.</p>
           <p><strong>Bước 2:</strong> Ở menu bên trái, vào <strong>Build → Realtime Database</strong> (chọn đúng database <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua-default-rtdb</code>).</p>
           <p><strong>Bước 3:</strong> Mở nhánh <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">lunch_app_ssot_v1</code> → mở <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">adminConfig</code> → xem hoặc sửa trường <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">password</code> (mặc định nếu chưa có là <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">123456</code>).</p>
         </div>
 
-        <p id="gateAdminError" class="hidden text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3"></p>
+        <p id="gateAdminError" class="hidden text-sm sm:text-base font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3"></p>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-extrabold cursor-pointer">
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-extrabold cursor-pointer">
           Đăng nhập
         </button>
       </form>
@@ -741,7 +735,7 @@
 
   <script type="module">
     import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getDatabase, ref, onValue, set, get, child } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+    import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
     // =========================================================================
     // CẤU HÌNH FIREBASE REALTIME DATABASE
@@ -906,20 +900,6 @@
       const guide = status === 'error' ? buildFirebaseErrorGuide(code, message) : '';
       syncState = { status, label, code, message, guide };
 
-      const dot = status === 'online' ? '🟢' : (status === 'error' ? '🔴' : '⏳');
-      setText('floatingSyncDot', dot);
-      setText('floatingSyncText', label);
-
-      const floatBox = $('floatingSyncStatus');
-      if (floatBox) {
-        const cls = status === 'online'
-          ? 'bg-emerald-950/95 text-emerald-300 border-emerald-500/40'
-          : (status === 'error'
-            ? 'bg-rose-950/95 text-rose-200 border-rose-500/50'
-            : 'bg-slate-900/95 text-amber-300 border-amber-500/40');
-        floatBox.className = `fixed bottom-3 right-3 z-50 max-w-sm px-3.5 py-2 rounded-xl text-xs font-bold shadow-xl border flex items-center gap-2 pointer-events-none ${cls}`;
-      }
-
       setText('cloudSyncBadge', label);
       const hdrBadge = $('cloudSyncBadge');
       if (hdrBadge) {
@@ -935,7 +915,7 @@
       setText('gateCloudBadge', label);
       const gateBadge = $('gateCloudBadge');
       if (gateBadge) {
-        gateBadge.className = `px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${
+        gateBadge.className = `px-3 py-1 rounded-full text-xs sm:text-sm font-bold border whitespace-nowrap ${
           status === 'online'
             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
             : (status === 'error'
@@ -1035,9 +1015,10 @@
 
     function ingestCloudSnapshot(snapVal) {
       const root = (snapVal && typeof snapVal === 'object') ? snapVal : {};
-      const adminCfg = (root.adminConfig && typeof root.adminConfig === 'object') ? root.adminConfig : {};
-      if (adminCfg.password && String(adminCfg.password).trim() !== '') {
-        sessionState.adminPass = String(adminCfg.password).trim();
+      const adminConfig = (root.adminConfig && typeof root.adminConfig === 'object') ? root.adminConfig : {};
+
+      if (adminConfig.password && String(adminConfig.password).trim() !== '') {
+        sessionState.adminPass = String(adminConfig.password).trim();
       } else {
         sessionState.adminPass = DEFAULT_ADMIN_PASS;
       }
@@ -1143,7 +1124,6 @@
         isCloudReady = true;
         updateFirebaseStatusUI('connecting', '⏳ Đang kết nối');
 
-        // Cơ chế phát hiện sớm nếu kết nối Realtime Database bị treo quá 6 giây
         connectTimeoutTimer = setTimeout(() => {
           if (!hasSnapshot && syncState.status === 'connecting') {
             updateFirebaseStatusUI(
@@ -1157,48 +1137,28 @@
 
         const rootRef = ref(db, CLOUD_ROOT_PATH);
 
-        // Gọi get() một lần để bắt lỗi ngay lập tức nếu Rules từ chối đọc
-        get(child(ref(db), CLOUD_ROOT_PATH))
-          .then(async snap => {
-            clearConnectTimeout();
-            hasSnapshot = true;
-            if (!snap.exists()) {
-              const seedRoot = {
-                isLocked: false,
-                menuPublished: true,
-                kitchenStatus: 'pending',
-                priceRules: { normal: 40000, noRice: 30000, special: 42000 },
-                members: [],
-                menuItems: [],
-                orders: [],
-                paymentLogs: [],
-                adminConfig: { password: DEFAULT_ADMIN_PASS }
-              };
-              try {
-                await set(rootRef, seedRoot);
-              } catch (seedErr) {}
-            }
-            ingestCloudSnapshot(snap.val());
-            updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
-            validateCurrentMemberAccess();
-            renderUI();
-          })
-          .catch(err => {
-            clearConnectTimeout();
-            const errCode = String(err?.code || 'READ_ERROR').toUpperCase();
-            const errMsg = err?.message || String(err);
-            updateFirebaseStatusUI(
-              'error',
-              '🔴 Lỗi kết nối',
-              errCode,
-              `Không thể truy vấn "${CLOUD_ROOT_PATH}": ${errMsg}`
-            );
-            renderUI();
-          });
-
-        // Lắng nghe đồng bộ thời gian thực liên tục
-        unsubscribeRoot = onValue(rootRef, snapshot => {
+        unsubscribeRoot = onValue(rootRef, async snapshot => {
           clearConnectTimeout();
+          if (!snapshot.exists() && !hasSnapshot) {
+            hasSnapshot = true;
+            const seedRoot = {
+              isLocked: false,
+              menuPublished: true,
+              kitchenStatus: 'pending',
+              priceRules: { normal: 40000, noRice: 30000, special: 42000 },
+              members: [],
+              menuItems: [],
+              orders: [],
+              paymentLogs: [],
+              adminConfig: { password: DEFAULT_ADMIN_PASS }
+            };
+            ingestCloudSnapshot(seedRoot);
+            updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
+            renderUI();
+            try { await set(rootRef, seedRoot); } catch (seedErr) {}
+            return;
+          }
+
           hasSnapshot = true;
           ingestCloudSnapshot(snapshot.val());
           updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
@@ -1380,11 +1340,11 @@
         const btnMember = $('gateTabBtn-member');
         if (btnAdmin && btnMember) {
           if (showAdmin) {
-            btnAdmin.className = 'py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm';
-            btnMember.className = 'py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700';
+            btnAdmin.className = 'py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm';
+            btnMember.className = 'py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700';
           } else {
-            btnMember.className = 'py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer bg-blue-600 text-white shadow-sm';
-            btnAdmin.className = 'py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-amber-700';
+            btnMember.className = 'py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer bg-blue-600 text-white shadow-sm';
+            btnAdmin.className = 'py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-amber-700';
           }
         }
       }
