@@ -1441,7 +1441,6 @@
     }
 
     function renderMenuCol2() {
-      // Hiển thị đầy đủ tất cả các món mà các thành viên đã đặt (không ẩn đơn của người khác)
       const list = cloudData.orders;
       setText('menuCol2FilterLabel', 'Đang hiển thị tất cả món đã đặt của mọi thành viên');
       setText('menuCol2CountBadge', `${list.reduce((s, o) => s + (Number(o.qty) || 0), 0)} suất`);
@@ -1490,7 +1489,7 @@
           `TỔNG HỢP GỬI NHÀ BẾP (${getTodayVN()}):`,
           ...items.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`),
           `Tổng cộng: ${totalQty} suất`
-        ].join('\\n');
+        ].join('\n');
       }
 
       setText('kitchenModalTotalQty', `${totalQty} phần`);
@@ -1508,7 +1507,7 @@
       if (!ord) return;
       const nextOrders = cloudData.orders.filter(o => o.id !== orderId);
       const nextMembers = cloudData.members.map(m => {
-        if (m.name === ord.memberName) {
+        if (getSortedTokensKey(m.name) === getSortedTokensKey(ord.memberName)) {
           return { ...m, debt: Math.max(0, (Number(m.debt) || 0) - (Number(ord.total) || 0)) };
         }
         return { ...m };
@@ -1537,8 +1536,8 @@
       } else {
         setHtml('debtTableBody', rows.map(m => {
           const debt = Number(m.debt) || 0;
-          const totalOrdered = cloudData.orders.filter(o => o.memberName === m.name).reduce((s, o) => s + (Number(o.total) || 0), 0);
-          const paidReceived = cloudData.paymentLogs.filter(l => l.memberName === m.name).reduce((s, l) => s + (Number(l.amount) || 0), 0);
+          const totalOrdered = cloudData.orders.filter(o => getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name)).reduce((s, o) => s + (Number(o.total) || 0), 0);
+          const paidReceived = cloudData.paymentLogs.filter(l => getSortedTokensKey(l.memberName) === getSortedTokensKey(m.name)).reduce((s, l) => s + (Number(l.amount) || 0), 0);
           return `<tr class="hover:bg-slate-50/80">
             ${canAdmin ? `<td class="py-3 px-2"><input type="checkbox" ${selectedDebtIds.has(m.id) ? 'checked' : ''} onchange="toggleDebtRow('${m.id}', this.checked)" /></td>` : ''}
             <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(m.name)}</td>
@@ -1692,7 +1691,6 @@
           <td class="py-1.5 px-3.5 text-right font-bold text-slate-700">${formatVND(x.total)}</td>
         </tr>`).join(''));
 
-      // Đảm bảo hiển thị đầy đủ 100% danh sách thành viên và món ăn, không thiếu người
       const memberRows = [];
       cloudData.members.forEach(m => {
         const personOrders = cloudData.orders.filter(o => getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name));
@@ -1705,7 +1703,6 @@
         }
       });
 
-      // Bổ sung nếu có người đặt không nằm trong danh sách members
       cloudData.orders.forEach(o => {
         const exists = memberRows.some(r => getSortedTokensKey(r.name) === getSortedTokensKey(o.memberName));
         if (!exists) {
@@ -1729,12 +1726,12 @@
         '--- DANH SÁCH THÀNH VIÊN ---',
         ...(memberRows.length ? memberRows.map(r => `- ${r.name}: ${r.detail}`) : ['- Chưa có thành viên']),
         `Tổng cộng: ${totalMeals} phần ăn`
-      ].join('\\n'));
+      ].join('\n'));
     }
 
     function copySummary() { navigator.clipboard?.writeText($('summaryPreviewBox')?.textContent || '').then(() => alert('Đã copy nội dung gửi nhà bếp!')); }
     function copyMenuToZalo() {
-      navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\\n')).then(() => alert('Đã copy thực đơn!'));
+      navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\n')).then(() => alert('Đã copy thực đơn!'));
     }
 
     async function handleQuickAddOrder(e) {
@@ -1823,7 +1820,7 @@
       if (!hasAdmin()) return;
       const log = cloudData.paymentLogs.find(l => l.id === logId);
       if (!log) return;
-      const nextMembers = cloudData.members.map(m => m.name === log.memberName ? { ...m, debt: (Number(m.debt) || 0) + (Number(log.amount) || 0) } : { ...m });
+      const nextMembers = cloudData.members.map(m => getSortedTokensKey(m.name) === getSortedTokensKey(log.memberName) ? { ...m, debt: (Number(m.debt) || 0) + (Number(log.amount) || 0) } : { ...m });
       const nextLogs = cloudData.paymentLogs.filter(l => l.id !== logId);
       await writeCloudPath('members', nextMembers);
       await writeCloudPath('paymentLogs', nextLogs);
@@ -1867,9 +1864,9 @@
       if (!clean || clean === oldName) return;
 
       const nextMembers = cloudData.members.map(m => m.id === memberId ? { ...m, name: clean } : { ...m });
-      const nextOrders = cloudData.orders.map(o => o.memberName === oldName ? { ...o, memberName: clean } : { ...o });
-      const nextLogs = cloudData.paymentLogs.map(l => l.memberName === oldName ? { ...l, memberName: clean } : { ...l });
-      if (sessionState.currentMember === oldName) {
+      const nextOrders = cloudData.orders.map(o => getSortedTokensKey(o.memberName) === getSortedTokensKey(oldName) ? { ...o, memberName: clean } : { ...o });
+      const nextLogs = cloudData.paymentLogs.map(l => getSortedTokensKey(l.memberName) === getSortedTokensKey(oldName) ? { ...l, memberName: clean } : { ...l });
+      if (getSortedTokensKey(sessionState.currentMember) === getSortedTokensKey(oldName)) {
         sessionState.currentMember = clean;
         savePersonalSession();
       }
@@ -1908,7 +1905,6 @@
             </div>
 
             <div class="flex items-center gap-3 shrink-0">
-              <!-- 1. Nút gạt Bật/Tắt đăng nhập (kèm nhãn trạng thái nằm ngay bên dưới) -->
               <div class="flex flex-col items-center gap-0.5 min-w-[66px]">
                 <label class="inline-flex items-center cursor-pointer select-none" title="Bật / Tắt đăng nhập">
                   <input type="checkbox" ${loginEnabled ? 'checked' : ''} onchange="toggleMemberLoginPermission('${m.id}', this.checked)" class="sr-only peer" />
@@ -1917,7 +1913,6 @@
                 <span class="text-[10px] font-bold leading-tight ${loginEnabled ? 'text-emerald-700' : 'text-rose-600'}">${loginEnabled ? 'Bật' : 'Tắt'}</span>
               </div>
 
-              <!-- 2. Nút gạt/tích Cấp quyền tạo món -->
               <div class="flex flex-col items-center gap-0.5 min-w-[78px]">
                 <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[11px] font-bold ${createDishEnabled ? 'text-amber-700' : 'text-slate-600'}" title="Cấp quyền tạo món">
                   <input type="checkbox" ${createDishEnabled ? 'checked' : ''} onchange="toggleMemberCreateDishPermission('${m.id}', this.checked)" class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" />
@@ -1926,10 +1921,7 @@
                 <span class="text-[10px] font-semibold leading-tight text-slate-400">${createDishEnabled ? 'Được tạo' : 'Không'}</span>
               </div>
 
-              <!-- 3. Nút Sửa -->
               <button type="button" onclick="editMemberName('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer shrink-0">Sửa</button>
-
-              <!-- 4. Nút Xóa -->
               <button type="button" onclick="removeMember('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer shrink-0">Xóa</button>
             </div>
           </div>`;
@@ -2005,9 +1997,7 @@
 
     async function submitZaloImport() {
       if (!hasAdmin()) return;
-      const lines = ($('zaloImportTextarea')?.value || '').split(/
-?
-/).map(l => l.trim()).filter(Boolean);
+      const lines = ($('zaloImportTextarea')?.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       closeModal('zaloImportModal');
       if (!lines.length) return;
       const nowStr = getNowTimeVN();
@@ -2047,7 +2037,7 @@
 
     function openQrModal(memberName) {
       const target = memberName || getActiveOrdererName() || 'Thành viên';
-      const mem = cloudData.members.find(m => m.name === target);
+      const mem = cloudData.members.find(m => getSortedTokensKey(m.name) === getSortedTokensKey(target));
       const amt = mem ? Math.max(0, Number(mem.debt) || 0) : 0;
       const note = `COM TRUA ${target}`.toUpperCase().replace(/\s+/g, ' ').trim();
       const canAdmin = hasAdmin();
