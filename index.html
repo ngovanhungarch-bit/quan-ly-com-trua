@@ -1490,8 +1490,7 @@
           `TỔNG HỢP GỬI NHÀ BẾP (${getTodayVN()}):`,
           ...items.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`),
           `Tổng cộng: ${totalQty} suất`
-        ].join('
-');
+        ].join('\\n');
       }
 
       setText('kitchenModalTotalQty', `${totalQty} phần`);
@@ -1730,14 +1729,12 @@
         '--- DANH SÁCH THÀNH VIÊN ---',
         ...(memberRows.length ? memberRows.map(r => `- ${r.name}: ${r.detail}`) : ['- Chưa có thành viên']),
         `Tổng cộng: ${totalMeals} phần ăn`
-      ].join('
-'));
+      ].join('\\n'));
     }
 
     function copySummary() { navigator.clipboard?.writeText($('summaryPreviewBox')?.textContent || '').then(() => alert('Đã copy nội dung gửi nhà bếp!')); }
     function copyMenuToZalo() {
-      navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('
-')).then(() => alert('Đã copy thực đơn!'));
+      navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\\n')).then(() => alert('Đã copy thực đơn!'));
     }
 
     async function handleQuickAddOrder(e) {
