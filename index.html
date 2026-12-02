@@ -47,7 +47,7 @@
         </div>
       </div>
 
-      <!-- 2 TAB CHỮ TO RÕ CHỈ HIỆN KHI CÓ THAM SỐ QUẢN TRỊ (?admin / ?admin=1 / #admin) -->
+      <!-- 2 TAB CHỮ TO RÕ (MỞ KHI CÓ THAM SỐ ADMIN HOẶC BẬT CHẾ ĐỘ ADMIN) -->
       <div id="gateAdminTabs" class="hidden grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
         <button
           type="button"
@@ -91,6 +91,12 @@
         <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-base font-extrabold cursor-pointer">
           Đăng nhập
         </button>
+
+        <div class="pt-1 text-center">
+          <button type="button" onclick="enableAdminLoginMode()" class="text-sm font-bold text-amber-700 hover:text-amber-800 underline cursor-pointer">
+            Đăng nhập quyền Admin
+          </button>
+        </div>
       </form>
 
       <!-- FORM ĐĂNG NHẬP ADMIN -->
@@ -1293,16 +1299,34 @@
       try {
         const hash = (window.location.hash || '').toLowerCase().trim();
         const search = (window.location.search || '').toLowerCase().trim();
+        const pathname = (window.location.pathname || '').toLowerCase().replace(/\/+$/, '');
         const params = new URLSearchParams(window.location.search || '');
-        const matched = hash === '#admin' || params.has('admin') || /(?:^|[?&])admin(?:=|&|$)/i.test(search);
-        isAdminRouteMode = matched;
-        gateActiveTab = matched ? 'admin' : 'member';
-        return matched;
+        const roleParam = (params.get('role') || params.get('mode') || params.get('tab') || '').toLowerCase().trim();
+        const matched = (
+          hash === '#admin' ||
+          hash.startsWith('#admin') ||
+          params.has('admin') ||
+          roleParam === 'admin' ||
+          /(?:^|[?&])admin(?:=|&|$)/i.test(search) ||
+          pathname.endsWith('/admin')
+        );
+        if (matched) {
+          isAdminRouteMode = true;
+          gateActiveTab = 'admin';
+        }
+        return isAdminRouteMode;
       } catch (e) {
-        isAdminRouteMode = false;
-        gateActiveTab = 'member';
-        return false;
+        return isAdminRouteMode;
       }
+    }
+
+    function enableAdminLoginMode() {
+      isAdminRouteMode = true;
+      gateActiveTab = 'admin';
+      clearGateLoginError();
+      clearGateAdminError();
+      renderGateScreen();
+      setTimeout(() => $('gateAdminPassInput')?.focus(), 40);
     }
 
     function switchGateTab(tab) {
@@ -2417,6 +2441,7 @@
 
     Object.assign(window, {
       retryFirebaseConnection,
+      enableAdminLoginMode,
       switchGateTab,
       clearGateLoginError, submitGateMemberLogin,
       clearGateAdminError, submitGateAdminLogin, toggleGateForgotPasswordGuide,
