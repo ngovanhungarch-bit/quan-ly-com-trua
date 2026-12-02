@@ -18,378 +18,420 @@
 </head>
 <body class="bg-[#17253B] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- HEADER -->
-  <header class="bg-[#0E1726] border-b border-[#22314A] sticky top-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-lg select-none">⚙️</div>
+  <!-- MÀN HÌNH ĐĂNG NHẬP BẮT BUỘC KHI CHƯA CÓ PHIÊN -->
+  <div id="gateLoginScreen" class="fixed inset-0 z-40 bg-[#0E1726] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 my-auto">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xl">🍱</div>
         <div>
-          <div class="flex items-center gap-1.5">
-            <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap">Cơm Trưa Nội Bộ</h1>
-            <span id="roleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap">👤 Khách</span>
-            <span id="headerMemberCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 whitespace-nowrap">👥 12 TV</span>
-            <span id="lockBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 whitespace-nowrap">🔒 Khóa sổ</span>
-          </div>
-          <p id="vnDateText" class="text-[11px] text-slate-400 font-medium whitespace-nowrap"></p>
+          <h1 class="text-lg font-extrabold text-slate-900">Cơm Trưa Nội Bộ</h1>
+          <p class="text-xs text-slate-500">Vui lòng đăng nhập để mở khóa thực đơn & chức năng</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <div id="adminToolbar" class="hidden flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-xl border border-white/10">
-          <button type="button" onclick="openZaloImportModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-200 bg-[#15283C] hover:bg-[#1E3752] border border-sky-500/40 whitespace-nowrap cursor-pointer">📥 Import</button>
-          <button type="button" onclick="openModal('refreshModal')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-[#182438] hover:bg-[#22324D] border border-[#2D3F5E] whitespace-nowrap cursor-pointer">🔄 Refresh</button>
-          <button type="button" onclick="switchMainTab('admin', 'adminSec-password')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 bg-[#262118] hover:bg-[#362F22] border border-amber-500/40 whitespace-nowrap cursor-pointer">🔑 Đổi MK</button>
-          <button type="button" onclick="toggleLockBook()" class="w-8 h-8 rounded-lg text-slate-200 hover:bg-white/15 border border-[#2D3F5E] flex items-center justify-center shrink-0 cursor-pointer" title="Khóa / Mở sổ">
-            <span id="lockIcon">🔓</span>
-          </button>
-        </div>
-
-        <button type="button" id="topNavBtn-membersList" onclick="switchMainTab('membersList')" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 whitespace-nowrap cursor-pointer">
-          👥 Thành viên (<span id="topHeaderMemberCount">12</span>)
-        </button>
-
-        <button type="button" onclick="openQrModal(null)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-pink-200 bg-[#2A1934] hover:bg-[#3A2247] border border-pink-500/40 whitespace-nowrap cursor-pointer">💳 QR & MoMo</button>
-
-        <button type="button" id="btnAdminAuth" onclick="handleAdminAuthClick()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 whitespace-nowrap cursor-pointer">
-          🔐 <span id="authBtnLabel">Admin</span>
-        </button>
+      <!-- Tab chọn kiểu đăng nhập tại màn hình khóa -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+        <button type="button" id="gateTabMember" onclick="switchGateMode('member')" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs cursor-pointer">👤 Thành viên</button>
+        <button type="button" id="gateTabAdmin" onclick="switchGateMode('admin')" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer">🔐 Quản trị Admin</button>
       </div>
+
+      <!-- Form đăng nhập Thành viên -->
+      <form id="gateMemberForm" onsubmit="submitGateMemberLogin(event)" class="space-y-3">
+        <div>
+          <label for="gateMemberSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Chọn tên thành viên của bạn</label>
+          <select id="gateMemberSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900"></select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer">Vào Thực Đơn</button>
+      </form>
+
+      <!-- Form đăng nhập Admin -->
+      <form id="gateAdminForm" onsubmit="submitGateAdminLogin(event)" class="hidden space-y-3">
+        <div>
+          <label for="gateAdminPassInput" class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu Admin</label>
+          <input type="password" id="gateAdminPassInput" required placeholder="Nhập mật khẩu Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Đăng nhập Admin</button>
+      </form>
     </div>
+  </div>
 
-    <!-- THANH ĐIỀU HƯỚNG 5 TABS: Thực đơn -> Chi tiết -> Công nợ -> Tổng hợp -> Thanh toán -->
-    <div class="bg-[#121D30] border-t border-[#22314A]">
-      <div id="mainTopNavBar" class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar py-2">
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="navBtn-menu" onclick="switchMainTab('menu')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📋 Thực đơn</button>
-          <button type="button" id="navBtn-detail" onclick="switchMainTab('detail')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📝 Chi tiết</button>
-          <button type="button" id="navBtn-debt" onclick="switchMainTab('debt')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">💳 Công nợ</button>
-          <button type="button" id="navBtn-summary" onclick="switchMainTab('summary')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📊 Tổng hợp</button>
-          <button type="button" id="navBtn-payments" onclick="switchMainTab('payments')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-            ✅ Thanh toán <span id="paymentBadge" class="px-2 py-0.5 rounded-full bg-[#EF4444] text-white text-xs font-extrabold">0</span>
-          </button>
+  <!-- TOÀN BỘ GIAO DIỆN ỨNG DỤNG (CHỈ HIỆN SAU KHI ĐĂNG NHẬP) -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-[#0E1726] border-b border-[#22314A] sticky top-0 z-30">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-lg select-none">⚙️</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap">Cơm Trưa Nội Bộ</h1>
+              <span id="roleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap">👤 Khách</span>
+              <span id="headerMemberCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 whitespace-nowrap">👥 12 TV</span>
+              <span id="lockBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 whitespace-nowrap">🔒 Khóa sổ</span>
+            </div>
+            <p id="vnDateText" class="text-[11px] text-slate-400 font-medium whitespace-nowrap"></p>
+          </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="navBtn-admin" onclick="switchMainTab('admin')" class="nav-pill hidden px-3.5 py-2 rounded-xl text-sm font-bold text-amber-300 bg-amber-500/10 border-2 border-amber-500/40 hover:bg-amber-500/20 whitespace-nowrap cursor-pointer">👑 Quản Trị Admin</button>
-          <button type="button" id="navMemberSessionBtn" onclick="handleMemberAuthClick()" class="px-3.5 py-2 rounded-xl text-sm font-bold text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 whitespace-nowrap cursor-pointer">
-            👤 <span id="navMemberSessionLabel">Đăng nhập User</span>
+          <div id="adminToolbar" class="hidden flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-xl border border-white/10">
+            <button type="button" onclick="openZaloImportModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-200 bg-[#15283C] hover:bg-[#1E3752] border border-sky-500/40 whitespace-nowrap cursor-pointer">📥 Import</button>
+            <button type="button" onclick="openModal('refreshModal')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-[#182438] hover:bg-[#22324D] border border-[#2D3F5E] whitespace-nowrap cursor-pointer">🔄 Refresh</button>
+            <button type="button" onclick="switchMainTab('admin', 'adminSec-password')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 bg-[#262118] hover:bg-[#362F22] border border-amber-500/40 whitespace-nowrap cursor-pointer">🔑 Đổi MK</button>
+            <button type="button" onclick="toggleLockBook()" class="w-8 h-8 rounded-lg text-slate-200 hover:bg-white/15 border border-[#2D3F5E] flex items-center justify-center shrink-0 cursor-pointer" title="Khóa / Mở sổ">
+              <span id="lockIcon">🔓</span>
+            </button>
+          </div>
+
+          <button type="button" id="topNavBtn-membersList" onclick="switchMainTab('membersList')" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 whitespace-nowrap cursor-pointer">
+            👥 Thành viên (<span id="topHeaderMemberCount">12</span>)
           </button>
-          <button type="button" id="navMemberLogoutBtn" onclick="logoutMemberSession()" class="hidden px-3 py-2 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 whitespace-nowrap cursor-pointer">🚪 Thoát User</button>
+
+          <button type="button" onclick="openQrModal(null)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-pink-200 bg-[#2A1934] hover:bg-[#3A2247] border border-pink-500/40 whitespace-nowrap cursor-pointer">💳 QR & MoMo</button>
+
+          <button type="button" id="btnAdminAuth" onclick="handleAdminAuthClick()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 whitespace-nowrap cursor-pointer">
+            🔐 <span id="authBtnLabel">Admin</span>
+          </button>
         </div>
       </div>
-    </div>
-  </header>
 
-  <!-- MAIN -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-    <!-- KPI & KITCHEN -->
-    <section id="adminKpiSection" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-      <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">👥</div>
-        <div><div id="kpiPeopleToday" class="text-2xl font-extrabold text-slate-900">0</div><div class="text-xs text-slate-500">Người đặt (<span id="kpiTotalMembers">12</span> TV)</div></div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">🍽️</div>
-        <div><div id="kpiMealsToday" class="text-2xl font-extrabold text-slate-900">0</div><div class="text-xs text-slate-500">Phần ăn hôm nay</div></div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-[#DC2626] flex items-center justify-center text-2xl">💰</div>
-        <div><div id="kpiUnpaidMoney" class="text-2xl font-extrabold text-[#DC2626]">0đ</div><div class="text-xs text-slate-500">Tổng còn nợ</div></div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-[#D97706] flex items-center justify-center text-2xl">📋</div>
-        <div><div id="kpiUnpaidUsers" class="text-2xl font-extrabold text-[#D97706]">0</div><div class="text-xs text-slate-500">Người đang nợ</div></div>
-      </div>
-    </section>
+      <!-- THANH ĐIỀU HƯỚNG 5 TABS: Thực đơn -> Chi tiết -> Công nợ -> Tổng hợp -> Thanh toán -->
+      <div class="bg-[#121D30] border-t border-[#22314A]">
+        <div id="mainTopNavBar" class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar py-2">
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="navBtn-menu" onclick="switchMainTab('menu')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📋 Thực đơn</button>
+            <button type="button" id="navBtn-detail" onclick="switchMainTab('detail')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📝 Chi tiết</button>
+            <button type="button" id="navBtn-debt" onclick="switchMainTab('debt')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">💳 Công nợ</button>
+            <button type="button" id="navBtn-summary" onclick="switchMainTab('summary')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📊 Tổng hợp</button>
+            <button type="button" id="navBtn-payments" onclick="switchMainTab('payments')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+              ✅ Thanh toán <span id="paymentBadge" class="px-2 py-0.5 rounded-full bg-[#EF4444] text-white text-xs font-extrabold">0</span>
+            </button>
+          </div>
 
-    <section id="adminKitchenSection" class="hidden bg-white rounded-2xl px-5 py-3.5 shadow-md flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-xl">🍳</div>
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">Trạng thái bếp hôm nay</h2>
-          <p id="kitchenStatusText" class="text-xs font-semibold text-[#D97706]">⏳ Chưa gửi bếp</p>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="navBtn-admin" onclick="switchMainTab('admin')" class="nav-pill hidden px-3.5 py-2 rounded-xl text-sm font-bold text-amber-300 bg-amber-500/10 border-2 border-amber-500/40 hover:bg-amber-500/20 whitespace-nowrap cursor-pointer">👑 Quản Trị Admin</button>
+            <button type="button" id="navMemberSessionBtn" onclick="handleMemberAuthClick()" class="px-3.5 py-2 rounded-xl text-sm font-bold text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 whitespace-nowrap cursor-pointer">
+              👤 <span id="navMemberSessionLabel">Đăng nhập User</span>
+            </button>
+            <button type="button" id="navMemberLogoutBtn" onclick="logoutMemberSession()" class="hidden px-3 py-2 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 whitespace-nowrap cursor-pointer">🚪 Thoát User</button>
+          </div>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="btnResetKitchen" onclick="resetKitchen()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Hủy trạng thái</button>
-        <button type="button" onclick="sendToKitchen()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] cursor-pointer">🍳 <span id="btnKitchenLabel">Gửi bếp</span></button>
-      </div>
-    </section>
+    </header>
 
-    <!-- 1. THỰC ĐƠN -->
-    <section id="viewPanel-menu" class="view-panel bg-white rounded-2xl shadow-xl overflow-hidden">
-      <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] via-[#13322E] to-emerald-800 text-white flex flex-wrap items-center justify-between gap-3">
+    <!-- MAIN -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+      <!-- KPI & KITCHEN -->
+      <section id="adminKpiSection" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">👥</div>
+          <div><div id="kpiPeopleToday" class="text-2xl font-extrabold text-slate-900">0</div><div class="text-xs text-slate-500">Người đặt (<span id="kpiTotalMembers">12</span> TV)</div></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">🍽️</div>
+          <div><div id="kpiMealsToday" class="text-2xl font-extrabold text-slate-900">0</div><div class="text-xs text-slate-500">Phần ăn hôm nay</div></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 text-[#DC2626] flex items-center justify-center text-2xl">💰</div>
+          <div><div id="kpiUnpaidMoney" class="text-2xl font-extrabold text-[#DC2626]">0đ</div><div class="text-xs text-slate-500">Tổng còn nợ</div></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-[#D97706] flex items-center justify-center text-2xl">📋</div>
+          <div><div id="kpiUnpaidUsers" class="text-2xl font-extrabold text-[#D97706]">0</div><div class="text-xs text-slate-500">Người đang nợ</div></div>
+        </div>
+      </section>
+
+      <section id="adminKitchenSection" class="hidden bg-white rounded-2xl px-5 py-3.5 shadow-md flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <span class="text-2xl">🍱</span>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-xl">🍳</div>
           <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-bold text-base sm:text-lg">Thực Đơn Cơm Trưa & Đặt Món</h2>
-              <span id="menuStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15">🟢 Đang mở đặt</span>
-            </div>
-            <p class="text-xs text-white/90">Chọn món & tùy chọn Có/Không cơm (mặc định Có cơm) → Bấm <strong>Apply</strong></p>
+            <h2 class="text-sm font-bold text-slate-900">Trạng thái bếp hôm nay</h2>
+            <p id="kitchenStatusText" class="text-xs font-semibold text-[#D97706]">⏳ Chưa gửi bếp</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="btnMenuImportZalo" onclick="openZaloImportModal()" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white cursor-pointer">📥 Import Zalo</button>
-          <button type="button" id="btnTogglePublishMenu" onclick="togglePublishMenu()" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer">🚀 Đăng Menu</button>
-          <button type="button" onclick="copyMenuToZalo()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">📋 Copy Zalo</button>
+          <button type="button" id="btnResetKitchen" onclick="resetKitchen()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Hủy trạng thái</button>
+          <button type="button" onclick="sendToKitchen()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] cursor-pointer">🍳 <span id="btnKitchenLabel">Gửi bếp</span></button>
         </div>
-      </div>
+      </section>
 
-      <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-7 bg-[#121D30] text-white rounded-2xl border border-[#22314A] p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm sm:text-base font-bold">1. 🍽️ Thực đơn (<span id="menuDishTotalCount">0</span> món)</h3>
-            <span class="text-xs text-white/80">Mặc định: Có cơm</span>
-          </div>
-
-          <form id="adminCreateMenuForm" onsubmit="saveMenuItem(event)" class="hidden bg-[#18263D] p-3 rounded-xl border border-emerald-500/40 flex flex-wrap items-center gap-2">
-            <input type="text" id="menuDishName" required placeholder="Tên món mới *" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg border border-slate-600 bg-[#0E1726] text-white text-xs sm:text-sm" />
-            <input type="number" id="menuDishPrice" value="40000" step="1000" min="0" required class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-600 bg-[#0E1726] text-white text-xs sm:text-sm font-bold" />
-            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold cursor-pointer">+ Tạo món</button>
-          </form>
-
-          <div id="menuCol1DishList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[390px] overflow-y-auto pr-1"></div>
-
-          <div class="pt-3 border-t border-white/15 space-y-3">
-            <div class="flex items-center justify-between gap-2 bg-[#18263D] px-3.5 py-2.5 rounded-xl border border-white/10">
-              <span class="text-xs sm:text-sm font-bold text-slate-300">👤 Người đặt:</span>
-              <span id="menuAutoOrdererBadge" class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs sm:text-sm font-extrabold">Chưa đăng nhập User</span>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="text-xs sm:text-sm">
-                <span class="text-white/80">Đang chọn:</span>
-                <strong id="menuSelectedTotal" class="text-base font-extrabold text-emerald-300 ml-1">0đ</strong>
-                <span id="menuSelectedCount" class="text-xs text-white/80 ml-1">(0 phần)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="cancelMenuSelection()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">✕ Cancel</button>
-                <button type="button" onclick="applyMenuSelection()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">✅ Apply</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- MỤC 2: CÁC MÓN ĐÃ ĐẶT + NÚT TỔNG HỢP GỬI NHÀ BẾP -->
-        <div class="lg:col-span-5 bg-emerald-50/40 rounded-2xl border border-emerald-200 p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- 1. THỰC ĐƠN -->
+      <section id="viewPanel-menu" class="view-panel bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] via-[#13322E] to-emerald-800 text-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🍱</span>
             <div>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">2. 🛒 Các món đã đặt</h3>
-              <p id="menuCol2FilterLabel" class="text-xs text-slate-500">Hiển thị các món đã Apply</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="openKitchenSummaryModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs cursor-pointer">🍳 Tổng hợp gửi nhà bếp</button>
-              <span id="menuCol2CountBadge" class="px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-extrabold">0 suất</span>
-            </div>
-          </div>
-          <div id="menuCol2OrderedList" class="space-y-2.5 max-h-[480px] overflow-y-auto min-h-[260px] pr-1"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. CHI TIẾT -->
-    <section id="viewPanel-detail" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
-      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <h3 class="text-sm font-bold text-slate-900">📝 Theo dõi chi tiết suất cơm (3 cột)</h3>
-        <form onsubmit="handleQuickAddOrder(event)" class="flex flex-wrap items-center gap-2">
-          <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
-          <datalist id="memberSuggestions"></datalist>
-          <input type="text" id="qdDish" list="menuSuggestions" required placeholder="Món *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-40" />
-          <datalist id="menuSuggestions"></datalist>
-          <input type="number" id="qdQty" value="1" min="1" max="20" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-14 text-center" />
-          <input type="number" id="qdPrice" value="40000" step="1000" min="0" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-24" />
-          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
-        </form>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
-          <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-sm font-bold"><span>1. Người đặt</span><span id="col1Count" class="px-2 py-0.5 rounded-full bg-white text-slate-900 text-xs font-extrabold">0 suất</span></div>
-          <div id="col1List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-        </div>
-        <div class="rounded-xl border border-amber-200 bg-amber-50/30 overflow-hidden">
-          <div class="px-4 py-2.5 bg-amber-500 text-white flex justify-between items-center text-sm font-bold"><span>2. Còn thiếu</span><span id="col2Count" class="px-2 py-0.5 rounded-full bg-white text-amber-800 text-xs font-extrabold">0 suất</span></div>
-          <div id="col2List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-        </div>
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50/30 overflow-hidden">
-          <div class="px-4 py-2.5 bg-[#059669] text-white flex justify-between items-center text-sm font-bold"><span>3. Đã nhận</span><span id="col3Count" class="px-2 py-0.5 rounded-full bg-white text-emerald-800 text-xs font-extrabold">0 suất</span></div>
-          <div id="col3List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. CÔNG NỢ -->
-    <section id="viewPanel-debt" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <h3 class="text-base sm:text-lg font-bold text-slate-900">💳 Bảng quản lý công nợ</h3>
-          <span id="debtMemberCountPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">12 thành viên</span>
-          <span id="debtActivePill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-600 border border-red-100">0 đang nợ</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnAddMemberDebt" onclick="switchMainTab('admin', 'adminSec-members')" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">➕ Thành viên</button>
-          <button type="button" id="btnBulkReceive" onclick="bulkReceiveDebt()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💰 Nhận đã chọn (<span id="bulkCount">0</span>)</button>
-          <input type="text" id="debtSearchInput" oninput="renderDebtTable()" placeholder="🔍 Tìm tên..." class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm w-40" />
-          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
-            <input type="checkbox" id="filterOnlyDebt" checked onchange="renderDebtTable()" class="rounded text-blue-600" />
-            <span>Chỉ hiện còn nợ</span>
-          </label>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead id="debtTableHead"></thead>
-          <tbody id="debtTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- DANH SÁCH THÀNH VIÊN -->
-    <section id="viewPanel-membersList" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">👥 Danh sách thành viên (<span id="viewMembersTotalCount">12</span>)</h3>
-        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Tổng: <span id="viewMembersBadgeCount">12</span></span>
-      </div>
-      <div id="viewMembersDirectoryGrid" class="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
-    </section>
-
-    <!-- 4. TỔNG HỢP -->
-    <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">📊 Tổng hợp món ăn hôm nay</h3>
-          <p class="text-xs text-slate-500">Món trùng nhau tự động cộng dồn số lượng</p>
-        </div>
-        <button type="button" onclick="copySummary()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">📋 Copy Zalo</button>
-      </div>
-      <div id="summaryDishGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
-        <div class="flex justify-between mb-1.5 text-xs font-bold text-slate-500">
-          <span>BẢN XEM TRƯỚC</span>
-          <span id="summaryTotalText" class="text-blue-600">0 phần</span>
-        </div>
-        <pre id="summaryPreviewBox" class="text-xs sm:text-sm text-slate-700 font-mono whitespace-pre-wrap bg-white p-3.5 rounded-lg border border-slate-200"></pre>
-      </div>
-    </section>
-
-    <!-- 5. THANH TOÁN -->
-    <section id="viewPanel-payments" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <h3 class="text-base font-bold text-slate-900">✅ Lịch sử xác nhận thanh toán</h3>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="paymentFilterMemberSelect" onchange="renderPaymentsTab()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700">
-            <option value="ALL">-- Tất cả thành viên --</option>
-          </select>
-          <button type="button" id="btnDeleteMemberLogs" onclick="deletePaymentLogsByMember()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">🗑️ Xóa log TV này</button>
-          <button type="button" onclick="clearAllPaymentLogs()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Xóa toàn bộ log</button>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-200 text-xs sm:text-sm font-semibold text-slate-500">
-              <th class="py-3 px-3">Người thanh toán</th>
-              <th class="py-3 px-3 text-right">Số tiền</th>
-              <th class="py-3 px-3">Ghi chú</th>
-              <th class="py-3 px-3">Thời gian</th>
-              <th class="py-3 px-3 text-center">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody id="paymentHistoryBody" class="divide-y divide-slate-100 text-sm"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TRUNG TÂM QUẢN TRỊ ADMIN -->
-    <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
-      <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="text-2xl">👑</span>
-          <div>
-            <h2 class="font-bold text-base sm:text-lg">Trung Tâm Quản Trị Admin</h2>
-            <p class="text-xs text-white/85">Tên hiển thị Admin, QR & MoMo (mã hóa AES-GCM), bảng giá & thành viên</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openQrModal(null)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-500/25 hover:bg-pink-500/40 text-pink-200 border border-pink-400/40 cursor-pointer">💳 Cấu hình QR & MoMo</button>
-          <button type="button" onclick="switchMainTab('admin', 'adminSec-pricing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-emerald-200 cursor-pointer">💲 Giá món</button>
-          <button type="button" onclick="switchMainTab('admin', 'adminSec-members')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">👥 Thành viên</button>
-          <button type="button" onclick="switchMainTab('admin', 'adminSec-password')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 cursor-pointer">🔑 Đổi MK</button>
-        </div>
-      </div>
-
-      <div class="p-5 sm:p-6 space-y-6">
-        <!-- TÊN HIỂN THỊ CỦA ADMIN -->
-        <div class="bg-amber-50/60 rounded-2xl border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="text-xs sm:text-sm font-bold text-slate-900">🪪 Tên thật hiển thị của Admin khi đặt cơm</div>
-            <p class="text-xs text-slate-600">Dùng để ghi nhận đúng tên người đặt khi Admin thao tác đặt món</p>
-          </div>
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <input type="text" id="adminDisplayNameInput" placeholder="Nhập tên hiển thị của Admin *" class="flex-1 sm:w-60 px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm font-semibold text-slate-900" />
-            <button type="button" onclick="saveAdminDisplayName()" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">💾 Lưu tên</button>
-          </div>
-        </div>
-
-        <div class="bg-pink-50/50 rounded-2xl border border-pink-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-1 text-xs">
-            <div class="font-bold text-slate-900">🔒 Thông tin chuyển khoản VietQR & MoMo (Đã mã hóa cục bộ AES-GCM)</div>
-            <div class="text-slate-600">
-              Ngân hàng: <strong id="syncBankSummary" class="font-mono text-slate-900">--</strong> ·
-              Chủ TK: <strong id="syncOwnerSummary" class="text-slate-900">--</strong> ·
-              MoMo: <strong id="syncMomoSummary" class="font-mono text-pink-700">--</strong>
+              <div class="flex items-center gap-2">
+                <h2 class="font-bold text-base sm:text-lg">Thực Đơn Cơm Trưa & Đặt Món</h2>
+                <span id="menuStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15">🟢 Đang mở đặt</span>
+              </div>
+              <p class="text-xs text-white/90">Chọn món & tùy chọn Có/Không cơm (mặc định Có cơm) → Bấm <strong>Apply</strong></p>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="clearSecurePaymentConfig()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">Xóa thông tin bảo mật</button>
-            <button type="button" onclick="openQrModal(null)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white cursor-pointer">💳 Mở cấu hình QR & MoMo</button>
+            <button type="button" id="btnMenuImportZalo" onclick="openZaloImportModal()" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white cursor-pointer">📥 Import Zalo</button>
+            <button type="button" id="btnTogglePublishMenu" onclick="togglePublishMenu()" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer">🚀 Đăng Menu</button>
+            <button type="button" onclick="copyMenuToZalo()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">📋 Copy Zalo</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-7 space-y-6">
-            <div id="adminSec-pricing" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">💲 Điều chỉnh giá món ăn</h3>
-                <button type="button" onclick="savePriceRules()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💾 Lưu quy tắc giá</button>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
-                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Thường (đ)</label><input type="number" id="rulePriceNormal" step="1000" min="0" value="40000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" /></div>
-                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Ko cơm (đ)</label><input type="number" id="rulePriceNoRice" step="1000" min="0" value="30000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-amber-700" /></div>
-                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Đặc biệt (đ)</label><input type="number" id="rulePriceSpecial" step="1000" min="0" value="42000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-blue-700" /></div>
-              </div>
-              <div id="adminPricingDishList" class="max-h-60 overflow-y-auto divide-y divide-slate-200 bg-white rounded-xl border border-slate-200"></div>
+        <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 bg-[#121D30] text-white rounded-2xl border border-[#22314A] p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold">1. 🍽️ Thực đơn (<span id="menuDishTotalCount">0</span> món)</h3>
+              <span class="text-xs text-white/80">Mặc định: Có cơm</span>
             </div>
 
-            <!-- QUẢN LÝ THÀNH VIÊN: KHÔNG HIỂN THỊ SỐ LƯỢNG, CÓ NÚT CHỈNH SỬA (EDIT) TÊN -->
-            <div id="adminSec-members" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">👥 Quản lý thành viên</h3>
-              </div>
-              <form onsubmit="addMemberFromAdmin(event)" class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2">
-                <input type="text" id="newMemberName" required placeholder="Họ tên thành viên mới *" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm" />
-                <input type="number" id="newMemberBalance" step="1000" value="0" class="w-32 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm" />
-                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
+            <!-- KHU VỰC TẠO MÓN + DANH SÁCH CÓ NÚT XÓA BÊN PHẢI -->
+            <div id="adminCreateMenuBox" class="hidden bg-[#18263D] p-3 rounded-xl border border-emerald-500/40 space-y-2.5">
+              <form id="adminCreateMenuForm" onsubmit="saveMenuItem(event)" class="flex flex-wrap items-center gap-2">
+                <input type="text" id="menuDishName" required placeholder="Tên món mới *" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg border border-slate-600 bg-[#0E1726] text-white text-xs sm:text-sm" />
+                <input type="number" id="menuDishPrice" value="40000" step="1000" min="0" required class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-600 bg-[#0E1726] text-white text-xs sm:text-sm font-bold" />
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold cursor-pointer">+ Tạo món</button>
               </form>
-              <div id="adminMembersManageList" class="max-h-72 overflow-y-auto divide-y divide-slate-200 bg-white rounded-xl border border-slate-200"></div>
+              <div id="menuCreatorDishList" class="max-h-36 overflow-y-auto divide-y divide-white/10 rounded-lg bg-[#0E1726]/70 border border-white/10"></div>
+            </div>
+
+            <div id="menuCol1DishList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[390px] overflow-y-auto pr-1"></div>
+
+            <div class="pt-3 border-t border-white/15 space-y-3">
+              <div class="flex items-center justify-between gap-2 bg-[#18263D] px-3.5 py-2.5 rounded-xl border border-white/10">
+                <span class="text-xs sm:text-sm font-bold text-slate-300">👤 Người đặt:</span>
+                <span id="menuAutoOrdererBadge" class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs sm:text-sm font-extrabold">Chưa đăng nhập User</span>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm">
+                  <span class="text-white/80">Đang chọn:</span>
+                  <strong id="menuSelectedTotal" class="text-base font-extrabold text-emerald-300 ml-1">0đ</strong>
+                  <span id="menuSelectedCount" class="text-xs text-white/80 ml-1">(0 phần)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="cancelMenuSelection()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">✕ Cancel</button>
+                  <button type="button" onclick="applyMenuSelection()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">✅ Apply</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="lg:col-span-5" id="adminSec-password">
-            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">🔑 Đổi mật khẩu Admin</h3>
-              <form onsubmit="changeAdminPassword(event)" class="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu hiện tại</label><input type="password" id="oldAdminPass" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu mới (≥ 4 ký tự)</label><input type="password" id="newAdminPass" minlength="4" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới</label><input type="password" id="confirmAdminPass" minlength="4" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">🔒 Cập nhật mật khẩu</button>
-              </form>
+          <!-- MỤC 2: CÁC MÓN ĐÃ ĐẶT + NÚT TỔNG HỢP GỬI NHÀ BẾP -->
+          <div class="lg:col-span-5 bg-emerald-50/40 rounded-2xl border border-emerald-200 p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">2. 🛒 Các món đã đặt</h3>
+                <p id="menuCol2FilterLabel" class="text-xs text-slate-500">Hiển thị các món đã Apply</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openKitchenSummaryModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs cursor-pointer">🍳 Tổng hợp gửi nhà bếp</button>
+                <span id="menuCol2CountBadge" class="px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-extrabold">0 suất</span>
+              </div>
+            </div>
+            <div id="menuCol2OrderedList" class="space-y-2.5 max-h-[480px] overflow-y-auto min-h-[260px] pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CHI TIẾT -->
+      <section id="viewPanel-detail" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <h3 class="text-sm font-bold text-slate-900">📝 Theo dõi chi tiết suất cơm (3 cột)</h3>
+          <form onsubmit="handleQuickAddOrder(event)" class="flex flex-wrap items-center gap-2">
+            <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
+            <datalist id="memberSuggestions"></datalist>
+            <input type="text" id="qdDish" list="menuSuggestions" required placeholder="Món *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-40" />
+            <datalist id="menuSuggestions"></datalist>
+            <input type="number" id="qdQty" value="1" min="1" max="20" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-14 text-center" />
+            <input type="number" id="qdPrice" value="40000" step="1000" min="0" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-24" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
+          </form>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-sm font-bold"><span>1. Người đặt</span><span id="col1Count" class="px-2 py-0.5 rounded-full bg-white text-slate-900 text-xs font-extrabold">0 suất</span></div>
+            <div id="col1List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/30 overflow-hidden">
+            <div class="px-4 py-2.5 bg-amber-500 text-white flex justify-between items-center text-sm font-bold"><span>2. Còn thiếu</span><span id="col2Count" class="px-2 py-0.5 rounded-full bg-white text-amber-800 text-xs font-extrabold">0 suất</span></div>
+            <div id="col2List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/30 overflow-hidden">
+            <div class="px-4 py-2.5 bg-[#059669] text-white flex justify-between items-center text-sm font-bold"><span>3. Đã nhận</span><span id="col3Count" class="px-2 py-0.5 rounded-full bg-white text-emerald-800 text-xs font-extrabold">0 suất</span></div>
+            <div id="col3List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CÔNG NỢ -->
+      <section id="viewPanel-debt" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">💳 Bảng quản lý công nợ</h3>
+            <span id="debtMemberCountPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">12 thành viên</span>
+            <span id="debtActivePill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-600 border border-red-100">0 đang nợ</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnAddMemberDebt" onclick="switchMainTab('admin', 'adminSec-members')" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">➕ Thành viên</button>
+            <button type="button" id="btnBulkReceive" onclick="bulkReceiveDebt()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💰 Nhận đã chọn (<span id="bulkCount">0</span>)</button>
+            <input type="text" id="debtSearchInput" oninput="renderDebtTable()" placeholder="🔍 Tìm tên..." class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm w-40" />
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
+              <input type="checkbox" id="filterOnlyDebt" checked onchange="renderDebtTable()" class="rounded text-blue-600" />
+              <span>Chỉ hiện còn nợ</span>
+            </label>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="debtTableHead"></thead>
+            <tbody id="debtTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DANH SÁCH THÀNH VIÊN -->
+      <section id="viewPanel-membersList" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">👥 Danh sách thành viên (<span id="viewMembersTotalCount">12</span>)</h3>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Tổng: <span id="viewMembersBadgeCount">12</span></span>
+        </div>
+        <div id="viewMembersDirectoryGrid" class="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
+      </section>
+
+      <!-- 4. TỔNG HỢP -->
+      <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">📊 Tổng hợp món ăn hôm nay</h3>
+            <p class="text-xs text-slate-500">Món trùng nhau tự động cộng dồn số lượng</p>
+          </div>
+          <button type="button" onclick="copySummary()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">📋 Copy Zalo</button>
+        </div>
+        <div id="summaryDishGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <div class="flex justify-between mb-1.5 text-xs font-bold text-slate-500">
+            <span>BẢN XEM TRƯỚC</span>
+            <span id="summaryTotalText" class="text-blue-600">0 phần</span>
+          </div>
+          <pre id="summaryPreviewBox" class="text-xs sm:text-sm text-slate-700 font-mono whitespace-pre-wrap bg-white p-3.5 rounded-lg border border-slate-200"></pre>
+        </div>
+      </section>
+
+      <!-- 5. THANH TOÁN -->
+      <section id="viewPanel-payments" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">✅ Lịch sử xác nhận thanh toán</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="paymentFilterMemberSelect" onchange="renderPaymentsTab()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+              <option value="ALL">-- Tất cả thành viên --</option>
+            </select>
+            <button type="button" id="btnDeleteMemberLogs" onclick="deletePaymentLogsByMember()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">🗑️ Xóa log TV này</button>
+            <button type="button" onclick="clearAllPaymentLogs()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Xóa toàn bộ log</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs sm:text-sm font-semibold text-slate-500">
+                <th class="py-3 px-3">Người thanh toán</th>
+                <th class="py-3 px-3 text-right">Số tiền</th>
+                <th class="py-3 px-3">Ghi chú</th>
+                <th class="py-3 px-3">Thời gian</th>
+                <th class="py-3 px-3 text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="paymentHistoryBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TRUNG TÂM QUẢN TRỊ ADMIN -->
+      <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">👑</span>
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Trung Tâm Quản Trị Admin</h2>
+              <p class="text-xs text-white/85">Tên hiển thị Admin, QR & MoMo (mã hóa AES-GCM), bảng giá & thành viên</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openQrModal(null)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-500/25 hover:bg-pink-500/40 text-pink-200 border border-pink-400/40 cursor-pointer">💳 Cấu hình QR & MoMo</button>
+            <button type="button" onclick="switchMainTab('admin', 'adminSec-pricing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-emerald-200 cursor-pointer">💲 Giá món</button>
+            <button type="button" onclick="switchMainTab('admin', 'adminSec-members')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">👥 Thành viên</button>
+            <button type="button" onclick="switchMainTab('admin', 'adminSec-password')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 cursor-pointer">🔑 Đổi MK</button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-6">
+          <div class="bg-amber-50/60 rounded-2xl border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-xs sm:text-sm font-bold text-slate-900">🪪 Tên thật hiển thị của Admin khi đặt cơm</div>
+              <p class="text-xs text-slate-600">Dùng để ghi nhận đúng tên người đặt khi Admin thao tác đặt món</p>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <input type="text" id="adminDisplayNameInput" placeholder="Nhập tên hiển thị của Admin *" class="flex-1 sm:w-60 px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm font-semibold text-slate-900" />
+              <button type="button" onclick="saveAdminDisplayName()" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">💾 Lưu tên</button>
+            </div>
+          </div>
+
+          <div class="bg-pink-50/50 rounded-2xl border border-pink-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1 text-xs">
+              <div class="font-bold text-slate-900">🔒 Thông tin chuyển khoản VietQR & MoMo (Đã mã hóa cục bộ AES-GCM)</div>
+              <div class="text-slate-600">
+                Ngân hàng: <strong id="syncBankSummary" class="font-mono text-slate-900">--</strong> ·
+                Chủ TK: <strong id="syncOwnerSummary" class="text-slate-900">--</strong> ·
+                MoMo: <strong id="syncMomoSummary" class="font-mono text-pink-700">--</strong>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="clearSecurePaymentConfig()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">Xóa thông tin bảo mật</button>
+              <button type="button" onclick="openQrModal(null)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white cursor-pointer">💳 Mở cấu hình QR & MoMo</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 space-y-6">
+              <!-- GỌN MỤC ĐIỀU CHỈNH GIÁ (ĐÃ XÓA DANH SÁCH MÓN THỪA BÊN DƯỚI) -->
+              <div id="adminSec-pricing" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">💲 Điều chỉnh giá</h3>
+                  <button type="button" onclick="savePriceRules()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💾 Lưu quy tắc giá</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Thường (đ)</label><input type="number" id="rulePriceNormal" step="1000" min="0" value="40000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" /></div>
+                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Ko cơm (đ)</label><input type="number" id="rulePriceNoRice" step="1000" min="0" value="30000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-amber-700" /></div>
+                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Đặc biệt (đ)</label><input type="number" id="rulePriceSpecial" step="1000" min="0" value="42000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-blue-700" /></div>
+                </div>
+              </div>
+
+              <!-- QUẢN LÝ THÀNH VIÊN: CHỈ GIỮ TÊN + NÚT SỬA & XÓA -->
+              <div id="adminSec-members" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">👥 Quản lý thành viên</h3>
+                </div>
+                <form onsubmit="addMemberFromAdmin(event)" class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2">
+                  <input type="text" id="newMemberName" required placeholder="Họ tên thành viên mới *" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm" />
+                  <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
+                </form>
+                <div id="adminMembersManageList" class="max-h-72 overflow-y-auto divide-y divide-slate-200 bg-white rounded-xl border border-slate-200"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5" id="adminSec-password">
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">🔑 Đổi mật khẩu Admin</h3>
+                <form onsubmit="changeAdminPassword(event)" class="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
+                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu hiện tại</label><input type="password" id="oldAdminPass" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu mới (≥ 4 ký tự)</label><input type="password" id="newAdminPass" minlength="4" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới</label><input type="password" id="confirmAdminPass" minlength="4" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">🔒 Cập nhật mật khẩu</button>
+                </form>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
   <!-- MODAL TỔNG HỢP GỬI NHÀ BẾP -->
   <div id="kitchenSummaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal('kitchenSummaryModal')">
@@ -578,7 +620,10 @@
 
   <script>
     const STORAGE_KEY = 'lunch_app_state_v2026_12';
+    const SHARED_DATA_KEY = 'lunch_app_shared_data_v2026_12';
     const SECURE_PAYMENT_KEY = 'lunch_app_secure_payment_v2';
+    const SYNC_CHANNEL_NAME = 'lunch_app_realtime_channel_v1';
+
     const DEFAULT_MEMBERS = [
       'Ngô Văn Hưng', 'Hoa Anh Đào', 'M Tuan', 'Phạm Sinh',
       'Nguyễn Thị Minh Trang', 'Đào Ngọc Minh Trang', 'Đặng Thị Trang', 'Thắng',
@@ -606,6 +651,8 @@
     let selectedDebtIds = new Set();
     let currentQrUrl = '';
     let lastKitchenSummaryText = '';
+    let lastSharedSignature = '';
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
 
     const $ = id => document.getElementById(id);
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -626,6 +673,7 @@
 
     const isMemberLoggedIn = () => Boolean(state.currentMember && String(state.currentMember).trim() !== '');
     const hasAdmin = () => Boolean(state.isAdmin && !isMemberLoggedIn());
+    const hasAnySession = () => Boolean(hasAdmin() || isMemberLoggedIn());
 
     function getActiveOrdererName() {
       if (isMemberLoggedIn()) return String(state.currentMember).trim();
@@ -644,6 +692,42 @@
       const base = Number(dish?.price) || 0;
       if (withRice === false) return state.priceRules.noRice ?? 30000;
       return base;
+    }
+
+    // Dữ liệu dùng chung để đồng bộ Real-time giữa Admin và Thành viên
+    function buildSharedPayload() {
+      return {
+        isLocked: Boolean(state.isLocked),
+        menuPublished: Boolean(state.menuPublished),
+        kitchenStatus: state.kitchenStatus || 'pending',
+        priceRules: { normal: 40000, noRice: 30000, special: 42000, ...(state.priceRules || {}) },
+        members: state.members || [],
+        menuItems: state.menuItems || [],
+        orders: state.orders || [],
+        paymentLogs: state.paymentLogs || []
+      };
+    }
+
+    function applySharedPayload(payload) {
+      if (!payload || typeof payload !== 'object') return;
+      state.isLocked = Boolean(payload.isLocked);
+      state.menuPublished = Boolean(payload.menuPublished);
+      state.kitchenStatus = payload.kitchenStatus || 'pending';
+      state.priceRules = { normal: 40000, noRice: 30000, special: 42000, ...(payload.priceRules || {}) };
+      if (Array.isArray(payload.members)) state.members = payload.members;
+      if (Array.isArray(payload.menuItems)) state.menuItems = payload.menuItems;
+      if (Array.isArray(payload.orders)) state.orders = payload.orders;
+      if (Array.isArray(payload.paymentLogs)) state.paymentLogs = payload.paymentLogs;
+      lastSharedSignature = JSON.stringify(buildSharedPayload());
+    }
+
+    function pullSharedFromStorage() {
+      try {
+        const raw = localStorage.getItem(SHARED_DATA_KEY);
+        if (!raw || raw === lastSharedSignature) return false;
+        applySharedPayload(JSON.parse(raw));
+        return true;
+      } catch (e) { return false; }
     }
 
     async function deriveCryptoKey(secret, salt) {
@@ -738,18 +822,81 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return initDefaultState();
-        const parsed = JSON.parse(raw);
-        state = { ...state, ...parsed, priceRules: { normal: 40000, noRice: 30000, special: 42000, ...(parsed.priceRules || {}) } };
-        if (!Array.isArray(state.members) || !state.members.length) return initDefaultState();
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, priceRules: { normal: 40000, noRice: 30000, special: 42000, ...(parsed.priceRules || {}) } };
+        } else {
+          state.members = DEFAULT_MEMBERS.map((name, i) => ({ id: 'u_' + (i + 1), name, debt: 0 }));
+          state.menuItems = DEFAULT_MENU.map(m => ({ ...m }));
+        }
+        if (!Array.isArray(state.members) || !state.members.length) {
+          state.members = DEFAULT_MEMBERS.map((name, i) => ({ id: 'u_' + (i + 1), name, debt: 0 }));
+        }
         ['menuItems', 'orders', 'paymentLogs'].forEach(k => { if (!Array.isArray(state[k])) state[k] = []; });
+
+        // Nạp dữ liệu dùng chung mới nhất nếu có
+        const sharedRaw = localStorage.getItem(SHARED_DATA_KEY);
+        if (sharedRaw) applySharedPayload(JSON.parse(sharedRaw));
         enforceMemberLock();
       } catch (e) { initDefaultState(); }
     }
 
     function saveState() {
       enforceMemberLock();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      const shared = buildSharedPayload();
+      lastSharedSignature = JSON.stringify(shared);
+      try {
+        localStorage.setItem(SHARED_DATA_KEY, lastSharedSignature);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      syncChannel?.postMessage({ type: 'STATE_UPDATED', payload: shared });
+    }
+
+    // Màn hình đăng nhập bắt buộc khi chưa có phiên
+    function switchGateMode(mode) {
+      const isAdminMode = mode === 'admin';
+      setHidden('gateMemberForm', isAdminMode);
+      setHidden('gateAdminForm', !isAdminMode);
+      const mBtn = $('gateTabMember');
+      const aBtn = $('gateTabAdmin');
+      if (mBtn) mBtn.className = `py-2 rounded-lg text-xs sm:text-sm font-bold cursor-pointer ${!isAdminMode ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
+      if (aBtn) aBtn.className = `py-2 rounded-lg text-xs sm:text-sm font-bold cursor-pointer ${isAdminMode ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
+    }
+
+    function renderGateScreen() {
+      const unlocked = hasAnySession();
+      setHidden('gateLoginScreen', unlocked);
+      setHidden('appShell', !unlocked);
+      if (!unlocked) {
+        setHtml('gateMemberSelect', '<option value="">-- Chọn tên thành viên --</option>' +
+          state.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join(''));
+      }
+    }
+
+    function submitGateMemberLogin(e) {
+      e.preventDefault();
+      const name = $('gateMemberSelect')?.value || '';
+      if (!name) return;
+      state.currentMember = name;
+      state.isAdmin = false;
+      state.currentView = 'menu';
+      saveState();
+      switchMainTab('menu');
+      renderAll();
+    }
+
+    async function submitGateAdminLogin(e) {
+      e.preventDefault();
+      const pass = $('gateAdminPassInput')?.value || '';
+      if (pass !== state.adminPass) return alert('Mật khẩu Admin không đúng!');
+      state.currentMember = '';
+      state.isAdmin = true;
+      state.currentView = 'menu';
+      setVal('gateAdminPassInput', '');
+      await loadSecurePaymentConfig();
+      saveState();
+      switchMainTab('menu');
+      renderAll();
     }
 
     const openModal = id => $(id)?.classList.remove('hidden');
@@ -759,6 +906,7 @@
       if (isMemberLoggedIn()) return alert(`Đang đăng nhập thành viên (${state.currentMember}). Quyền Admin đã bị khóa và ẩn.`);
       if (state.isAdmin) {
         state.isAdmin = false;
+        state.currentMember = '';
         state.currentView = 'menu';
         saveState();
         renderAll();
@@ -777,6 +925,7 @@
         closeModal('adminLoginModal');
         await loadSecurePaymentConfig();
         saveState();
+        switchMainTab('menu');
         renderAll();
       } else alert('Mật khẩu Admin không đúng!');
     }
@@ -808,10 +957,12 @@
       selectedDebtIds.clear();
       closeModal('memberLoginModal');
       saveState();
+      switchMainTab('menu');
       renderAll();
     }
 
     function switchMainTab(tabName, scrollSecId) {
+      if (!hasAnySession()) { renderGateScreen(); return; }
       enforceMemberLock();
       if (['admin', 'summary', 'detail', 'payments'].includes(tabName) && !hasAdmin()) tabName = 'menu';
       state.currentView = tabName;
@@ -884,7 +1035,7 @@
       setText('navMemberSessionLabel', memberActive ? `User: ${state.currentMember}` : 'Đăng nhập User');
       setHidden('navMemberLogoutBtn', !memberActive);
 
-      ['adminToolbar', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu', 'adminCreateMenuForm', 'btnAddMemberDebt', 'btnBulkReceive', 'btnDeleteMemberLogs', 'navBtn-detail', 'navBtn-summary', 'navBtn-payments']
+      ['adminToolbar', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu', 'adminCreateMenuBox', 'btnAddMemberDebt', 'btnBulkReceive', 'btnDeleteMemberLogs', 'navBtn-detail', 'navBtn-summary', 'navBtn-payments']
         .forEach(id => setHidden(id, !canAdmin));
 
       setHidden('lockBadge', !state.isLocked);
@@ -915,8 +1066,19 @@
       return { qty: Number(cur.qty) || 0, withRice: cur.withRice !== false };
     }
 
+    function renderMenuCreatorList() {
+      if (!hasAdmin()) return;
+      setHtml('menuCreatorDishList', !state.menuItems.length
+        ? '<div class="p-2.5 text-center text-xs text-slate-400">Chưa có món nào trong thực đơn.</div>'
+        : state.menuItems.map(item => `<div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="truncate font-semibold text-slate-100">${escapeHtml(item.name)} <span class="text-emerald-300 font-bold">(${formatVND(item.price)})</span></div>
+          <button type="button" onclick="deleteMenuDish('${item.id}')" class="px-2 py-1 rounded-md bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-500/40 font-bold shrink-0 cursor-pointer">Xóa</button>
+        </div>`).join(''));
+    }
+
     function renderMenuView() {
       setText('menuDishTotalCount', state.menuItems.length);
+      renderMenuCreatorList();
 
       const ordererName = getActiveOrdererName();
       const badgeEl = $('menuAutoOrdererBadge');
@@ -1065,14 +1227,12 @@
         </div>`).join(''));
     }
 
-    // TỔNG HỢP GỬI NHÀ BẾP: tự động gộp món trùng tên & phân loại Có cơm / Không cơm
     function openKitchenSummaryModal() {
       const grouped = new Map();
       state.orders.forEach(o => {
         const raw = String(o.dishName || '').trim();
         if (!raw) return;
         const noRiceMatch = raw.match(/\((không cơm|ko cơm)\)/i);
-        const withRiceMatch = raw.match(/\(có cơm\)/i);
         const withRice = o.withRice !== undefined ? Boolean(o.withRice) : !noRiceMatch;
         const riceType = withRice ? 'Có cơm' : 'Không cơm';
         const baseName = (o.baseDishName || raw.replace(/\((có cơm|không cơm|ko cơm)\)/gi, '')).trim() || raw;
@@ -1392,20 +1552,12 @@
       setVal('rulePriceNoRice', state.priceRules.noRice ?? 30000);
       setVal('rulePriceSpecial', state.priceRules.special ?? 42000);
 
-      setHtml('adminPricingDishList', state.menuItems.map(item => `<div class="p-3 flex items-center justify-between gap-2">
-        <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${escapeHtml(item.name)}</span>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <input type="number" step="1000" min="0" value="${item.price}" onchange="updateSingleDishPrice('${item.id}', this.value)" class="w-28 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-right" />
-          <button type="button" onclick="deleteMenuDish('${item.id}')" class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">✕</button>
-        </div>
-      </div>`).join(''));
-
+      // Danh sách quản lý thành viên: chỉ giữ Tên + 2 nút Sửa & Xóa
       setHtml('adminMembersManageList', state.members.map(m => `<div class="p-3 flex items-center justify-between gap-2">
         <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${escapeHtml(m.name)}</span>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="editMemberName('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer">Sửa</button>
-          <input type="number" step="1000" value="${Number(m.debt) || 0}" onchange="updateMemberDebtDirect('${m.id}', this.value)" class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-right text-rose-700" />
-          <button type="button" onclick="removeMember('${m.id}')" class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">Xóa</button>
+          <button type="button" onclick="removeMember('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
         </div>
       </div>`).join(''));
     }
@@ -1418,13 +1570,8 @@
         special: Math.max(0, Number($('rulePriceSpecial')?.value) || 42000)
       };
       saveState();
+      renderAll();
       alert('Đã lưu quy tắc giá!');
-    }
-
-    function updateSingleDishPrice(id, val) {
-      if (!hasAdmin()) return;
-      const d = state.menuItems.find(m => m.id === id);
-      if (d) { d.price = Math.max(0, Number(val) || 0); saveState(); renderMenuView(); }
     }
 
     function saveMenuItem(e) {
@@ -1451,19 +1598,11 @@
       e.preventDefault();
       if (!hasAdmin()) return;
       const name = ($('newMemberName')?.value || '').trim();
-      const debt = Number($('newMemberBalance')?.value) || 0;
       if (!name) return;
-      state.members.push({ id: uid('u'), name, debt });
+      state.members.push({ id: uid('u'), name, debt: 0 });
       setVal('newMemberName', '');
-      setVal('newMemberBalance', '0');
       saveState();
       renderAll();
-    }
-
-    function updateMemberDebtDirect(id, val) {
-      if (!hasAdmin()) return;
-      const m = state.members.find(x => x.id === id);
-      if (m) { m.debt = Number(val) || 0; saveState(); renderHeaderAndChrome(); renderMembersDirectory(); renderDebtTable(); }
     }
 
     function removeMember(id) {
@@ -1629,12 +1768,36 @@
     }
 
     function renderAll() {
+      renderGateScreen();
+      if (!hasAnySession()) return;
       renderHeaderAndChrome();
       renderNavActive();
       renderMenuView();
       renderDebtTable();
       renderMembersDirectory();
       if (hasAdmin()) { renderSummaryView(); renderDetailView(); renderPaymentsTab(); renderAdminView(); }
+    }
+
+    function setupRealtimeSync() {
+      syncChannel?.addEventListener('message', ev => {
+        if (ev?.data?.type === 'STATE_UPDATED' && ev.data.payload) {
+          applySharedPayload(ev.data.payload);
+          renderAll();
+        }
+      });
+
+      window.addEventListener('storage', ev => {
+        if (ev.key === SHARED_DATA_KEY && ev.newValue) {
+          try {
+            applySharedPayload(JSON.parse(ev.newValue));
+            renderAll();
+          } catch (e) {}
+        }
+      });
+
+      setInterval(() => {
+        if (pullSharedFromStorage()) renderAll();
+      }, 1500);
     }
 
     function bindTabEvents() {
@@ -1655,9 +1818,12 @@
 
     async function bootApp() {
       loadState();
-      await loadSecurePaymentConfig();
+      if (hasAdmin()) await loadSecurePaymentConfig();
       bindTabEvents();
-      switchMainTab('menu');
+      setupRealtimeSync();
+      if (hasAnySession()) {
+        switchMainTab('menu');
+      }
       renderAll();
     }
 
