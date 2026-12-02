@@ -24,7 +24,7 @@
     <span id="floatingSyncText" class="truncate">Đang kiểm tra kết nối Cloud...</span>
   </div>
 
-  <!-- MÀN HÌNH ĐĂNG NHẬP THÀNH VIÊN TỐI GIẢN (ẨN HOÀN TOÀN NÚT CHUYỂN CHẾ ĐỘ ADMIN) -->
+  <!-- MÀN HÌNH ĐĂNG NHẬP THÀNH VIÊN & LỐI VÀO RIÊNG CHO ADMIN -->
   <div id="gateLoginScreen" class="fixed inset-0 z-40 bg-[#0E1726] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 my-auto">
       <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -32,7 +32,7 @@
           <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xl">🍱</div>
           <div>
             <h1 class="text-lg font-extrabold text-slate-900">Cơm Trưa Nội Bộ</h1>
-            <p class="text-xs text-slate-500">Đăng nhập thành viên để mở khóa thực đơn</p>
+            <p id="gateSubtitle" class="text-xs text-slate-500">Đăng nhập thành viên để mở khóa thực đơn</p>
           </div>
         </div>
         <span id="gateCloudBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">⚠️ Chưa cấu hình</span>
@@ -40,6 +40,7 @@
 
       <p id="gateCloudErrorDetail" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
 
+      <!-- FORM ĐĂNG NHẬP THÀNH VIÊN -->
       <form id="gateMemberForm" onsubmit="submitGateMemberLogin(event)" class="space-y-4">
         <div>
           <label for="gateMemberNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">Họ và tên thành viên</label>
@@ -63,6 +64,58 @@
         <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer">
           Đăng nhập
         </button>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Chỉ dành cho thành viên nội bộ</span>
+          <button type="button" onclick="switchGateMode('admin')" class="inline-flex items-center gap-1 text-slate-400 hover:text-amber-600 font-semibold transition cursor-pointer">
+            <span>🔒</span>
+            <span>Quản trị viên</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- FORM ĐĂNG NHẬP ADMIN RIÊNG -->
+      <form id="gateAdminForm" onsubmit="submitGateAdminLogin(event)" class="hidden space-y-4">
+        <div>
+          <label for="gateAdminPassInput" class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu Quản trị viên (Admin)</label>
+          <input
+            type="password"
+            id="gateAdminPassInput"
+            oninput="clearGateAdminError()"
+            placeholder="Nhập mật khẩu Admin"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            required
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label class="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="gateAdminRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" />
+            <span>Lưu đăng nhập</span>
+          </label>
+          <button type="button" onclick="toggleGateForgotPasswordGuide()" class="font-bold text-blue-600 hover:text-blue-700 cursor-pointer">
+            Quên mật khẩu?
+          </button>
+        </div>
+
+        <div id="gateForgotPasswordGuideBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+          <div class="font-extrabold text-amber-900">💡 Hướng dẫn khôi phục mật khẩu Admin:</div>
+          <p>1. Mở <strong>Firebase Console</strong> → vào <strong>Realtime Database</strong> của dự án <code class="px-1 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua</code>.</p>
+          <p>2. Mở nhánh <code class="px-1 bg-white rounded border border-amber-200 font-mono">lunch_app_ssot_v1/adminConfig</code> để xem hoặc sửa trường <code class="px-1 bg-white rounded border border-amber-200 font-mono">password</code> (mặc định ban đầu: <code class="px-1 bg-white rounded border border-amber-200 font-mono">123456</code>).</p>
+        </div>
+
+        <p id="gateAdminError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">
+          🔐 Đăng nhập Quản trị viên
+        </button>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+          <button type="button" onclick="switchGateMode('member')" class="text-slate-500 hover:text-blue-600 font-semibold cursor-pointer">
+            ← Quay lại đăng nhập thành viên
+          </button>
+          <span class="text-slate-400">Vai trò: Admin</span>
+        </div>
       </form>
     </div>
   </div>
@@ -307,7 +360,7 @@
         <div id="viewMembersDirectoryGrid" class="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
       </section>
 
-      <!-- 4. TỔNG HỢP GỬI NHÀ BẾP (TỐI ƯU CHỤP ẢNH / COPY, FIT-TO-PAGE, ĐẦY ĐỦ 100% THÀNH VIÊN & MÓN ĂN) -->
+      <!-- 4. TỔNG HỢP GỬI NHÀ BẾP -->
       <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div>
@@ -320,7 +373,6 @@
           </div>
         </div>
 
-        <!-- BẢNG TỔNG HỢP MÓN ĂN (CHỮ LỚN, RÕ NÉT, GỌN GÀNG) -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -335,7 +387,6 @@
           </table>
         </div>
 
-        <!-- DANH SÁCH ĐẦY ĐỦ 100% THÀNH VIÊN & MÓN ĐẶT (DẠNG LƯỚI GỌN FIT-TO-PAGE) -->
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-sm font-extrabold text-slate-800">👥 Chi tiết 100% thành viên & món đặt (<span id="summaryMemberOrdersCount">0</span> dòng)</span>
@@ -344,7 +395,6 @@
           <div id="summaryMemberOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1.5 text-sm"></div>
         </div>
 
-        <!-- BẢN XEM TRƯỚC VĂN BẢN COPY -->
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
           <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-slate-600">
             <span>BẢN XEM TRƯỚC VĂN BẢN GỬI NHÀ BẾP</span>
@@ -354,7 +404,7 @@
         </div>
       </section>
 
-      <!-- 5. LỊCH SỬ THANH TOÁN (HIỂN THỊ CHO CẢ ADMIN VÀ THÀNH VIÊN; THÀNH VIÊN CHỈ XEM READ-ONLY) -->
+      <!-- 5. LỊCH SỬ THANH TOÁN -->
       <section id="viewPanel-payments" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
@@ -377,7 +427,7 @@
         </div>
       </section>
 
-      <!-- TRUNG TÂM QUẢN TRỊ ADMIN (ĐÃ BỎ MỤC CẤU HÌNH QR & MOMO) -->
+      <!-- TRUNG TÂM QUẢN TRỊ ADMIN -->
       <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
         <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -420,7 +470,6 @@
                 </div>
               </div>
 
-              <!-- QUẢN LÝ THÀNH VIÊN: THANH THÊM GỌN (ĐÃ BỎ NÚT GẠT KẾ BÊN + THÊM) & MỖI DÒNG CÓ 4 MỤC BÊN PHẢI KHÔNG CHỒNG CHÉO -->
               <div id="adminSec-members" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="text-sm sm:text-base font-bold text-slate-900">👥 Quản lý thành viên</h3>
@@ -537,7 +586,7 @@
     </div>
   </div>
 
-  <!-- MODAL ĐĂNG NHẬP ADMIN (KÈM "LƯU CHO LẦN ĐĂNG NHẬP SAU" & "QUÊN MẬT KHẨU?") -->
+  <!-- MODAL ĐĂNG NHẬP ADMIN -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal('adminLoginModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -559,9 +608,9 @@
 
         <div id="forgotPasswordGuideBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5">
           <div class="font-extrabold text-amber-900">💡 Hướng dẫn đặt lại mật khẩu Admin trên Cloud Database (Firebase):</div>
-          <p>1. Mở <strong>Firebase Console</strong> → chọn dự án của bạn → vào <strong>Realtime Database</strong> (hoặc <strong>Firestore Database</strong>).</p>
-          <p>2. Mở nhánh dữ liệu cấu hình ứng dụng (mặc định: <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">lunch_app_ssot_v1/adminConfig</code> hoặc mục cấu hình tương ứng).</p>
-          <p>3. Xem giá trị <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">password</code> hiện tại hoặc sửa trực tiếp thành mật khẩu mới rồi lưu lại, sau đó quay lại đăng nhập.</p>
+          <p>1. Mở <strong>Firebase Console</strong> → chọn dự án của bạn → vào <strong>Realtime Database</strong>.</p>
+          <p>2. Mở nhánh <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">lunch_app_ssot_v1/adminConfig</code>.</p>
+          <p>3. Xem giá trị <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">password</code> hiện tại (hoặc mặc định <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">123456</code>).</p>
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Đăng nhập</button>
@@ -569,6 +618,7 @@
     </div>
   </div>
 
+  <!-- MODAL QR & MOMO -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal('qrModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -671,6 +721,7 @@
     </div>
   </div>
 
+  <!-- MODAL IMPORT ZALO -->
   <div id="zaloImportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('zaloImportModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-bold">📥 Import danh sách Zalo</h3><button type="button" onclick="closeModal('zaloImportModal')" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
@@ -682,6 +733,7 @@
     </div>
   </div>
 
+  <!-- MODAL REFRESH NGÀY -->
   <div id="refreshModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('refreshModal')">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-bold">🔄 Làm mới ngày hôm nay</h3><button type="button" onclick="closeModal('refreshModal')" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
@@ -698,7 +750,7 @@
     import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
     // =========================================================================
-    // CẤU HÌNH FIREBASE THẬT CỦA DỰ ÁN quan-ly-com-trua
+    // CẤU HÌNH FIREBASE REALTIME DATABASE
     // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCvQamEl_dRcHR3pDkJHE6myKw1LVtDphE',
@@ -710,20 +762,24 @@
       appId: '1:819060208243:web:9343c0464772c2b507f006'
     };
     const CLOUD_ROOT_PATH = 'lunch_app_ssot_v1';
+    const DEFAULT_ADMIN_PASS = '123456';
     // =========================================================================
 
     const PERSONAL_SESSION_KEY = 'lunch_app_personal_session_v3';
     const SECURE_PAYMENT_KEY = 'lunch_app_secure_payment_v2';
 
     let sessionState = {
+      role: 'guest', // 'guest' | 'member' | 'admin'
       isAdmin: false,
       rememberAdmin: true,
-      adminPass: '123456',
+      adminPass: DEFAULT_ADMIN_PASS,
       adminDisplayName: 'Admin',
       currentMember: '',
       rememberMe: true,
       currentView: 'menu'
     };
+
+    let gateLoginMode = 'member'; // 'member' | 'admin'
 
     let cloudData = {
       isLocked: false,
@@ -739,8 +795,8 @@
 
     let syncStatus = {
       mode: 'unconfigured',
-      label: '⚠️ Chưa điền Config thật',
-      detail: 'Vui lòng dán FIREBASE_CONFIG thật và mở Rules đọc/ghi trên Firebase Realtime Database.'
+      label: '⚠️ Đang kết nối...',
+      detail: ''
     };
 
     let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '' };
@@ -770,8 +826,8 @@
     const getTodayVN = () => new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
     const getNowTimeVN = () => new Date().toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
 
-    const isMemberLoggedIn = () => Boolean(sessionState.currentMember && String(sessionState.currentMember).trim() !== '');
-    const hasAdmin = () => Boolean(sessionState.isAdmin && !isMemberLoggedIn());
+    const isMemberLoggedIn = () => Boolean(sessionState.role === 'member' && sessionState.currentMember && String(sessionState.currentMember).trim() !== '');
+    const hasAdmin = () => Boolean(sessionState.role === 'admin' || sessionState.isAdmin);
     const hasAnySession = () => Boolean(hasAdmin() || isMemberLoggedIn());
 
     function getActiveOrdererName() {
@@ -791,10 +847,19 @@
       return Boolean(rec && rec.canLogin !== false && rec.canCreateDish === true);
     }
 
-    function enforceMemberLock() {
-      if (isMemberLoggedIn()) {
+    function enforceRoleConsistency() {
+      if (sessionState.role === 'admin' || sessionState.isAdmin) {
+        sessionState.role = 'admin';
+        sessionState.isAdmin = true;
+        sessionState.currentMember = '';
+      } else if (sessionState.currentMember && String(sessionState.currentMember).trim() !== '') {
+        sessionState.role = 'member';
         sessionState.isAdmin = false;
         if (['admin', 'detail'].includes(sessionState.currentView)) sessionState.currentView = 'menu';
+      } else {
+        sessionState.role = 'guest';
+        sessionState.isAdmin = false;
+        sessionState.currentMember = '';
       }
     }
 
@@ -876,12 +941,14 @@
       if (!isCloudConfigured || !hasReceivedCloudSnapshot) return true;
       const matched = findMemberByFlexibleName(sessionState.currentMember);
       if (!matched) {
+        sessionState.role = 'guest';
         sessionState.currentMember = '';
         savePersonalSession();
         showGateError('Tên thành viên không tồn tại, vui lòng kiểm tra lại');
         return false;
       }
       if (matched.canLogin === false) {
+        sessionState.role = 'guest';
         sessionState.currentMember = '';
         savePersonalSession();
         showGateError('Tài khoản hiện đang bị khóa quyền đăng nhập');
@@ -892,14 +959,15 @@
     }
 
     function savePersonalSession() {
-      enforceMemberLock();
+      enforceRoleConsistency();
       try {
-        const shouldPersistMember = Boolean(sessionState.rememberMe && sessionState.currentMember);
-        const shouldPersistAdmin = Boolean(sessionState.rememberAdmin && sessionState.isAdmin);
+        const shouldPersistAdmin = Boolean(sessionState.rememberAdmin && hasAdmin());
+        const shouldPersistMember = Boolean(sessionState.rememberMe && isMemberLoggedIn());
         localStorage.setItem(PERSONAL_SESSION_KEY, JSON.stringify({
+          role: shouldPersistAdmin ? 'admin' : (shouldPersistMember ? 'member' : 'guest'),
           isAdmin: shouldPersistAdmin,
           rememberAdmin: Boolean(sessionState.rememberAdmin),
-          adminPass: sessionState.adminPass || '123456',
+          adminPass: sessionState.adminPass || DEFAULT_ADMIN_PASS,
           adminDisplayName: sessionState.adminDisplayName || 'Admin',
           currentMember: shouldPersistMember ? sessionState.currentMember : '',
           rememberMe: Boolean(sessionState.rememberMe),
@@ -915,14 +983,26 @@
         const s = JSON.parse(raw);
         if (s && typeof s === 'object') {
           sessionState.rememberAdmin = s.rememberAdmin !== undefined ? Boolean(s.rememberAdmin) : true;
-          sessionState.isAdmin = sessionState.rememberAdmin ? Boolean(s.isAdmin) : false;
+          sessionState.rememberMe = s.rememberMe !== undefined ? Boolean(s.rememberMe) : true;
           if (s.adminPass) sessionState.adminPass = String(s.adminPass);
           if (s.adminDisplayName) sessionState.adminDisplayName = String(s.adminDisplayName);
-          sessionState.rememberMe = s.rememberMe !== undefined ? Boolean(s.rememberMe) : true;
-          sessionState.currentMember = sessionState.rememberMe ? String(s.currentMember || '') : '';
           sessionState.currentView = String(s.currentView || 'menu');
+
+          if (sessionState.rememberAdmin && (s.role === 'admin' || s.isAdmin === true)) {
+            sessionState.role = 'admin';
+            sessionState.isAdmin = true;
+            sessionState.currentMember = '';
+          } else if (sessionState.rememberMe && s.currentMember) {
+            sessionState.role = 'member';
+            sessionState.isAdmin = false;
+            sessionState.currentMember = String(s.currentMember);
+          } else {
+            sessionState.role = 'guest';
+            sessionState.isAdmin = false;
+            sessionState.currentMember = '';
+          }
         }
-        enforceMemberLock();
+        enforceRoleConsistency();
       } catch (e) {}
     }
 
@@ -936,8 +1016,10 @@
     function ingestCloudSnapshot(snapVal) {
       const root = (snapVal && typeof snapVal === 'object') ? snapVal : {};
       const adminCfg = (root.adminConfig && typeof root.adminConfig === 'object') ? root.adminConfig : {};
-      if (adminCfg.password) {
-        sessionState.adminPass = String(adminCfg.password);
+      if (adminCfg.password && String(adminCfg.password).trim() !== '') {
+        sessionState.adminPass = String(adminCfg.password).trim();
+      } else if (!sessionState.adminPass) {
+        sessionState.adminPass = DEFAULT_ADMIN_PASS;
       }
 
       cloudData = {
@@ -1004,7 +1086,7 @@
         setSyncIndicator(
           'unconfigured',
           '⚠️ Chưa cấu hình Cloud',
-          'Đang dùng cấu hình mẫu FIREBASE_CONFIG. Hãy dán apiKey, databaseURL, projectId thật từ Firebase Console và bật Rules (.read: true, .write: true).'
+          'Đang dùng cấu hình mẫu FIREBASE_CONFIG. Hãy dán apiKey, databaseURL, projectId thật từ Firebase Console.'
         );
         return;
       }
@@ -1108,13 +1190,64 @@
       el.classList.add('hidden');
     }
 
+    function showGateAdminError(msg) {
+      const el = $('gateAdminError');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function clearGateAdminError() {
+      const el = $('gateAdminError');
+      if (!el) return;
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+
+    function toggleGateForgotPasswordGuide() {
+      const box = $('gateForgotPasswordGuideBox');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function checkUrlForAdminEntry() {
+      try {
+        const hash = (window.location.hash || '').toLowerCase();
+        const params = new URLSearchParams(window.location.search || '');
+        if (hash === '#admin' || params.get('admin') === '1') {
+          gateLoginMode = 'admin';
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function switchGateMode(mode) {
+      gateLoginMode = mode === 'admin' ? 'admin' : 'member';
+      clearGateLoginError();
+      clearGateAdminError();
+      setHidden('gateForgotPasswordGuideBox', true);
+      renderGateScreen();
+      if (gateLoginMode === 'admin') {
+        setTimeout(() => $('gateAdminPassInput')?.focus(), 40);
+      } else {
+        setTimeout(() => $('gateMemberNameInput')?.focus(), 40);
+      }
+    }
+
     function renderGateScreen() {
       const unlocked = hasAnySession();
       setHidden('gateLoginScreen', unlocked);
       setHidden('appShell', !unlocked);
       if (!unlocked) {
+        const isAdminForm = gateLoginMode === 'admin';
+        setHidden('gateMemberForm', isAdminForm);
+        setHidden('gateAdminForm', !isAdminForm);
+        setText('gateSubtitle', isAdminForm ? 'Đăng nhập quyền Quản trị viên (Admin)' : 'Đăng nhập thành viên để mở khóa thực đơn');
+
         const remEl = $('gateRememberCheckbox');
         if (remEl) remEl.checked = Boolean(sessionState.rememberMe);
+        const adminRemEl = $('gateAdminRememberCheckbox');
+        if (adminRemEl) adminRemEl.checked = Boolean(sessionState.rememberAdmin);
       }
     }
 
@@ -1124,6 +1257,11 @@
       const rawInput = ($('gateMemberNameInput')?.value || '').trim();
       if (!rawInput) {
         showGateError('Tên thành viên không tồn tại, vui lòng kiểm tra lại');
+        return;
+      }
+
+      if (isCloudConfigured && !hasReceivedCloudSnapshot && syncStatus.mode === 'error') {
+        showGateError('Không thể kết nối Cloud Database để xác thực thành viên. Vui lòng kiểm tra mạng hoặc liên hệ Admin.');
         return;
       }
 
@@ -1138,11 +1276,44 @@
         return;
       }
 
+      sessionState.role = 'member';
       sessionState.currentMember = matched.name;
       sessionState.isAdmin = false;
       sessionState.rememberMe = Boolean($('gateRememberCheckbox')?.checked);
       sessionState.currentView = 'menu';
       setVal('gateMemberNameInput', '');
+      savePersonalSession();
+      switchMainTab('menu');
+      renderUI();
+    }
+
+    async function submitGateAdminLogin(e) {
+      e.preventDefault();
+      clearGateAdminError();
+      const enteredPass = ($('gateAdminPassInput')?.value || '').trim();
+      const validPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
+
+      if (!enteredPass || enteredPass !== validPass) {
+        showGateAdminError('Mật khẩu Quản trị viên không chính xác!');
+        return;
+      }
+
+      sessionState.role = 'admin';
+      sessionState.isAdmin = true;
+      sessionState.currentMember = '';
+      sessionState.rememberAdmin = Boolean($('gateAdminRememberCheckbox')?.checked);
+      sessionState.adminPass = validPass;
+      sessionState.currentView = 'menu';
+      setVal('gateAdminPassInput', '');
+      gateLoginMode = 'member';
+
+      try {
+        if (window.location.hash === '#admin') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (err) {}
+
+      await loadSecurePaymentConfig();
       savePersonalSession();
       switchMainTab('menu');
       renderUI();
@@ -1157,11 +1328,12 @@
     }
 
     function handleAdminAuthClick() {
-      if (isMemberLoggedIn()) return alert(`Đang đăng nhập thành viên (${sessionState.currentMember}). Quyền Admin đã bị khóa và ẩn.`);
-      if (sessionState.isAdmin) {
+      if (hasAdmin()) {
+        sessionState.role = 'guest';
         sessionState.isAdmin = false;
         sessionState.currentMember = '';
         sessionState.currentView = 'menu';
+        gateLoginMode = 'member';
         savePersonalSession();
         renderUI();
       } else {
@@ -1174,30 +1346,38 @@
 
     async function submitAdminLogin(e) {
       e.preventDefault();
-      if (isMemberLoggedIn()) { closeModal('adminLoginModal'); return alert('Quyền Admin đang bị khóa.'); }
-      if (($('adminLoginInput')?.value || '') === sessionState.adminPass) {
+      const entered = ($('adminLoginInput')?.value || '').trim();
+      const validPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
+      if (entered && entered === validPass) {
+        sessionState.role = 'admin';
         sessionState.isAdmin = true;
+        sessionState.currentMember = '';
         sessionState.rememberAdmin = Boolean($('adminRememberCheckbox')?.checked);
+        sessionState.adminPass = validPass;
         sessionState.currentView = 'menu';
         closeModal('adminLoginModal');
         await loadSecurePaymentConfig();
         savePersonalSession();
         switchMainTab('menu');
         renderUI();
-      } else alert('Mật khẩu Admin không đúng!');
+      } else {
+        alert('Mật khẩu Admin không đúng!');
+      }
     }
 
     function logoutMemberSession() {
+      sessionState.role = 'guest';
       sessionState.currentMember = '';
       sessionState.isAdmin = false;
       sessionState.currentView = 'menu';
+      gateLoginMode = 'member';
       savePersonalSession();
       renderUI();
     }
 
     function switchMainTab(tabName, scrollSecId) {
       if (!hasAnySession()) { renderGateScreen(); return; }
-      enforceMemberLock();
+      enforceRoleConsistency();
       if (['admin', 'detail'].includes(tabName) && !hasAdmin()) tabName = 'menu';
       sessionState.currentView = tabName;
       savePersonalSession();
@@ -1239,7 +1419,7 @@
     }
 
     function renderHeaderAndChrome() {
-      enforceMemberLock();
+      enforceRoleConsistency();
       const n = cloudData.members.length;
       const memberActive = isMemberLoggedIn();
       const canAdmin = hasAdmin();
@@ -1977,8 +2157,11 @@
     async function changeAdminPassword(e) {
       e.preventDefault();
       if (!hasAdmin()) return;
-      const oldP = $('oldAdminPass')?.value || '', newP = $('newAdminPass')?.value || '', confP = $('confirmAdminPass')?.value || '';
-      if (oldP !== sessionState.adminPass) return alert('Mật khẩu hiện tại không đúng!');
+      const oldP = ($('oldAdminPass')?.value || '').trim();
+      const newP = ($('newAdminPass')?.value || '').trim();
+      const confP = ($('confirmAdminPass')?.value || '').trim();
+      const validPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
+      if (oldP !== validPass) return alert('Mật khẩu hiện tại không đúng!');
       if (newP.length < 4 || newP !== confP) return alert('Mật khẩu mới tối thiểu 4 ký tự và phải khớp!');
       sessionState.adminPass = newP;
       e.target.reset();
@@ -2158,10 +2341,18 @@
           switchMainTab(tab);
         });
       }
+
+      window.addEventListener('hashchange', () => {
+        if (!hasAnySession() && checkUrlForAdminEntry()) {
+          switchGateMode('admin');
+        }
+      });
     }
 
     Object.assign(window, {
-      clearGateLoginError, submitGateMemberLogin, toggleForgotPasswordGuide, submitAdminLogin,
+      switchGateMode, clearGateLoginError, submitGateMemberLogin,
+      clearGateAdminError, submitGateAdminLogin, toggleGateForgotPasswordGuide,
+      toggleForgotPasswordGuide, submitAdminLogin,
       handleAdminAuthClick, logoutMemberSession,
       switchMainTab, switchMainView,
       openModal, closeModal,
@@ -2179,11 +2370,14 @@
 
     async function bootApp() {
       loadPersonalSession();
+      if (!hasAnySession()) {
+        checkUrlForAdminEntry();
+      }
       if (hasAdmin()) await loadSecurePaymentConfig();
       bindTabEvents();
       attachRealtimeListeners();
       if (hasAnySession()) {
-        switchMainTab('menu');
+        switchMainTab(sessionState.currentView || 'menu');
       }
       renderUI();
     }
