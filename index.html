@@ -187,7 +187,7 @@
             <button type="button" id="navBtn-menu" onclick="switchMainTab('menu')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📋 Thực đơn</button>
             <button type="button" id="navBtn-detail" onclick="switchMainTab('detail')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📝 Chi tiết</button>
             <button type="button" id="navBtn-debt" onclick="switchMainTab('debt')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">💳 Công nợ</button>
-            <button type="button" id="navBtn-summary" onclick="switchMainTab('summary')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📊 Tổng hợp gửi nhà bếp</button>
+            <button type="button" id="navBtn-summary" onclick="switchMainTab('summary')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">📊 Tổng hợp</button>
             <button type="button" id="navBtn-payments" onclick="switchMainTab('payments')" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
               ✅ Lịch sử thanh toán <span id="paymentBadge" class="px-2 py-0.5 rounded-full bg-[#EF4444] text-white text-xs font-extrabold">0</span>
             </button>
@@ -386,39 +386,32 @@
         <div id="viewMembersDirectoryGrid" class="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
       </section>
 
-      <!-- 4. TỔNG HỢP GỬI NHÀ BẾP -->
-      <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+      <!-- 4. TỔNG HỢP -->
+      <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">📊 Tổng hợp gửi nhà bếp</h3>
-            <p class="text-xs sm:text-sm text-slate-600">Tổng hợp món ăn theo loại suất để chụp ảnh hoặc sao chép gửi nhà bếp</p>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">📊 Tổng hợp</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Danh sách chi tiết các món đã đặt trong ngày</p>
           </div>
           <div class="flex items-center gap-2">
             <span id="summaryTotalText" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-sm font-extrabold">0 phần</span>
-            <button type="button" onclick="copySummary()" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">📋 Copy gửi nhà bếp</button>
           </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-sm sm:text-base font-extrabold text-slate-800">
-                <th class="py-2 px-3.5">Món ăn</th>
-                <th class="py-2 px-3.5 text-center">Loại suất</th>
-                <th class="py-2 px-3.5 text-right">Số lượng</th>
-                <th class="py-2 px-3.5 text-right">Thành tiền</th>
+              <tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
+                <th class="py-3 px-3.5">Người đặt</th>
+                <th class="py-3 px-3.5">Món ăn</th>
+                <th class="py-3 px-3.5 text-center">Loại suất</th>
+                <th class="py-3 px-3.5 text-right">Số lượng</th>
+                <th class="py-3 px-3.5 text-right">Thành tiền</th>
               </tr>
             </thead>
-            <tbody id="summaryDishTableBody" class="divide-y divide-slate-100 text-sm sm:text-base"></tbody>
+            <tbody id="summaryOrdersTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            <tfoot id="summaryOrdersTableFoot" class="bg-slate-50 border-t-2 border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm"></tfoot>
           </table>
-        </div>
-
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
-          <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-slate-600">
-            <span>BẢN XEM TRƯỚC VĂN BẢN GỬI NHÀ BẾP</span>
-            <button type="button" onclick="copySummary()" class="text-emerald-700 hover:underline font-bold cursor-pointer">Sao chép ngay</button>
-          </div>
-          <pre id="summaryPreviewBox" class="text-sm text-slate-800 font-mono whitespace-pre-wrap bg-white p-3 rounded-lg border border-slate-200 leading-snug"></pre>
         </div>
       </section>
 
@@ -838,6 +831,15 @@
       return Boolean(rec && rec.canLogin !== false && rec.canCreateDish === true);
     }
 
+    function canDeleteOrderItem(order) {
+      if (!order) return false;
+      if (hasAdmin()) return true;
+      if (!isMemberLoggedIn()) return false;
+      const currentKey = getSortedTokensKey(sessionState.currentMember);
+      const orderKey = getSortedTokensKey(order.memberName);
+      return Boolean(currentKey && orderKey && currentKey === orderKey);
+    }
+
     function enforceRoleConsistency() {
       if (sessionState.role === 'admin' || sessionState.isAdmin) {
         sessionState.role = 'admin';
@@ -878,6 +880,17 @@
       const targetKey = getSortedTokensKey(inputName);
       if (!targetKey) return null;
       return cloudData.members.find(m => getSortedTokensKey(m.name) === targetKey) || null;
+    }
+
+    function extractOrderDishMeta(order) {
+      const raw = String(order?.dishName || '').trim();
+      const noRiceMatch = raw.match(/\((không cơm|ko cơm)\)/i);
+      const withRice = order?.withRice !== undefined ? Boolean(order.withRice) : !noRiceMatch;
+      const riceType = withRice ? 'Có cơm' : 'Không cơm';
+      const baseName = (order?.baseDishName || raw.replace(/\((có cơm|không cơm|ko cơm)\)/gi, '')).trim() || raw || 'Món ăn';
+      const createdAtStr = String(order?.createdAt || '').trim();
+      const datePart = createdAtStr ? createdAtStr.split(',')[0].trim() : getTodayVN().split(',').slice(-1)[0].trim();
+      return { baseName, riceType, withRice, createdAtStr, datePart };
     }
 
     function buildFirebaseErrorGuide(code, message = '') {
@@ -1704,27 +1717,25 @@
       setText('menuCol2CountBadge', `${list.reduce((s, o) => s + (Number(o.qty) || 0), 0)} suất`);
       setHtml('menuCol2OrderedList', !list.length
         ? '<div class="py-12 text-center text-xs sm:text-sm text-slate-500 bg-white rounded-xl border border-emerald-100">Chưa có món nào được đặt.</div>'
-        : list.map(o => `<div class="bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(o.memberName)} <span class="text-emerald-700">×${o.qty}</span></div>
-            <div class="text-xs text-slate-600 truncate">${escapeHtml(o.dishName)} · <span class="font-semibold text-rose-600">${formatVND(o.total)}</span></div>
-            <div class="text-[11px] text-slate-400">${escapeHtml(o.createdAt || '')}</div>
-          </div>
-          <button type="button" onclick="deleteOrderedItem('${o.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shrink-0 cursor-pointer">Xóa</button>
-        </div>`).join(''));
+        : list.map(o => {
+          const canDelete = canDeleteOrderItem(o);
+          return `<div class="bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(o.memberName)} <span class="text-emerald-700">×${o.qty}</span></div>
+              <div class="text-xs text-slate-600 truncate">${escapeHtml(o.dishName)} · <span class="font-semibold text-rose-600">${formatVND(o.total)}</span></div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(o.createdAt || '')}</div>
+            </div>
+            ${canDelete ? `<button type="button" onclick="deleteOrderedItem('${o.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shrink-0 cursor-pointer">Xóa</button>` : ''}
+          </div>`;
+        }).join(''));
     }
 
     function openKitchenSummaryModal() {
       const grouped = new Map();
       cloudData.orders.forEach(o => {
-        const raw = String(o.dishName || '').trim();
-        if (!raw) return;
-        const noRiceMatch = raw.match(/\((không cơm|ko cơm)\)/i);
-        const withRice = o.withRice !== undefined ? Boolean(o.withRice) : !noRiceMatch;
-        const riceType = withRice ? 'Có cơm' : 'Không cơm';
-        const baseName = (o.baseDishName || raw.replace(/\((có cơm|không cơm|ko cơm)\)/gi, '')).trim() || raw;
-        const key = `${baseName.toLowerCase()}__${riceType}`;
-        const cur = grouped.get(key) || { dishName: baseName, riceType, qty: 0 };
+        const meta = extractOrderDishMeta(o);
+        const key = `${meta.baseName.toLowerCase()}__${meta.riceType}`;
+        const cur = grouped.get(key) || { dishName: meta.baseName, riceType: meta.riceType, qty: 0 };
         cur.qty += Number(o.qty) || 1;
         grouped.set(key, cur);
       });
@@ -1763,6 +1774,7 @@
       if (cloudData.isLocked && !hasAdmin()) return alert('Sổ đã khóa, không thể xóa!');
       const ord = cloudData.orders.find(o => o.id === orderId);
       if (!ord) return;
+      if (!canDeleteOrderItem(ord)) return alert('Bạn chỉ có quyền xóa món do chính mình đặt!');
       const nextOrders = cloudData.orders.filter(o => o.id !== orderId);
       const nextMembers = cloudData.members.map(m => {
         if (getSortedTokensKey(m.name) === getSortedTokensKey(ord.memberName)) {
@@ -1920,44 +1932,43 @@
     }
 
     function renderSummaryView() {
-      const groupedDishes = new Map();
-      cloudData.orders.forEach(o => {
-        const raw = String(o.dishName || '').trim();
-        if (!raw) return;
-        const noRiceMatch = raw.match(/\((không cơm|ko cơm)\)/i);
-        const withRice = o.withRice !== undefined ? Boolean(o.withRice) : !noRiceMatch;
-        const riceType = withRice ? 'Có cơm' : 'Không cơm';
-        const baseName = (o.baseDishName || raw.replace(/\((có cơm|không cơm|ko cơm)\)/gi, '')).trim() || raw;
-        const key = `${baseName.toLowerCase()}__${riceType}`;
-        const cur = groupedDishes.get(key) || { dishName: baseName, riceType, qty: 0, total: 0 };
-        cur.qty += Number(o.qty) || 1;
-        cur.total += Number(o.total) || 0;
-        groupedDishes.set(key, cur);
-      });
+      const orders = cloudData.orders || [];
+      const totalQty = orders.reduce((s, o) => s + (Number(o.qty) || 1), 0);
+      const totalAmount = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
 
-      const dishList = Array.from(groupedDishes.values());
-      const totalMeals = dishList.reduce((s, x) => s + x.qty, 0);
+      setText('summaryTotalText', `${totalQty} phần · ${formatVND(totalAmount)}`);
 
-      setHtml('summaryDishTableBody', !dishList.length
-        ? '<tr><td colspan="4" class="py-5 px-3.5 text-center text-sm text-slate-400">Chưa có món ăn hôm nay.</td></tr>'
-        : dishList.map(x => `<tr class="hover:bg-slate-50">
-          <td class="py-1.5 px-3.5 font-bold text-slate-900">${escapeHtml(x.dishName)}</td>
-          <td class="py-1.5 px-3.5 text-center">
-            <span class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold ${x.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(x.riceType)}</span>
+      if (!orders.length) {
+        setHtml('summaryOrdersTableBody', '<tr><td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">Chưa có đơn đặt món nào.</td></tr>');
+        setHtml('summaryOrdersTableFoot', '');
+        return;
+      }
+
+      setHtml('summaryOrdersTableBody', orders.map(o => {
+        const meta = extractOrderDishMeta(o);
+        const qty = Number(o.qty) || 1;
+        const amount = Number(o.total) || ((Number(o.price) || 0) * qty);
+        return `<tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 px-3.5 align-top">
+            <div class="font-bold text-slate-900">${escapeHtml(o.memberName || '')}</div>
+            <div class="text-[11px] text-slate-400 font-medium">${escapeHtml(meta.datePart)}</div>
           </td>
-          <td class="py-1.5 px-3.5 text-right font-extrabold text-blue-700">${x.qty}</td>
-          <td class="py-1.5 px-3.5 text-right font-bold text-slate-700">${formatVND(x.total)}</td>
-        </tr>`).join(''));
+          <td class="py-2.5 px-3.5 font-semibold text-slate-800 align-middle">${escapeHtml(meta.baseName)}</td>
+          <td class="py-2.5 px-3.5 text-center align-middle">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${meta.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(meta.riceType)}</span>
+          </td>
+          <td class="py-2.5 px-3.5 text-right font-extrabold text-blue-700 align-middle">${qty}</td>
+          <td class="py-2.5 px-3.5 text-right font-extrabold text-rose-600 align-middle">${formatVND(amount)}</td>
+        </tr>`;
+      }).join(''));
 
-      setText('summaryTotalText', `${totalMeals} phần ăn`);
-      setText('summaryPreviewBox', [
-        `TỔNG HỢP GỬI NHÀ BẾP (${getTodayVN()}):`,
-        ...(dishList.length ? dishList.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`) : ['- Chưa có món']),
-        `Tổng cộng: ${totalMeals} phần ăn`
-      ].join('\n'));
+      setHtml('summaryOrdersTableFoot', `<tr>
+        <td colspan="3" class="py-3 px-3.5 text-right text-slate-700">Tổng cộng (${orders.length} dòng):</td>
+        <td class="py-3 px-3.5 text-right text-blue-800">${totalQty}</td>
+        <td class="py-3 px-3.5 text-right text-rose-700 text-sm sm:text-base">${formatVND(totalAmount)}</td>
+      </tr>`);
     }
 
-    function copySummary() { navigator.clipboard?.writeText($('summaryPreviewBox')?.textContent || '').then(() => alert('Đã copy nội dung gửi nhà bếp!')); }
     function copyMenuToZalo() {
       navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\n')).then(() => alert('Đã copy thực đơn!'));
     }
@@ -2413,7 +2424,7 @@
       toggleDraftDish, setDraftRiceOption, stepDraftQty, cancelMenuSelection, applyMenuSelection,
       deleteOrderedItem, openKitchenSummaryModal, copyKitchenSummaryText,
       toggleDebtRow, toggleSelectAllDebt, openPaymentConfirmModal, closePaymentConfirmModal, submitConfirmPayment, clearMemberDebt, bulkReceiveDebt,
-      copySummary, copyMenuToZalo, handleQuickAddOrder, toggleOrderReceived,
+      copyMenuToZalo, handleQuickAddOrder, toggleOrderReceived,
       renderPaymentsTab, undoPaymentLog, deletePaymentLog, deletePaymentLogsByMember, clearAllPaymentLogs,
       saveAdminDisplayName, editMemberName, toggleMemberLoginPermission, toggleMemberCreateDishPermission, savePriceRules,
       saveMenuItem, deleteMenuDish, addMemberFromAdmin, removeMember, changeAdminPassword,
