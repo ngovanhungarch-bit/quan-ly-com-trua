@@ -162,7 +162,7 @@
           <div id="adminToolbar" class="hidden flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-xl border border-white/10">
             <button type="button" onclick="openZaloImportModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-200 bg-[#15283C] hover:bg-[#1E3752] border border-sky-500/40 whitespace-nowrap cursor-pointer">📥 Import</button>
             <button type="button" onclick="openModal('refreshModal')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-[#182438] hover:bg-[#22324D] border border-[#2D3F5E] whitespace-nowrap cursor-pointer">🔄 Refresh</button>
-            <button type="button" onclick="switchMainTab('admin', 'adminSec-password')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 bg-[#262118] hover:bg-[#362F22] border border-amber-500/40 whitespace-nowrap cursor-pointer">🔑 Đổi MK</button>
+            <button type="button" onclick="switchMainTab('admin', 'password')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 bg-[#262118] hover:bg-[#362F22] border border-amber-500/40 whitespace-nowrap cursor-pointer">🔑 Đổi MK</button>
             <button type="button" onclick="toggleLockBook()" class="w-8 h-8 rounded-lg text-slate-200 hover:bg-white/15 border border-[#2D3F5E] flex items-center justify-center shrink-0 cursor-pointer" title="Khóa / Mở sổ">
               <span id="lockIcon">🔓</span>
             </button>
@@ -360,7 +360,7 @@
             <span id="debtActivePill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-600 border border-red-100">0 đang nợ</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnAddMemberDebt" onclick="switchMainTab('admin', 'adminSec-members')" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">➕ Thành viên</button>
+            <button type="button" id="btnAddMemberDebt" onclick="switchMainTab('admin', 'members')" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">➕ Thành viên</button>
             <button type="button" id="btnBulkReceive" onclick="bulkReceiveDebt()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💰 Nhận đã chọn (<span id="bulkCount">0</span>)</button>
             <input type="text" id="debtSearchInput" oninput="renderDebtTable()" placeholder="🔍 Tìm tên..." class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm w-40" />
             <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
@@ -439,119 +439,142 @@
       </section>
 
       <!-- TRUNG TÂM QUẢN TRỊ ADMIN -->
-      <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <span class="text-2xl">🛡️</span>
+      <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        <div class="px-5 sm:px-7 py-5 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <span class="text-3xl">🛡️</span>
             <div>
-              <h2 class="font-bold text-base sm:text-lg">Trung Tâm Quản Trị Admin</h2>
-              <p class="text-xs text-white/85">Tên hiển thị Admin, bảng giá, quản lý thành viên & phân quyền đăng nhập/tạo món</p>
+              <h2 class="font-extrabold text-lg sm:text-xl tracking-tight">Trung Tâm Quản Trị Admin</h2>
+              <p class="text-xs sm:text-sm text-white/80">Quản lý giá món, danh sách thành viên & định dạng đăng nhập, đổi mật khẩu</p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="switchMainTab('admin', 'adminSec-pricing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-emerald-200 cursor-pointer">Giá món</button>
-            <button type="button" onclick="switchMainTab('admin', 'adminSec-members')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 cursor-pointer">Thành viên</button>
-            <button type="button" onclick="switchMainTab('admin', 'adminSec-password')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 cursor-pointer">Đổi MK</button>
+
+          <!-- 3 TAB KÍCH THƯỚC LỚN: GIÁ MÓN | THÀNH VIÊN | ĐỔI MK -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              id="adminSubTabBtn-pricing"
+              onclick="switchAdminSubTab('pricing')"
+              class="admin-subtab-btn px-5 py-2.5 rounded-xl text-base font-extrabold transition cursor-pointer bg-white/15 text-slate-100 hover:bg-white/25"
+            >
+              Giá món
+            </button>
+            <button
+              type="button"
+              id="adminSubTabBtn-members"
+              onclick="switchAdminSubTab('members')"
+              class="admin-subtab-btn px-5 py-2.5 rounded-xl text-base font-extrabold transition cursor-pointer bg-blue-600 text-white shadow-md"
+            >
+              Thành viên
+            </button>
+            <button
+              type="button"
+              id="adminSubTabBtn-password"
+              onclick="switchAdminSubTab('password')"
+              class="admin-subtab-btn px-5 py-2.5 rounded-xl text-base font-extrabold transition cursor-pointer bg-white/15 text-slate-100 hover:bg-white/25"
+            >
+              Đổi MK
+            </button>
           </div>
         </div>
 
-        <div class="p-5 sm:p-6 space-y-6">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-8 space-y-6">
-              <!-- KHỐI ĐIỀU CHỈNH GIÁ -->
-              <div id="adminSec-pricing" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-sm sm:text-base font-bold text-slate-900">💰 Quy tắc điều chỉnh giá món</h3>
-                  <button type="button" onclick="savePriceRules()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💾 Lưu quy tắc giá</button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
-                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Suất Thường (VNĐ)</label><input type="number" id="rulePriceNormal" step="1000" min="0" value="40000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" /></div>
-                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Suất Không cơm (VNĐ)</label><input type="number" id="rulePriceNoRice" step="1000" min="0" value="30000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-amber-700" /></div>
-                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Suất Đặc biệt (VNĐ)</label><input type="number" id="rulePriceSpecial" step="1000" min="0" value="42000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-blue-700" /></div>
-                </div>
+        <div class="p-5 sm:p-7">
+          <!-- SUB-TAB 1: GIÁ MÓN (CHỈ HIỂN THỊ KHI CHỌN TAB "GIÁ MÓN") -->
+          <div id="adminSec-pricing" class="admin-subtab-panel hidden">
+            <div class="max-w-xl bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">💰 Quy tắc điều chỉnh giá món</h3>
+                <button type="button" onclick="savePriceRules()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💾 Lưu quy tắc giá</button>
               </div>
-
-              <!-- KHỐI QUẢN LÝ THÀNH VIÊN & CẤP ĐỊNH DẠNG ĐĂNG NHẬP -->
-              <div id="adminSec-members" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900">📋 Danh sách Thành viên & Định dạng đăng nhập</h3>
-                    <p class="text-xs text-slate-500">Không cần mật khẩu thành viên — lọc tự động theo quy tắc & chống trùng lặp toàn hệ thống</p>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><span id="adminMemberCountPill">0</span> thành viên</span>
-                </div>
-
-                <!-- FORM TẠO THÀNH VIÊN MỚI + GỢI Ý BIẾN THỂ + BIẾN THỂ TÙY CHỈNH -->
-                <form onsubmit="addMemberFromAdmin(event)" class="bg-gradient-to-br from-slate-50 to-blue-50/70 p-4 rounded-xl border-2 border-blue-200 space-y-3">
-                  <div class="text-sm sm:text-base font-extrabold text-blue-950">➕ Thêm thành viên mới & Cấp định dạng đăng nhập</div>
-                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                    <input
-                      type="text"
-                      id="newMemberName"
-                      oninput="handleNewNameInput(this)"
-                      required
-                      placeholder="Nhập họ tên đầy đủ (VD: Nguyễn Thị Minh Trang)..."
-                      class="flex-1 px-3.5 py-2.5 rounded-lg border border-blue-300 bg-white text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                    <button type="submit" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0">+ Lưu thành viên</button>
-                  </div>
-
-                  <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">
-                    Quy tắc tự động lọc định dạng đăng nhập: 1. Tên đầy đủ | 2. Họ trước tên sau | 3. Tên trước họ sau | 4. Tên lót trước + Tên sau (nếu tên 4 chữ mà trùng tên lót với người khác sẽ tự lấy thêm Họ ở đầu).
-                  </p>
-
-                  <!-- DANH SÁCH ĐỊNH DẠNG ĐƯỢC PHÉP ĐĂNG NHẬP -->
-                  <div id="newPreviewSection" class="hidden pt-2 border-t border-dashed border-slate-300 space-y-2.5">
-                    <div class="text-xs font-bold text-slate-700">Các định dạng được phép đăng nhập (bấm × để bỏ bớt):</div>
-                    <div id="newAliasChips" class="flex flex-wrap gap-2 items-center"></div>
-
-                    <div class="flex flex-wrap items-center gap-2 max-w-md pt-1">
-                      <input
-                        type="text"
-                        id="newCustomAlias"
-                        oninput="handleCustomAliasInput(this, 'newMemberCustomAliasError')"
-                        placeholder="Thêm định dạng riêng (VD: Trang KT)..."
-                        class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm"
-                      />
-                      <button type="button" onclick="addCustomNewAlias()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">+ Thêm</button>
-                    </div>
-                    <p id="newMemberCustomAliasError" class="hidden text-xs font-bold text-rose-600"></p>
-                  </div>
-                </form>
-
-                <!-- BẢNG QUẢN LÝ THÀNH VIÊN 5 CỘT -->
-                <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
-                  <table class="w-full text-left border-collapse min-w-[760px]">
-                    <thead>
-                      <tr class="bg-slate-100 border-b border-slate-200 text-xs font-extrabold text-slate-700">
-                        <th class="py-3 px-3.5 w-[20%]">Thành viên</th>
-                        <th class="py-3 px-3.5 w-[32%]">Định Dạng Đăng Nhập</th>
-                        <th class="py-3 px-3 text-center w-[15%]">Đăng nhập</th>
-                        <th class="py-3 px-3 text-center w-[15%]">Tạo món</th>
-                        <th class="py-3 px-3.5 text-center w-[18%]">Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody id="adminMembersManageList" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
-                  </table>
-                </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 bg-white p-4 rounded-xl border border-slate-200">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">Suất Thường (VNĐ)</label><input type="number" id="rulePriceNormal" step="1000" min="0" value="40000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold" /></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">Suất Không cơm (VNĐ)</label><input type="number" id="rulePriceNoRice" step="1000" min="0" value="30000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold text-amber-700" /></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">Suất Đặc biệt (VNĐ)</label><input type="number" id="rulePriceSpecial" step="1000" min="0" value="42000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold text-blue-700" /></div>
               </div>
             </div>
+          </div>
 
-            <!-- KHỐI TÊN ADMIN & ĐỔI MẬT KHẨU ADMIN -->
-            <div class="lg:col-span-4 space-y-6" id="adminSec-password">
-              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">👤 Tên thật hiển thị của Admin khi đặt cơm</h3>
+          <!-- SUB-TAB 2: THÀNH VIÊN (MẶC ĐỊNH HIỂN THỊ KHI VÀO ADMIN) -->
+          <div id="adminSec-members" class="admin-subtab-panel space-y-5">
+            <!-- FORM THÊM THÀNH VIÊN MỚI + GỢI Ý BIẾN THỂ + BIẾN THỂ TÙY CHỈNH -->
+            <form onsubmit="addMemberFromAdmin(event)" class="bg-gradient-to-br from-slate-50 to-blue-50/70 p-5 rounded-2xl border-2 border-blue-200 space-y-3">
+              <div class="text-base sm:text-lg font-extrabold text-blue-950">➕ Thêm thành viên mới & Cấp định dạng đăng nhập</div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input
+                  type="text"
+                  id="newMemberName"
+                  oninput="handleNewNameInput(this)"
+                  required
+                  placeholder="Nhập họ tên đầy đủ (VD: Nguyễn Thị Minh Trang)..."
+                  class="flex-1 px-4 py-3 rounded-xl border border-blue-300 bg-white text-sm sm:text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button type="submit" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer shrink-0">+ Lưu thành viên</button>
+              </div>
+
+              <!-- CHỈ IN MỜ NHỎ Ở DƯỚI -->
+              <p class="text-[11px] text-slate-500/80 leading-relaxed pt-0.5">
+                1. Tên đầy đủ | 2. Họ trước tên sau | 3. Tên trước họ sau | 4. Tên lót trước + Tên sau (nếu tên 4 chữ mà trùng tên lót với người khác sẽ tự lấy thêm Họ ở đầu).
+              </p>
+
+              <!-- DANH SÁCH ĐỊNH DẠNG ĐƯỢC PHÉP ĐĂNG NHẬP -->
+              <div id="newPreviewSection" class="hidden pt-2.5 border-t border-dashed border-slate-300 space-y-2.5">
+                <div class="text-xs font-bold text-slate-700">Các định dạng được phép đăng nhập (bấm × để bỏ bớt):</div>
+                <div id="newAliasChips" class="flex flex-wrap gap-2 items-center"></div>
+
+                <div class="flex flex-wrap items-center gap-2 max-w-md pt-1">
+                  <input
+                    type="text"
+                    id="newCustomAlias"
+                    oninput="handleCustomAliasInput(this, 'newMemberCustomAliasError')"
+                    placeholder="Thêm định dạng riêng (VD: Trang KT)..."
+                    class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm"
+                  />
+                  <button type="button" onclick="addCustomNewAlias()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">+ Thêm</button>
+                </div>
+                <p id="newMemberCustomAliasError" class="hidden text-xs font-bold text-rose-600"></p>
+              </div>
+            </form>
+
+            <!-- BẢNG QUẢN LÝ THÀNH VIÊN 5 CỘT -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📋 Danh sách Thành viên & Định dạng đăng nhập</h3>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><span id="adminMemberCountPill">0</span> thành viên</span>
+              </div>
+
+              <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200">
+                <table class="w-full text-left border-collapse min-w-[780px]">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-xs font-extrabold text-slate-700 uppercase tracking-wide">
+                      <th class="py-3.5 px-4 w-[20%]">Thành viên</th>
+                      <th class="py-3.5 px-4 w-[32%]">Định dạng đăng nhập</th>
+                      <th class="py-3.5 px-3 text-center w-[15%]">Đăng nhập</th>
+                      <th class="py-3.5 px-3 text-center w-[15%]">Tạo món</th>
+                      <th class="py-3.5 px-4 text-center w-[18%]">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminMembersManageList" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 3: ĐỔI MK (CHỈ HIỂN THỊ KHI CHỌN TAB "ĐỔI MK") -->
+          <div id="adminSec-password" class="admin-subtab-panel hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-3">
+                <h3 class="text-base font-extrabold text-slate-900">👤 Tên thật hiển thị của Admin khi đặt cơm</h3>
                 <div class="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
                   <div>
                     <label for="adminDisplayNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Tên hiển thị</label>
                     <input type="text" id="adminDisplayNameInput" oninput="this.value = toTitleCase(this.value)" placeholder="VD: Văn Hưng *" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-900" />
                   </div>
-                  <button type="button" onclick="saveAdminDisplayName()" class="w-full py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">Lưu tên</button>
+                  <button type="button" onclick="saveAdminDisplayName()" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">Lưu tên</button>
                 </div>
               </div>
 
-              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">🔑 Đổi mật khẩu quản trị Admin</h3>
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+                <h3 class="text-base font-extrabold text-slate-900">🔑 Đổi mật khẩu quản trị Admin</h3>
                 <form onsubmit="changeAdminPassword(event)" class="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
                   <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu hiện tại</label><input type="password" id="oldAdminPass" required placeholder="••••••" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
                   <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu mới (≥ 4 ký tự)</label><input type="password" id="newAdminPass" minlength="4" required placeholder="Nhập mật khẩu mới" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
@@ -577,20 +600,22 @@
         <button type="button" onclick="closeEditMemberAliasesModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">×</button>
       </div>
 
+      <!-- HÀNG TRÊN: THÀNH VIÊN (SỬA TÊN THÀNH VIÊN) -->
       <div class="space-y-1.5">
-        <label for="editMemberNameInput" class="block text-xs font-bold text-slate-700">Thành viên (sửa tên sẽ tự động lọc lại định dạng)</label>
+        <label for="editMemberNameInput" class="block text-xs font-bold text-slate-700">Thành viên</label>
         <input
           type="text"
           id="editMemberNameInput"
           oninput="handleEditNameInput(this)"
           placeholder="Nhập tên thành viên..."
-          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
 
+      <!-- HÀNG DƯỚI: DANH SÁCH ĐỊNH DẠNG CÓ NÚT "×" XÓA KẾ BÊN MỖI ĐỊNH DẠNG -->
       <div class="space-y-2">
-        <div class="text-xs font-bold text-slate-700">Danh sách định dạng được phép đăng nhập:</div>
-        <div id="editAliasListContainer" class="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 min-h-[72px]"></div>
+        <div class="text-xs font-bold text-slate-700">Định dạng đăng nhập (tự động lọc từ tên thành viên):</div>
+        <div id="editAliasListContainer" class="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 min-h-[72px] items-center"></div>
 
         <div class="flex items-center gap-2 pt-1 max-w-md">
           <input
@@ -831,9 +856,6 @@
     import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
-    // =========================================================================
-    // CẤU HÌNH FIREBASE REALTIME DATABASE
-    // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCvQamEl_dRcHR3pDkJHE6myKw1LVtDphE',
       authDomain: 'quan-ly-com-trua.firebaseapp.com',
@@ -845,7 +867,6 @@
     };
     const CLOUD_ROOT_PATH = 'lunch_app_ssot_v1';
     const DEFAULT_ADMIN_PASS = '123456';
-    // =========================================================================
 
     const PERSONAL_SESSION_KEY = 'lunch_app_personal_session_v6';
     const SECURE_PAYMENT_KEY = 'lunch_app_secure_payment_v2';
@@ -858,7 +879,8 @@
       adminDisplayName: 'Văn Hưng',
       currentMember: '',
       rememberMe: true,
-      currentView: 'menu'
+      currentView: 'menu',
+      adminSubTab: 'members'
     };
 
     let isAdminRouteMode = false;
@@ -876,14 +898,7 @@
       adminConfig: {}
     };
 
-    let syncState = {
-      status: 'connecting',
-      label: '⏳ Đang kết nối',
-      code: '',
-      message: '',
-      guide: ''
-    };
-
+    let syncState = { status: 'connecting', label: '⏳ Đang kết nối', code: '', message: '', guide: '' };
     let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '' };
     let draftSelection = {};
     let selectedDebtIds = new Set();
@@ -896,7 +911,6 @@
     let unsubscribeRoot = null;
     let connectTimeoutTimer = null;
 
-    // Trạng thái tạo thành viên mới & sửa định dạng (theo V6)
     let draftNewAliases = [];
     let editingMemberId = null;
     let draftEditAliases = [];
@@ -924,7 +938,6 @@
       window._toastTimer = setTimeout(() => { t.classList.add('hidden'); }, 2600);
     }
 
-    // 1. CHUẨN HÓA & TITLE CASE THEO V6
     function normalizeText(str) {
       return String(str || '')
         .toLowerCase()
@@ -991,7 +1004,6 @@
       return Boolean(findAliasOwner(alias, excludeMemberId));
     }
 
-    // Sinh 4 kiểu định dạng theo đúng quy tắc V6
     function generateAliasesByRule(fullName, excludeMemberId = null) {
       const clean = toTitleCase(String(fullName || '').trim().replace(/\s+/g, ' '));
       if (!clean) return [];
@@ -1006,19 +1018,15 @@
         }
       };
 
-      // 1. Tên đầy đủ
       addUnique(clean);
 
       if (parts.length >= 2) {
         const ho = parts[0];
         const ten = parts[parts.length - 1];
 
-        // 2. Họ trước tên sau
         addUnique(`${ho} ${ten}`);
-        // 3. Tên trước họ sau
         addUnique(`${ten} ${ho}`);
 
-        // 4. Tên lót trước + Tên sau (nếu >= 3 chữ)
         if (parts.length >= 3) {
           const tenLot = parts[parts.length - 2];
           const lotVaTen = `${tenLot} ${ten}`;
@@ -1185,7 +1193,8 @@
           adminDisplayName: sessionState.adminDisplayName || 'Văn Hưng',
           currentMember: shouldPersistMember ? sessionState.currentMember : '',
           rememberMe: Boolean(sessionState.rememberMe),
-          currentView: sessionState.currentView || 'menu'
+          currentView: sessionState.currentView || 'menu',
+          adminSubTab: sessionState.adminSubTab || 'members'
         }));
       } catch (e) {}
     }
@@ -1200,6 +1209,7 @@
           sessionState.rememberMe = s.rememberMe !== undefined ? Boolean(s.rememberMe) : true;
           if (s.adminDisplayName) sessionState.adminDisplayName = String(s.adminDisplayName);
           sessionState.currentView = String(s.currentView || 'menu');
+          sessionState.adminSubTab = ['pricing', 'members', 'password'].includes(s.adminSubTab) ? s.adminSubTab : 'members';
 
           if (sessionState.rememberAdmin && (s.role === 'admin' || s.isAdmin === true)) {
             sessionState.role = 'admin';
@@ -1282,12 +1292,7 @@
 
     async function writeCloudPath(subPath, value) {
       if (!isCloudReady || !db) {
-        updateFirebaseStatusUI(
-          'error',
-          '🔴 Lỗi kết nối',
-          'DB_NOT_READY',
-          `Firebase Realtime Database chưa sẵn sàng khi ghi "${CLOUD_ROOT_PATH}/${subPath}".`
-        );
+        updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', 'DB_NOT_READY', `Firebase Realtime Database chưa sẵn sàng khi ghi "${CLOUD_ROOT_PATH}/${subPath}".`);
         return false;
       }
       try {
@@ -1297,12 +1302,7 @@
       } catch (err) {
         const errCode = String(err?.code || 'WRITE_ERROR').toUpperCase();
         const errMsg = err?.message || String(err);
-        updateFirebaseStatusUI(
-          'error',
-          '🔴 Lỗi kết nối',
-          errCode,
-          `Không thể ghi "${CLOUD_ROOT_PATH}/${subPath}": ${errMsg}`
-        );
+        updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', errCode, `Không thể ghi "${CLOUD_ROOT_PATH}/${subPath}": ${errMsg}`);
         return false;
       }
     }
@@ -1339,12 +1339,7 @@
 
         connectTimeoutTimer = setTimeout(() => {
           if (!hasSnapshot && syncState.status === 'connecting') {
-            updateFirebaseStatusUI(
-              'error',
-              '🔴 Lỗi kết nối',
-              'CONNECTION_TIMEOUT',
-              `Quá thời gian chờ phản hồi từ "${CLOUD_ROOT_PATH}". Kiểm tra kết nối mạng, Rules hoặc bấm Thử kết nối lại.`
-            );
+            updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', 'CONNECTION_TIMEOUT', `Quá thời gian chờ phản hồi từ "${CLOUD_ROOT_PATH}". Kiểm tra kết nối mạng, Rules hoặc bấm Thử kết nối lại.`);
           }
         }, 6000);
 
@@ -1616,11 +1611,12 @@
       sessionState.rememberAdmin = Boolean($('gateAdminRememberCheckbox')?.checked);
       sessionState.adminPass = validPass;
       sessionState.currentView = 'admin';
+      sessionState.adminSubTab = 'members';
       setVal('gateAdminPassInput', '');
 
       await loadSecurePaymentConfig();
       savePersonalSession();
-      switchMainTab('admin');
+      switchMainTab('admin', 'members');
       renderUI();
     }
 
@@ -1632,6 +1628,7 @@
       sessionState.isAdmin = false;
       sessionState.currentMember = '';
       sessionState.currentView = 'menu';
+      sessionState.adminSubTab = 'members';
       detectAdminRoute();
       savePersonalSession();
       renderUI();
@@ -1640,11 +1637,38 @@
     const logoutAdminSession = clearSessionToGuest;
     const logoutMemberSession = clearSessionToGuest;
 
-    function switchMainTab(tabName, scrollSecId) {
+    function switchAdminSubTab(subTab) {
+      if (!hasAdmin()) return;
+      const valid = ['pricing', 'members', 'password'].includes(subTab) ? subTab : 'members';
+      sessionState.adminSubTab = valid;
+      savePersonalSession();
+      renderAdminSubTabs();
+      renderAdminView();
+    }
+
+    function renderAdminSubTabs() {
+      const active = ['pricing', 'members', 'password'].includes(sessionState.adminSubTab) ? sessionState.adminSubTab : 'members';
+      ['pricing', 'members', 'password'].forEach(key => {
+        setHidden(`adminSec-${key}`, key !== active);
+        const btn = $(`adminSubTabBtn-${key}`);
+        if (btn) {
+          btn.className = `admin-subtab-btn px-5 py-2.5 rounded-xl text-base font-extrabold transition cursor-pointer ${
+            key === active
+              ? 'bg-blue-600 text-white shadow-md ring-2 ring-blue-300/60'
+              : 'bg-white/15 text-slate-100 hover:bg-white/25'
+          }`;
+        }
+      });
+    }
+
+    function switchMainTab(tabName, adminSubTab) {
       if (!hasAnySession()) { renderGateScreen(); return; }
       enforceRoleConsistency();
       if (['admin', 'detail'].includes(tabName) && !hasAdmin()) tabName = 'menu';
       sessionState.currentView = tabName;
+      if (tabName === 'admin' && adminSubTab) {
+        sessionState.adminSubTab = ['pricing', 'members', 'password'].includes(adminSubTab) ? adminSubTab : 'members';
+      }
       savePersonalSession();
       renderNavActive();
       document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
@@ -1658,8 +1682,8 @@
       else if (tabName === 'detail') renderDetailView();
       else if (tabName === 'payments') renderPaymentsTab();
       else if (tabName === 'admin') {
+        renderAdminSubTabs();
         renderAdminView();
-        if (scrollSecId) $(scrollSecId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
@@ -2267,7 +2291,6 @@
       showToast('Đã cập nhật tên hiển thị Admin!');
     }
 
-    // 2 & 3. TẠO THÀNH VIÊN, LỌC BIẾN THỂ V6, CHỐNG TRÙNG LẶP, BẢNG 5 CỘT & SỬA BIẾN THỂ
     function renderAliasChips(containerId, aliasArray, excludeMemberId, removeFnName) {
       const container = $(containerId);
       if (!container) return;
@@ -2415,7 +2438,7 @@
       draftEditAliases = [...getMemberAliases(mem)];
       renderEditAliasList();
       openModal('editMemberAliasesModal');
-      setTimeout(() => $('editAliasInput')?.focus(), 40);
+      setTimeout(() => $('editMemberNameInput')?.focus(), 40);
     }
 
     function closeEditMemberAliasesModal() {
@@ -2428,9 +2451,8 @@
       applyRealtimeTitleCase(input);
       const val = input.value.trim();
       setText('editAliasMemberTitle', val || '--');
-      if (val) {
-        draftEditAliases = generateAliasesByRule(val, editingMemberId);
-      }
+      showFieldError('editAliasError', '');
+      draftEditAliases = val ? generateAliasesByRule(val, editingMemberId) : [];
       renderEditAliasList();
     }
 
@@ -2488,18 +2510,20 @@
     const toggleMemberLoginPermission = (id, allowed) => toggleMemberPermission(id, 'canLogin', allowed);
     const toggleMemberCreateDishPermission = (id, allowed) => toggleMemberPermission(id, 'canCreateDish', allowed);
 
-    function renderToggleSwitch(checked, onChangeCall, onText, offText) {
-      return `<div class="inline-flex flex-col items-center gap-1">
-        <label class="inline-flex items-center cursor-pointer select-none">
+    function renderCenteredSwitch(checked, onChangeCall, onText, offText) {
+      return `<div class="flex flex-col items-center justify-center gap-1 w-full">
+        <label class="relative inline-flex items-center justify-center w-11 h-6 cursor-pointer select-none">
           <input type="checkbox" ${checked ? 'checked' : ''} onchange="${onChangeCall}" class="sr-only peer" />
-          <div class="w-11 h-6 bg-slate-300 peer-checked:bg-emerald-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition peer-checked:translate-x-5"></div>
+          <div class="w-11 h-6 bg-slate-300 peer-checked:bg-emerald-600 rounded-full transition-colors"></div>
+          <div class="w-5 h-5 bg-white rounded-full shadow-xs absolute top-0.5 left-0.5 transition-transform peer-checked:translate-x-5"></div>
         </label>
-        <span class="text-xs font-bold leading-none ${checked ? 'text-emerald-600' : 'text-slate-500'}">${checked ? onText : offText}</span>
+        <span class="text-xs font-bold leading-none text-center ${checked ? 'text-emerald-600' : 'text-slate-500'}">${checked ? onText : offText}</span>
       </div>`;
     }
 
     function renderAdminView() {
       if (!hasAdmin()) return;
+      renderAdminSubTabs();
       setVal('adminDisplayNameInput', sessionState.adminDisplayName || 'Văn Hưng');
       setVal('rulePriceNormal', cloudData.priceRules.normal ?? 40000);
       setVal('rulePriceNoRice', cloudData.priceRules.noRice ?? 30000);
@@ -2518,15 +2542,15 @@
           const aliases = getMemberAliases(m);
 
           return `<tr class="hover:bg-slate-50/80 align-middle">
-            <td class="py-3.5 px-3.5 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(m.name)}</td>
-            <td class="py-3.5 px-3.5">
+            <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(m.name)}</td>
+            <td class="py-3.5 px-4">
               <div class="flex flex-wrap gap-1.5">
                 ${aliases.map(alias => `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">${escapeHtml(alias)}</span>`).join('')}
               </div>
             </td>
-            <td class="py-3.5 px-3 text-center">${renderToggleSwitch(loginEnabled, `toggleMemberLoginPermission('${m.id}', this.checked)`, 'Bật', 'Tắt')}</td>
-            <td class="py-3.5 px-3 text-center">${renderToggleSwitch(createDishEnabled, `toggleMemberCreateDishPermission('${m.id}', this.checked)`, 'Có', 'Không')}</td>
-            <td class="py-3.5 px-3.5 text-center whitespace-nowrap">
+            <td class="py-3.5 px-3 text-center align-middle">${renderCenteredSwitch(loginEnabled, `toggleMemberLoginPermission('${m.id}', this.checked)`, 'Bật', 'Tắt')}</td>
+            <td class="py-3.5 px-3 text-center align-middle">${renderCenteredSwitch(createDishEnabled, `toggleMemberCreateDishPermission('${m.id}', this.checked)`, 'Có', 'Không')}</td>
+            <td class="py-3.5 px-4 text-center align-middle whitespace-nowrap">
               <div class="inline-flex items-center justify-center gap-1.5">
                 <button type="button" onclick="openEditMemberAliasesModal('${m.id}')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer">Sửa</button>
                 <button type="button" onclick="removeMember('${m.id}')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
@@ -2780,7 +2804,7 @@
       clearGateLoginError, handleMemberLoginInput, submitGateMemberLogin,
       clearGateAdminError, submitGateAdminLogin, toggleGateForgotPasswordGuide,
       logoutAdminSession, logoutMemberSession,
-      switchMainTab,
+      switchMainTab, switchAdminSubTab,
       openModal, closeModal,
       toggleDraftDish, setDraftRiceOption, stepDraftQty, cancelMenuSelection, applyMenuSelection,
       deleteOrderedItem, openKitchenSummaryModal, copyKitchenSummaryText,
@@ -2804,7 +2828,7 @@
       bindEvents();
       initRealtimeDatabase();
       if (hasAnySession()) {
-        switchMainTab(sessionState.currentView || 'menu');
+        switchMainTab(sessionState.currentView || 'menu', sessionState.adminSubTab);
       }
       renderUI();
     }
