@@ -204,7 +204,6 @@
             <button type="button" id="navBtn-payments" data-nav-tab="payments" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
               ✅ Lịch sử thanh toán <span id="paymentBadge" class="px-2 py-0.5 rounded-full bg-[#EF4444] text-white text-xs font-extrabold">0</span>
             </button>
-            <button type="button" id="navBtn-zaloBot" data-nav-tab="zaloBot" class="nav-pill px-4 py-2 rounded-xl text-base font-bold border-2 transition whitespace-nowrap cursor-pointer">🤖 Bot Thông Báo Zalo</button>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
@@ -327,7 +326,7 @@
                 <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold cursor-pointer">+ Tạo món</button>
               </form>
 
-              <!-- DANH SÁCH GỢI Ý MÓN MẪU DẠNG THANH CUỘN LÊN XUỐNG (GIỐNG ẢNH ĐÍNH KÈM) -->
+              <!-- DANH SÁCH GỢI Ý MÓN MẪU DẠNG THANH CUỘN LÊN XUỐNG -->
               <div
                 id="sampleDishDropdownMenu"
                 class="hidden absolute left-0 right-0 sm:right-auto sm:w-[390px] mt-1.5 z-30 rounded-xl border-2 border-emerald-400 bg-[#0B1622] shadow-2xl overflow-hidden"
@@ -495,120 +494,6 @@
         </div>
       </section>
 
-      <!-- 6. BOT THÔNG BÁO ZALO -->
-      <section id="viewPanel-zaloBot" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] via-[#0B3B66] to-sky-700 text-white flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <span class="text-2xl">🤖</span>
-            <div>
-              <h2 class="font-bold text-base sm:text-lg">Bot Thông Báo Nhóm Zalo & Nhắc Chốt Đơn</h2>
-              <p class="text-xs text-white/90">Đồng bộ trực tiếp danh sách thành viên & đơn đặt hôm nay từ Firebase <code class="px-1.5 py-0.5 rounded bg-white/15 font-mono">lunch_app_ssot_v1</code></p>
-            </div>
-          </div>
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/15 border border-white/25">⏰ Chốt sổ: 11:30 trưa</span>
-        </div>
-
-        <div class="p-5 sm:p-6 space-y-6">
-          <!-- THỐNG KÊ TỰ ĐỘNG TỪ FIREBASE -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 flex items-center justify-between">
-              <div>
-                <div class="text-xs font-bold text-indigo-700 uppercase">Tổng thành viên (Mở đăng nhập)</div>
-                <div id="zaloStatTotalMembers" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-0.5">0</div>
-              </div>
-              <span class="text-3xl">👥</span>
-            </div>
-            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 flex items-center justify-between">
-              <div>
-                <div class="text-xs font-bold text-emerald-700 uppercase">Số người đã đặt hôm nay</div>
-                <div id="zaloStatOrderedCount" class="text-2xl sm:text-3xl font-extrabold text-emerald-950 mt-0.5">0</div>
-              </div>
-              <span class="text-3xl">✅</span>
-            </div>
-            <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 flex items-center justify-between">
-              <div>
-                <div class="text-xs font-bold text-rose-700 uppercase">Người chưa đặt hôm nay</div>
-                <div id="zaloStatUnorderedCount" class="text-2xl sm:text-3xl font-extrabold text-rose-700 mt-0.5">0</div>
-              </div>
-              <span class="text-3xl">⚠️</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- CỘT TRÁI: CHỌN MỐC GIỜ GIẢ LẬP & DANH SÁCH CHƯA ĐẶT -->
-            <div class="lg:col-span-5 space-y-4">
-              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
-                <div class="text-xs sm:text-sm font-extrabold text-slate-900">🕒 1. Chọn mốc giờ giả lập xem trước tin nhắn:</div>
-                <div id="zaloPresetBtnGroup" class="grid grid-cols-1 gap-2">
-                  <button type="button" data-zalo-preset="09:30" class="zalo-preset-btn w-full text-left px-4 py-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-between">
-                    <span>🌅 09:30 — Mời đặt cơm</span>
-                    <span class="text-[11px] opacity-80">Mở thực đơn</span>
-                  </button>
-                  <button type="button" data-zalo-preset="10:45" class="zalo-preset-btn w-full text-left px-4 py-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-between">
-                    <span>⚠️ 10:45 — Sắp chốt đơn</span>
-                    <span class="text-[11px] opacity-80">@Tag chưa đặt</span>
-                  </button>
-                  <button type="button" data-zalo-preset="11:30" class="zalo-preset-btn w-full text-left px-4 py-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-between">
-                    <span>🔒 11:30 — Chốt đơn</span>
-                    <span class="text-[11px] opacity-80">Tổng hợp chốt sổ</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="bg-rose-50/60 rounded-2xl border border-rose-200 p-4 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-xs sm:text-sm font-extrabold text-rose-800">📋 Danh sách thành viên chưa đặt hôm nay</h3>
-                  <span id="zaloUnorderedPill" class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold">0 người</span>
-                </div>
-                <div id="zaloUnorderedChipList" class="flex flex-wrap gap-1.5 max-h-[240px] overflow-y-auto pt-1"></div>
-              </div>
-            </div>
-
-            <!-- CỘT PHẢI: MÔ PHỎNG KHUNG CHAT NHÓM ZALO & COPY UNICODE -->
-            <div class="lg:col-span-7 space-y-3">
-              <div class="rounded-2xl border-2 border-sky-300 bg-[#E5EFFA] overflow-hidden shadow-lg">
-                <!-- Thanh tiêu đề nhóm chat Zalo -->
-                <div class="px-4 py-3 bg-[#0068FF] text-white flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-white text-[#0068FF] font-extrabold flex items-center justify-center text-base shadow-xs">Z</div>
-                    <div>
-                      <div class="text-sm font-extrabold leading-tight">Nhóm Đặt Cơm Trưa Văn Phòng 🍱</div>
-                      <div class="text-[11px] text-sky-100"><span id="zaloGroupMemberSub">0 thành viên</span> · Bot Nhắc Tự Động</div>
-                    </div>
-                  </div>
-                  <span id="zaloPreviewTimeTag" class="px-2.5 py-1 rounded-lg bg-white/20 text-xs font-mono font-bold">09:30</span>
-                </div>
-
-                <!-- Vùng bong bóng tin nhắn Zalo -->
-                <div class="p-4 sm:p-5 space-y-3 min-h-[290px] flex flex-col justify-between">
-                  <div class="flex items-start gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center text-base shrink-0 shadow-xs">🤖</div>
-                    <div class="flex-1 min-w-0 space-y-1">
-                      <div class="text-[11px] font-bold text-slate-600 pl-1">Bot Cơm Trưa · <span id="zaloBubbleClock">09:30</span></div>
-                      <!-- Bong bóng tin nhắn có viền dày nổi bật theo từng mốc giờ -->
-                      <div id="zaloMessageBubble" class="bg-white rounded-2xl rounded-tl-sm p-4 sm:p-5 border-4 border-emerald-600 shadow-md space-y-2.5 text-slate-900"></div>
-                    </div>
-                  </div>
-
-                  <div class="pt-2 border-t border-sky-200/80 flex flex-wrap items-center justify-between gap-2">
-                    <span id="zaloCopyFeedback" class="text-xs font-bold text-emerald-700"></span>
-                    <button type="button" id="btnCopyZaloBotMessage" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0068FF] hover:bg-[#0054CC] text-white text-xs sm:text-sm font-extrabold shadow-md cursor-pointer flex items-center justify-center gap-2">
-                      <span>📋 Copy tin nhắn Zalo</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Xem trước chuỗi Unicode đóng khung sẽ copy vào clipboard -->
-              <details class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-xs">
-                <summary class="font-bold text-slate-700 cursor-pointer select-none">👁️ Xem trước định dạng khung Unicode khi dán vào app Zalo</summary>
-                <pre id="zaloUnicodeRawPreview" class="mt-2.5 p-3 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11px] sm:text-xs overflow-x-auto whitespace-pre leading-relaxed"></pre>
-              </details>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- TRUNG TÂM QUẢN TRỊ ADMIN -->
       <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
         <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-3">
@@ -651,7 +536,7 @@
                   <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Đặc biệt (đ)</label><input type="number" id="rulePriceSpecial" step="1000" min="0" value="42000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-blue-700" /></div>
                 </div>
 
-                <!-- TẠO DANH SÁCH CÁC MÓN MẪU (ĐÃ BỎ KHUNG GIÁ, DÙNG CHUNG NÚT LƯU QUY TẮC GIÁ) -->
+                <!-- TẠO DANH SÁCH CÁC MÓN MẪU -->
                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -852,6 +737,14 @@
                 <input type="text" id="qrMomoOwnerInput" autocomplete="off" placeholder="Tên hiển thị MoMo" class="w-full px-3 py-2 rounded-lg border border-pink-200 bg-white" />
               </div>
             </div>
+            <div>
+              <label for="qrMomoImageInput" class="block font-semibold text-slate-700 mb-1">Ảnh QR MoMo (Link ảnh hoặc tải file lên)</label>
+              <div class="flex items-center gap-1.5">
+                <input type="text" id="qrMomoImageInput" autocomplete="off" placeholder="Dán link ảnh QR MoMo hoặc chọn file..." class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-pink-200 bg-white text-slate-800" />
+                <label for="qrMomoFileInput" class="px-2.5 py-2 rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold cursor-pointer shrink-0" title="Tải ảnh QR MoMo">📁</label>
+                <input type="file" id="qrMomoFileInput" accept="image/*" class="hidden" />
+              </div>
+            </div>
             <div id="adminMomoSaveGroup" class="hidden pt-1">
               <button type="button" id="btnSaveSecureMomo" class="w-full py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-bold cursor-pointer">💾 Lưu cấu hình MoMo</button>
             </div>
@@ -859,13 +752,28 @@
         </div>
 
         <div class="md:col-span-6 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col justify-between space-y-4">
-          <div class="flex flex-col items-center justify-center bg-white rounded-xl border border-slate-200 p-4 min-h-[235px]">
-            <img id="vietQrImage" alt="Mã QR thanh toán" class="hidden max-w-[210px] w-full h-auto rounded-lg" />
-            <div id="vietQrPlaceholder" class="text-center space-y-1.5 px-3">
+          <div class="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200">
+            <button type="button" id="qrTabBtn-bank" data-qr-tab="bank" class="qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer">🏦 QR Ngân hàng</button>
+            <button type="button" id="qrTabBtn-momo" data-qr-tab="momo" class="qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold text-pink-700 hover:bg-pink-50 transition cursor-pointer">📱 QR Ví MoMo</button>
+          </div>
+
+          <div id="qrBox-bank" class="flex flex-col items-center justify-center bg-white rounded-xl border border-slate-200 p-4 min-h-[235px]">
+            <img id="vietQrImage" alt="Mã QR thanh toán ngân hàng" class="hidden max-w-[210px] w-full h-auto mx-auto rounded-lg" />
+            <div id="vietQrPlaceholder" class="text-center space-y-1.5 px-3 mx-auto">
               <div class="text-3xl">📷</div>
               <p class="text-xs font-semibold text-slate-600">Chưa có thông tin tài khoản để tạo mã QR</p>
               <p class="text-[11px] text-slate-400">Admin cần nhập Ngân hàng + Số tài khoản và bấm Lưu cấu hình.</p>
             </div>
+          </div>
+
+          <div id="qrBox-momo" class="hidden flex-col items-center justify-center bg-pink-50/40 rounded-xl border border-pink-200 p-4 min-h-[235px] space-y-2.5 text-center">
+            <img id="momoQrImage" alt="Hình ảnh mã QR thanh toán Ví MoMo" class="hidden max-w-[210px] w-full h-auto mx-auto rounded-lg border border-pink-200 bg-white p-1 object-contain" />
+            <div id="momoQrPlaceholder" class="flex flex-col items-center justify-center text-center space-y-1.5 px-3 mx-auto">
+              <div class="text-3xl">🩷</div>
+              <p class="text-xs font-semibold text-pink-800">Chưa có hình ảnh QR hoặc SĐT Ví MoMo</p>
+              <p class="text-[11px] text-pink-600/80">Nhập SĐT MoMo hoặc dán link / tải ảnh QR MoMo ở ô bên trái.</p>
+            </div>
+            <div id="momoQrCaption" class="w-full text-[11px] font-bold text-pink-800 text-center mx-auto"></div>
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-1.5 text-xs">
@@ -971,14 +879,14 @@
       guide: ''
     };
 
-    let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '' };
+    let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '', momoQrImage: '' };
+    let activeQrTab = 'bank';
     let draftSelection = {};
     let selectedDebtIds = new Set();
     let pendingPaymentMemberId = null;
     let currentQrUrl = '';
+    let currentMomoQrUrl = '';
     let lastKitchenSummaryText = '';
-    let zaloBotSelectedPreset = '09:30';
-    let lastZaloUnicodeMessage = '';
     let db = null;
     let isCloudReady = false;
     let hasSnapshot = false;
@@ -1100,6 +1008,13 @@
       return Boolean(currentKey && orderKey && currentKey === orderKey);
     }
 
+    function sanitizeViewName(viewName) {
+      const clean = String(viewName || 'menu');
+      if (clean === 'zaloBot') return 'menu';
+      if (['admin', 'detail'].includes(clean) && !hasAdmin()) return 'menu';
+      return ['menu', 'detail', 'debt', 'membersList', 'summary', 'payments', 'admin'].includes(clean) ? clean : 'menu';
+    }
+
     function enforceRoleConsistency() {
       if (sessionState.role === 'admin' || sessionState.isAdmin) {
         sessionState.role = 'admin';
@@ -1108,12 +1023,12 @@
       } else if (sessionState.currentMember && String(sessionState.currentMember).trim() !== '') {
         sessionState.role = 'member';
         sessionState.isAdmin = false;
-        if (['admin', 'detail'].includes(sessionState.currentView)) sessionState.currentView = 'menu';
       } else {
         sessionState.role = 'guest';
         sessionState.isAdmin = false;
         sessionState.currentMember = '';
       }
+      sessionState.currentView = sanitizeViewName(sessionState.currentView);
     }
 
     function getEffectiveUnitPrice(dish, withRice) {
@@ -1151,271 +1066,6 @@
       const createdAtStr = String(order?.createdAt || '').trim();
       const datePart = createdAtStr ? createdAtStr.split(',')[0].trim() : getTodayVN().split(',').slice(-1)[0].trim();
       return { baseName, riceType, withRice, createdAtStr, datePart };
-    }
-
-    function getTodayOrdersList() {
-      const { dateStr } = getVietnamTimeParts();
-      const allOrders = cloudData.orders || [];
-      const matchingDateOrders = allOrders.filter(o => {
-        const meta = extractOrderDishMeta(o);
-        return !meta.datePart || meta.datePart === dateStr;
-      });
-      return matchingDateOrders.length ? matchingDateOrders : allOrders;
-    }
-
-    function computeZaloBotStats() {
-      const eligibleMembers = (cloudData.members || []).filter(m => m && m.name && m.canLogin !== false);
-      const todayOrders = getTodayOrdersList();
-      const orderedTokenSet = new Set(
-        todayOrders.map(o => getSortedTokensKey(o.memberName)).filter(Boolean)
-      );
-
-      const orderedMembers = [];
-      const unorderedMembers = [];
-      eligibleMembers.forEach(m => {
-        const key = getSortedTokensKey(m.name);
-        if (key && orderedTokenSet.has(key)) {
-          orderedMembers.push(m);
-        } else {
-          unorderedMembers.push(m);
-        }
-      });
-
-      return {
-        totalEligible: eligibleMembers.length,
-        orderedCount: orderedMembers.length,
-        unorderedMembers,
-        todayOrders
-      };
-    }
-
-    function buildUnicodeFramedBox(titleLine, bodyLines) {
-      const maxLen = Math.min(48, Math.max(28, titleLine.length + 4));
-      const bar = '━'.repeat(maxLen);
-      return [
-        `┏${bar}┓`,
-        `┃ ${titleLine}`,
-        `┣${bar}┫`,
-        ...bodyLines.map(line => (line === '---' ? `┣${bar}┫` : `┃ ${line}`)),
-        `┗${bar}┛`
-      ].join('\n');
-    }
-
-    function getCurrentWebLink() {
-      try {
-        const href = String(window.location.href || '').split('#')[0].split('?')[0];
-        return href || 'https://comtrua-noibo.web.app';
-      } catch (e) {
-        return 'https://comtrua-noibo.web.app';
-      }
-    }
-
-    function buildZaloBotPayload(preset) {
-      const stats = computeZaloBotStats();
-      const todayLabel = getTodayVN();
-      const webLink = getCurrentWebLink();
-      const unorderedTags = stats.unorderedMembers.map(m => `@${m.name}`);
-
-      if (preset === '09:30') {
-        const menuPreviewLines = cloudData.menuItems.length
-          ? cloudData.menuItems.slice(0, 8).map((m, idx) => `${idx + 1}. ${m.name} (${formatVND(m.price)})`)
-          : ['Thực đơn hôm nay đã sẵn sàng trên hệ thống!'];
-        const unicodeText = buildUnicodeFramedBox(
-          '🍱 ĐẶT CƠM KÌA MỌI NGƯỜI',
-          [
-            `📅 Ngày: ${todayLabel}`,
-            '⏰ Cả nhà tranh thủ chọn món trước 11:30 trưa nhé!',
-            `🔗 Link đặt cơm: ${webLink}`,
-            '---',
-            '🍽️ Gợi ý thực đơn hôm nay:',
-            ...menuPreviewLines
-          ]
-        );
-        return { preset, stats, webLink, unorderedTags, unicodeText };
-      }
-
-      if (preset === '10:45') {
-        const tagLines = unorderedTags.length
-          ? unorderedTags.map(t => `👉 ${t}`)
-          : ['🎉 Tuyệt vời! Tất cả thành viên đã đặt cơm đủ rồi ạ!'];
-        const unicodeText = buildUnicodeFramedBox(
-          '⚠️ SẮP CHỐT ĐƠN (11:15)',
-          [
-            `📅 Ngày: ${todayLabel}`,
-            `📊 Tiến độ: ${stats.orderedCount}/${stats.totalEligible} thành viên đã đặt (còn ${stats.unorderedMembers.length} người chưa đặt)`,
-            `🔗 Đặt nhanh tại: ${webLink}`,
-            '---',
-            '🔔 Nhắc nhẹ các thành viên chưa đặt cơm:',
-            ...tagLines
-          ]
-        );
-        return { preset, stats, webLink, unorderedTags, unicodeText };
-      }
-
-      const grouped = new Map();
-      stats.todayOrders.forEach(o => {
-        const meta = extractOrderDishMeta(o);
-        const key = `${meta.baseName.toLowerCase()}__${meta.riceType}`;
-        const cur = grouped.get(key) || { dishName: meta.baseName, riceType: meta.riceType, qty: 0 };
-        cur.qty += Number(o.qty) || 1;
-        grouped.set(key, cur);
-      });
-      const items = Array.from(grouped.values());
-      const totalPortions = items.reduce((s, x) => s + x.qty, 0);
-      const dishSummaryLines = items.length
-        ? items.map(x => `• ${x.dishName} [${x.riceType}]: ${x.qty} suất`)
-        : ['• Chưa ghi nhận suất đặt nào hôm nay.'];
-
-      const unicodeText = buildUnicodeFramedBox(
-        '🔒 ĐÃ CHỐT ĐƠN CƠM TRƯA (11:30)',
-        [
-          `📅 Ngày: ${todayLabel}`,
-          `👥 Đã đặt: ${stats.orderedCount}/${stats.totalEligible} thành viên · Tổng: ${totalPortions} suất`,
-          '---',
-          '🍳 Chi tiết chốt gửi nhà bếp:',
-          ...dishSummaryLines,
-          '---',
-          '🙏 Cảm ơn cả nhà, hẹn mọi người bữa trưa ngon miệng!'
-        ]
-      );
-      return { preset, stats, webLink, unorderedTags, unicodeText };
-    }
-
-    function renderZaloBotView() {
-      const payload = buildZaloBotPayload(zaloBotSelectedPreset);
-      const { stats, webLink, unorderedTags, unicodeText } = payload;
-      lastZaloUnicodeMessage = unicodeText;
-
-      setText('zaloStatTotalMembers', stats.totalEligible);
-      setText('zaloStatOrderedCount', stats.orderedCount);
-      setText('zaloStatUnorderedCount', stats.unorderedMembers.length);
-      setText('zaloUnorderedPill', `${stats.unorderedMembers.length} người`);
-      setText('zaloGroupMemberSub', `${stats.totalEligible} thành viên`);
-      setText('zaloPreviewTimeTag', zaloBotSelectedPreset);
-      setText('zaloBubbleClock', zaloBotSelectedPreset);
-      setText('zaloUnicodeRawPreview', unicodeText);
-
-      document.querySelectorAll('.zalo-preset-btn').forEach(btn => {
-        const isActive = btn.dataset.zaloPreset === zaloBotSelectedPreset;
-        if (isActive) {
-          btn.className = 'zalo-preset-btn w-full text-left px-4 py-3 rounded-xl border-2 border-[#0068FF] bg-[#0068FF] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-between';
-        } else {
-          btn.className = 'zalo-preset-btn w-full text-left px-4 py-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-300 text-slate-800 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-between';
-        }
-      });
-
-      setHtml(
-        'zaloUnorderedChipList',
-        !stats.unorderedMembers.length
-          ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 w-full text-center">✅ Tất cả thành viên đã đặt cơm hôm nay!</span>'
-          : stats.unorderedMembers
-              .map(m => `<span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-800 text-xs font-bold shadow-2xs">@${escapeHtml(m.name)}</span>`)
-              .join('')
-      );
-
-      const bubble = $('zaloMessageBubble');
-      if (!bubble) return;
-
-      if (zaloBotSelectedPreset === '09:30') {
-        bubble.className = 'bg-white rounded-2xl rounded-tl-sm p-4 sm:p-5 border-4 border-emerald-600 shadow-md space-y-3 text-slate-900';
-        const menuListHtml = cloudData.menuItems.length
-          ? `<div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3 space-y-1">
-              <div class="text-xs font-extrabold text-emerald-800 uppercase">🍽️ Thực đơn gợi ý hôm nay:</div>
-              ${cloudData.menuItems.slice(0, 8).map((m, i) => `<div class="text-xs sm:text-sm font-semibold text-slate-800">${i + 1}. ${escapeHtml(m.name)} — <span class="text-emerald-700 font-bold">${formatVND(m.price)}</span></div>`).join('')}
-            </div>`
-          : '';
-
-        bubble.innerHTML = `
-          <div class="border-b-2 border-emerald-200 pb-2">
-            <div class="text-lg sm:text-xl font-black text-emerald-700 tracking-tight">🍱 ĐẶT CƠM KÌA MỌI NGƯỜI</div>
-            <div class="text-xs font-semibold text-slate-500 mt-0.5">${escapeHtml(getTodayVN())}</div>
-          </div>
-          <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-relaxed">
-            Cả nhà tranh thủ vào chọn món yêu thích trước <strong class="text-rose-600">11:30 trưa</strong> để tổng hợp gửi bếp kịp giờ nhé!
-          </p>
-          <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-xs sm:text-sm">
-            <span class="font-bold text-slate-700">🔗 Link đặt cơm: </span>
-            <a href="${escapeHtml(webLink)}" target="_blank" rel="noopener noreferrer" class="font-extrabold text-[#0068FF] underline break-all">${escapeHtml(webLink)}</a>
-          </div>
-          ${menuListHtml}
-        `;
-      } else if (zaloBotSelectedPreset === '10:45') {
-        bubble.className = 'bg-white rounded-2xl rounded-tl-sm p-4 sm:p-5 border-4 border-rose-600 shadow-md space-y-3 text-slate-900';
-        const tagsHtml = unorderedTags.length
-          ? `<div class="flex flex-wrap gap-1.5 pt-1">${unorderedTags
-              .map(t => `<span class="px-2.5 py-1 rounded-lg bg-sky-100 text-[#0068FF] border border-sky-300 text-xs sm:text-sm font-extrabold">${escapeHtml(t)}</span>`)
-              .join('')}</div>`
-          : '<div class="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">🎉 Tuyệt vời! Tất cả thành viên đều đã đặt cơm hôm nay!</div>';
-
-        bubble.innerHTML = `
-          <div class="border-b-2 border-rose-200 pb-2">
-            <div class="text-lg sm:text-xl font-black text-rose-600 tracking-tight">⚠️ SẮP CHỐT ĐƠN (11:15)</div>
-            <div class="text-xs font-bold text-slate-600 mt-0.5">Đã đặt: ${stats.orderedCount}/${stats.totalEligible} thành viên · Còn ${stats.unorderedMembers.length} người chưa đặt</div>
-          </div>
-          <p class="text-xs sm:text-sm font-bold text-slate-800">
-            🔔 Nhắc nhẹ các thành viên chưa đặt cơm hôm nay mau vào chọn món kẻo khóa sổ lúc 11:30 ạ:
-          </p>
-          ${tagsHtml}
-          <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs">
-            <span class="font-bold text-amber-900">🔗 Link đặt nhanh: </span>
-            <span class="font-mono font-bold text-[#0068FF] break-all">${escapeHtml(webLink)}</span>
-          </div>
-        `;
-      } else {
-        bubble.className = 'bg-white rounded-2xl rounded-tl-sm p-4 sm:p-5 border-4 border-slate-800 shadow-md space-y-3 text-slate-900';
-        const grouped = new Map();
-        stats.todayOrders.forEach(o => {
-          const meta = extractOrderDishMeta(o);
-          const key = `${meta.baseName.toLowerCase()}__${meta.riceType}`;
-          const cur = grouped.get(key) || { dishName: meta.baseName, riceType: meta.riceType, qty: 0 };
-          cur.qty += Number(o.qty) || 1;
-          grouped.set(key, cur);
-        });
-        const items = Array.from(grouped.values());
-        const totalPortions = items.reduce((s, x) => s + x.qty, 0);
-
-        bubble.innerHTML = `
-          <div class="border-b-2 border-slate-200 pb-2">
-            <div class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">🔒 ĐÃ CHỐT ĐƠN CƠM TRƯA (11:30)</div>
-            <div class="text-xs font-bold text-emerald-700 mt-0.5">Đã đặt: ${stats.orderedCount}/${stats.totalEligible} thành viên · Tổng: ${totalPortions} suất</div>
-          </div>
-          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-1.5">
-            <div class="text-xs font-extrabold text-slate-700 uppercase">🍳 Tổng hợp chốt gửi nhà bếp:</div>
-            ${
-              items.length
-                ? items.map(x => `<div class="text-xs sm:text-sm font-semibold text-slate-800 flex items-center justify-between gap-2">
-                    <span>• ${escapeHtml(x.dishName)} <span class="text-xs text-slate-500">(${escapeHtml(x.riceType)})</span></span>
-                    <strong class="text-blue-700 font-extrabold">×${x.qty}</strong>
-                  </div>`).join('')
-                : '<div class="text-xs text-slate-500">Chưa có suất đặt nào trong hôm nay.</div>'
-            }
-          </div>
-          <p class="text-xs font-semibold text-slate-600">🙏 Cảm ơn cả nhà, chúc mọi người bữa trưa ngon miệng!</p>
-        `;
-      }
-    }
-
-    async function copyZaloBotFormattedMessage() {
-      if (!lastZaloUnicodeMessage) renderZaloBotView();
-      const text = lastZaloUnicodeMessage;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        setText('zaloCopyFeedback', '✅ Đã copy tin nhắn định dạng khung Zalo! Dán ngay vào nhóm chat.');
-        setTimeout(() => setText('zaloCopyFeedback', ''), 3500);
-      } catch (err) {
-        alert('Không thể tự động copy, vui lòng mở mục "Xem trước định dạng khung Unicode" để copy thủ công.');
-      }
     }
 
     function buildFirebaseErrorGuide(code, message = '') {
@@ -1508,7 +1158,7 @@
           adminDisplayName: sessionState.adminDisplayName || 'Admin',
           currentMember: shouldPersistMember ? sessionState.currentMember : '',
           rememberMe: Boolean(sessionState.rememberMe),
-          currentView: sessionState.currentView || 'menu'
+          currentView: sanitizeViewName(sessionState.currentView || 'menu')
         }));
       } catch (e) {}
     }
@@ -1522,7 +1172,7 @@
           sessionState.rememberAdmin = s.rememberAdmin !== undefined ? Boolean(s.rememberAdmin) : true;
           sessionState.rememberMe = s.rememberMe !== undefined ? Boolean(s.rememberMe) : true;
           if (s.adminDisplayName) sessionState.adminDisplayName = String(s.adminDisplayName);
-          sessionState.currentView = String(s.currentView || 'menu');
+          sessionState.currentView = sanitizeViewName(s.currentView || 'menu');
 
           if (sessionState.rememberAdmin && (s.role === 'admin' || s.isAdmin === true)) {
             sessionState.role = 'admin';
@@ -1763,7 +1413,8 @@
         accountNo: ($('qrAccountInput')?.value || '').trim(),
         accountName: ($('qrAccountNameInput')?.value || '').trim().toUpperCase(),
         momoPhone: ($('qrMomoPhoneInput')?.value || '').trim(),
-        momoOwner: ($('qrMomoOwnerInput')?.value || '').trim()
+        momoOwner: ($('qrMomoOwnerInput')?.value || '').trim(),
+        momoQrImage: ($('qrMomoImageInput')?.value || securePaymentVault.momoQrImage || '').trim()
       };
       try {
         const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -1800,7 +1451,8 @@
             accountNo: String(data.accountNo || ''),
             accountName: String(data.accountName || '').toUpperCase(),
             momoPhone: String(data.momoPhone || ''),
-            momoOwner: String(data.momoOwner || '')
+            momoOwner: String(data.momoOwner || ''),
+            momoQrImage: String(data.momoQrImage || '')
           };
         }
       } catch (e) {}
@@ -2010,7 +1662,7 @@
     function switchMainTab(tabName, scrollSecId) {
       if (!hasAnySession()) { renderGateScreen(); return; }
       enforceRoleConsistency();
-      if (['admin', 'detail'].includes(tabName) && !hasAdmin()) tabName = 'menu';
+      tabName = sanitizeViewName(tabName);
       sessionState.currentView = tabName;
       savePersonalSession();
       renderNavActive();
@@ -2024,7 +1676,6 @@
       else if (tabName === 'summary') renderSummaryView();
       else if (tabName === 'detail') renderDetailView();
       else if (tabName === 'payments') renderPaymentsTab();
-      else if (tabName === 'zaloBot') renderZaloBotView();
       else if (tabName === 'admin') {
         renderAdminView();
         if (scrollSecId) $(scrollSecId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2898,6 +2549,25 @@
       await writeCloudPath('kitchenStatus', 'pending');
     }
 
+    function switchQrModalTab(tab) {
+      activeQrTab = tab === 'momo' ? 'momo' : 'bank';
+      const btnBank = $('qrTabBtn-bank');
+      const btnMomo = $('qrTabBtn-momo');
+      if (btnBank && btnMomo) {
+        if (activeQrTab === 'bank') {
+          btnBank.className = 'qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer';
+          btnMomo.className = 'qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold text-pink-700 hover:bg-pink-50 transition cursor-pointer';
+        } else {
+          btnMomo.className = 'qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold bg-pink-600 text-white transition cursor-pointer';
+          btnBank.className = 'qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold text-blue-700 hover:bg-blue-50 transition cursor-pointer';
+        }
+      }
+      setHidden('qrBox-bank', activeQrTab !== 'bank');
+      setHidden('qrBox-momo', activeQrTab !== 'momo');
+      setText('btnDownloadQrImage', activeQrTab === 'momo' ? '⬇️ Tải QR MoMo' : '⬇️ Tải mã QR');
+      setText('btnCopyQrAccount', activeQrTab === 'momo' ? '📋 Sao chép SĐT MoMo' : '📋 Sao chép số tài khoản');
+    }
+
     function openQrModal(memberName) {
       const target = memberName || getActiveOrdererName() || 'Thành viên';
       const mem = cloudData.members.find(m => getSortedTokensKey(m.name) === getSortedTokensKey(target));
@@ -2915,14 +2585,16 @@
       setVal('qrNoteInput', note);
       setVal('qrMomoPhoneInput', securePaymentVault.momoPhone || '');
       setVal('qrMomoOwnerInput', securePaymentVault.momoOwner || '');
+      setVal('qrMomoImageInput', securePaymentVault.momoQrImage || '');
 
-      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput'].forEach(id => {
+      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput', 'qrMomoFileInput'].forEach(id => {
         const el = $(id);
         if (el) el.disabled = !canAdmin;
       });
       if ($('qrAccountInput')) $('qrAccountInput').type = 'password';
       if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = 'password';
 
+      switchQrModalTab(activeQrTab);
       updateVietQrPreview();
       openModal('qrModal');
     }
@@ -2935,6 +2607,20 @@
       if (momoEl) momoEl.type = momoEl.type === 'password' ? 'text' : 'password';
     }
 
+    function handleMomoQrFileUpload(e) {
+      if (!hasAdmin()) return;
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setVal('qrMomoImageInput', reader.result);
+          updateVietQrPreview();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
     function updateVietQrPreview() {
       const bank = ($('qrBankSelect')?.value || securePaymentVault.bankCode || 'MB').trim().toUpperCase();
       const acc = ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
@@ -2942,6 +2628,8 @@
       const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
       const note = ($('qrNoteInput')?.value || '').trim();
       const momo = ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim();
+      const momoOwner = ($('qrMomoOwnerInput')?.value || securePaymentVault.momoOwner || '').trim();
+      const momoImgVal = ($('qrMomoImageInput')?.value ?? securePaymentVault.momoQrImage ?? '').trim();
 
       setText('qrSummaryBank', bank || '--');
       setText('qrSummaryAccount', maskSecret(acc));
@@ -2968,27 +2656,71 @@
         img?.classList.add('hidden');
         ph?.classList.remove('hidden');
       }
+
+      const momoImg = $('momoQrImage');
+      const momoPh = $('momoQrPlaceholder');
+      const cleanPhone = momo.replace(/[^0-9]/g, '');
+
+      if (momoImgVal) {
+        currentMomoQrUrl = momoImgVal;
+      } else if (cleanPhone) {
+        const momoQrPayload = JSON.stringify({
+          wallet: 'MoMo',
+          phone: cleanPhone,
+          owner: momoOwner || 'MoMo',
+          amount,
+          note
+        });
+        currentMomoQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(momoQrPayload)}`;
+      } else {
+        currentMomoQrUrl = '';
+      }
+
+      if (currentMomoQrUrl) {
+        if (momoImg) {
+          momoImg.src = currentMomoQrUrl;
+          momoImg.classList.remove('hidden');
+        }
+        momoPh?.classList.add('hidden');
+        const infoParts = [];
+        if (momoOwner) infoParts.push(momoOwner);
+        if (momo) infoParts.push(maskSecret(momo));
+        if (amount > 0) infoParts.push(formatVND(amount));
+        setText('momoQrCaption', infoParts.join(' · '));
+      } else {
+        momoImg?.classList.add('hidden');
+        momoPh?.classList.remove('hidden');
+        setText('momoQrCaption', '');
+      }
     }
 
     async function downloadQrImage() {
-      if (!currentQrUrl) return alert('Chưa có mã QR để tải xuống!');
+      const targetUrl = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl;
+      const prefix = activeQrTab === 'momo' ? 'MoMo_QR' : 'VietQR';
+      if (!targetUrl) return alert('Chưa có mã QR để tải xuống!');
       try {
-        const res = await fetch(currentQrUrl);
+        const res = await fetch(targetUrl);
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `VietQR_${Date.now()}.png`;
+        a.download = `${prefix}_${Date.now()}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
       } catch (e) {
-        window.open(currentQrUrl, '_blank');
+        window.open(targetUrl, '_blank');
       }
     }
 
     function copyQrAccountNumber() {
+      if (activeQrTab === 'momo') {
+        const phone = ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim();
+        if (!phone) return alert('Chưa có SĐT MoMo để sao chép!');
+        navigator.clipboard?.writeText(phone).then(() => alert('Đã sao chép SĐT ví MoMo!'));
+        return;
+      }
       const acc = ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
       if (!acc) return alert('Chưa có số tài khoản để sao chép!');
       navigator.clipboard?.writeText(acc).then(() => alert('Đã sao chép số tài khoản!'));
@@ -3004,7 +2736,6 @@
       renderMembersDirectory();
       renderSummaryView();
       renderPaymentsTab();
-      renderZaloBotView();
       if (hasAdmin()) { renderDetailView(); renderAdminView(); }
     }
 
@@ -3171,15 +2902,6 @@
         if (delBtn) { deletePaymentLog(delBtn.dataset.logId); }
       });
 
-      // Zalo Bot Tab
-      $('zaloPresetBtnGroup')?.addEventListener('click', e => {
-        const btn = e.target.closest('.zalo-preset-btn');
-        if (!btn) return;
-        zaloBotSelectedPreset = btn.dataset.zaloPreset || '09:30';
-        renderZaloBotView();
-      });
-      $('btnCopyZaloBotMessage')?.addEventListener('click', copyZaloBotFormattedMessage);
-
       // Admin Panel
       $('viewPanel-admin')?.addEventListener('click', e => {
         const scrollBtn = e.target.closest('.admin-scroll-btn');
@@ -3238,7 +2960,10 @@
       $('btnConfirmRefreshDay')?.addEventListener('click', confirmRefreshDay);
 
       // QR Modal controls
-      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput'].forEach(id => {
+      $('qrTabBtn-bank')?.addEventListener('click', () => switchQrModalTab('bank'));
+      $('qrTabBtn-momo')?.addEventListener('click', () => switchQrModalTab('momo'));
+      $('qrMomoFileInput')?.addEventListener('change', handleMomoQrFileUpload);
+      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => {
         const evt = id === 'qrBankSelect' ? 'change' : 'input';
         $(id)?.addEventListener(evt, updateVietQrPreview);
       });
@@ -3276,4 +3001,3 @@
   </script>
 </body>
 </html>
-```[cite: 8]
