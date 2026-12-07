@@ -10,16 +10,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          keyframes: {
-            softPulse: {
-              '0%, 100%': { opacity: '1' },
-              '50%': { opacity: '0.78' }
-            }
-          },
-          animation: {
-            softPulse: 'softPulse 1.6s ease-in-out infinite'
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
         }
       }
     };
@@ -29,11 +20,29 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .debt-auto-panel {
+      width: min(94vw, 460px);
+      height: 92dvh;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .debt-auto-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    .debt-auto-table th,
+    .debt-auto-table td {
+      font-size: var(--debt-fs, clamp(11px, 1.5vh, 14px));
+      line-height: 1.25;
+      padding: var(--debt-py, clamp(4px, 0.55vh, 8px)) 14px;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body class="bg-[#17253B] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- MÀN HÌNH ĐĂNG NHẬP (ẨN TOÀN BỘ MENU & NỘI DUNG WEB KHI CHƯA ĐĂNG NHẬP) -->
   <div id="gateLoginScreen" class="fixed inset-0 z-40 bg-[#0E1726] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-7 space-y-5 my-auto">
       <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -47,7 +56,6 @@
         <span id="gateCloudBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">⏳ Đang kết nối</span>
       </div>
 
-      <!-- KHUNG BẮT LỖI TRỰC QUAN FIREBASE -->
       <div id="gateErrorAlert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-sm text-rose-900 space-y-1.5">
         <div class="font-extrabold text-rose-700 flex items-center justify-between gap-2">
           <span>🔴 Cảnh báo kết nối Firebase</span>
@@ -56,105 +64,56 @@
         <p id="gateErrorMessage" class="font-semibold break-words"></p>
         <p id="gateErrorGuide" class="text-xs sm:text-sm text-rose-800 leading-relaxed"></p>
         <div class="pt-1">
-          <button type="button" id="btnRetryFirebase" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
-            🔄 Thử kết nối lại
-          </button>
+          <button type="button" id="btnRetryFirebase" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold cursor-pointer">🔄 Thử kết nối lại</button>
         </div>
       </div>
 
-      <!-- 2 TAB CHỮ TO RÕ (MỞ KHI CÓ THAM SỐ ADMIN HOẶC BẬT CHẾ ĐỘ ADMIN) -->
       <div id="gateAdminTabs" class="hidden grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
-        <button
-          type="button"
-          id="gateTabBtn-admin"
-          data-gate-tab="admin"
-          class="py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm"
-        >
-          🔐 Admin
-        </button>
-        <button
-          type="button"
-          id="gateTabBtn-member"
-          data-gate-tab="member"
-          class="py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700"
-        >
-          👤 Thành viên
-        </button>
+        <button type="button" id="gateTabBtn-admin" data-gate-tab="admin" class="py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm">🔐 Admin</button>
+        <button type="button" id="gateTabBtn-member" data-gate-tab="member" class="py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700">👤 Thành viên</button>
       </div>
 
-      <!-- FORM ĐĂNG NHẬP THÀNH VIÊN -->
       <form id="gateMemberForm" class="space-y-4">
         <div>
           <label for="gateMemberNameInput" class="block text-base font-bold text-slate-800 mb-1.5">Họ và tên thành viên</label>
-          <input
-            type="text"
-            id="gateMemberNameInput"
-            placeholder="VD: Nguyễn Văn An hoặc An Nguyễn Văn"
-            class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
+          <input type="text" id="gateMemberNameInput" placeholder="VD: Nguyễn Văn An hoặc An Nguyễn Văn" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" required />
         </div>
-
         <label class="inline-flex items-center gap-2.5 text-base font-medium text-slate-700 cursor-pointer select-none">
           <input type="checkbox" id="gateRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
           <span>Lưu cho lần đăng nhập sau</span>
         </label>
-
         <p id="gateLoginError" class="hidden text-sm sm:text-base font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3"></p>
-
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-base font-extrabold cursor-pointer">
-          Đăng nhập
-        </button>
-
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-base font-extrabold cursor-pointer">Đăng nhập</button>
         <div class="pt-1 text-center">
-          <button type="button" id="btnEnableAdminMode" class="text-sm font-bold text-amber-700 hover:text-amber-800 underline cursor-pointer">
-            Đăng nhập quyền Admin
-          </button>
+          <button type="button" id="btnEnableAdminMode" class="text-sm font-bold text-amber-700 hover:text-amber-800 underline cursor-pointer">Đăng nhập quyền Admin</button>
         </div>
       </form>
 
-      <!-- FORM ĐĂNG NHẬP ADMIN -->
       <form id="gateAdminForm" class="hidden space-y-4">
         <div>
           <label for="gateAdminPassInput" class="block text-base font-bold text-slate-800 mb-1.5">Mật khẩu Admin</label>
-          <input
-            type="password"
-            id="gateAdminPassInput"
-            placeholder="Nhập mật khẩu Admin"
-            class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            required
-          />
+          <input type="password" id="gateAdminPassInput" placeholder="Nhập mật khẩu Admin" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" required />
         </div>
-
         <div class="flex items-center justify-between gap-2 text-sm sm:text-base">
           <label class="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer select-none">
             <input type="checkbox" id="gateAdminRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" />
             <span>Lưu cho lần đăng nhập sau</span>
           </label>
-          <button type="button" id="btnToggleForgotGuide" class="font-bold text-blue-600 hover:text-blue-700 cursor-pointer">
-            Quên mật khẩu?
-          </button>
+          <button type="button" id="btnToggleForgotGuide" class="font-bold text-blue-600 hover:text-blue-700 cursor-pointer">Quên mật khẩu?</button>
         </div>
-
         <div id="gateForgotPasswordGuideBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-slate-800 space-y-2">
           <div class="font-extrabold text-amber-900 text-base">💡 Hướng dẫn xem hoặc sửa mật khẩu Admin trên Firebase Realtime Database:</div>
           <p><strong>Bước 1:</strong> Truy cập <strong>Firebase Console</strong> → chọn dự án <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua</code>.</p>
-          <p><strong>Bước 2:</strong> Ở menu bên trái, vào <strong>Build → Realtime Database</strong> (chọn đúng database <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua-default-rtdb</code>).</p>
-          <p><strong>Bước 3:</strong> Mở nhánh <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">lunch_app_ssot_v1</code> → mở <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">adminConfig</code> → xem hoặc sửa trường <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">password</code> (mặc định nếu chưa có là <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">123456</code>).</p>
+          <p><strong>Bước 2:</strong> Vào <strong>Build → Realtime Database</strong> (<code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">quan-ly-com-trua-default-rtdb</code>).</p>
+          <p><strong>Bước 3:</strong> Mở <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">lunch_app_ssot_v1/adminConfig/password</code> (mặc định: <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono">123456</code>).</p>
         </div>
-
         <p id="gateAdminError" class="hidden text-sm sm:text-base font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3"></p>
-
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-extrabold cursor-pointer">
-          Đăng nhập
-        </button>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-extrabold cursor-pointer">Đăng nhập</button>
       </form>
     </div>
   </div>
 
-  <!-- TOÀN BỘ GIAO DIỆN ỨNG DỤNG (CHỈ HIỆN SAU KHI ĐĂNG NHẬP) -->
   <div id="appShell" class="hidden flex-1 flex flex-col">
-    <!-- HEADER -->
     <header class="bg-[#0E1726] border-b border-[#22314A] sticky top-0 z-30">
       <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div class="flex items-center gap-2.5 shrink-0">
@@ -187,13 +146,10 @@
 
           <button type="button" id="btnOpenQrHeader" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-pink-200 bg-[#2A1934] hover:bg-[#3A2247] border border-pink-500/40 whitespace-nowrap cursor-pointer">💳 QR & MoMo</button>
 
-          <button type="button" id="btnAdminAuth" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 whitespace-nowrap cursor-pointer">
-            🔐 Thoát Admin
-          </button>
+          <button type="button" id="btnAdminAuth" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 whitespace-nowrap cursor-pointer">🔐 Thoát Admin</button>
         </div>
       </div>
 
-      <!-- THANH ĐIỀU HƯỚNG TABS -->
       <div class="bg-[#121D30] border-t border-[#22314A]">
         <div id="mainTopNavBar" class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar py-2">
           <div class="flex items-center gap-2 shrink-0">
@@ -208,31 +164,14 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="navBtn-admin" data-nav-tab="admin" class="nav-pill hidden px-3.5 py-2 rounded-xl text-sm font-bold text-amber-300 bg-amber-500/10 border-2 border-amber-500/40 hover:bg-amber-500/20 whitespace-nowrap cursor-pointer">👑 Quản Trị Admin</button>
-            <span id="navMemberBadge" class="hidden px-3.5 py-2 rounded-xl text-sm font-bold text-sky-200 bg-sky-500/15 border border-sky-400/40 whitespace-nowrap">
-              👤 <span id="navMemberSessionLabel"></span>
-            </span>
+            <span id="navMemberBadge" class="hidden px-3.5 py-2 rounded-xl text-sm font-bold text-sky-200 bg-sky-500/15 border border-sky-400/40 whitespace-nowrap">👤 <span id="navMemberSessionLabel"></span></span>
             <button type="button" id="navMemberLogoutBtn" class="hidden px-3 py-2 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 whitespace-nowrap cursor-pointer">🚪 Thoát</button>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- THANH ĐẾM NGƯỢC CHỐT ĐƠN THỜI GIAN THỰC (GIỜ VIỆT NAM ASIA/HO_CHI_MINH) -->
-    <div id="cutoffCountdownBanner" class="bg-emerald-600 text-white border-b border-emerald-500/40 shadow-md transition-colors duration-300">
-      <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-center sm:text-left">
-        <div class="flex items-center justify-center gap-2 font-extrabold text-xs sm:text-sm tracking-wide">
-          <span id="cutoffBannerText">⏳ Đang tính thời gian chốt đơn (11:30 trưa)...</span>
-        </div>
-        <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold bg-black/15 px-3 py-1 rounded-full">
-          <span>🕒 Giờ VN:</span>
-          <span id="vnLiveClockText" class="font-mono">--:--:--</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- MAIN -->
     <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-      <!-- KHUNG BẮT LỖI TRỰC QUAN FIREBASE TRONG APP -->
       <div id="appErrorAlert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs sm:text-sm text-rose-900 space-y-1 shadow-sm">
         <div class="font-extrabold text-rose-700 flex items-center justify-between gap-2">
           <span>🔴 Cảnh báo kết nối Firebase Realtime Database</span>
@@ -242,7 +181,6 @@
         <p id="appErrorGuide" class="text-xs text-rose-800 leading-relaxed"></p>
       </div>
 
-      <!-- KPI & KITCHEN -->
       <section id="adminKpiSection" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">👥</div>
@@ -276,7 +214,6 @@
         </div>
       </section>
 
-      <!-- 1. THỰC ĐƠN -->
       <section id="viewPanel-menu" class="view-panel bg-white rounded-2xl shadow-xl overflow-hidden">
         <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] via-[#13322E] to-emerald-800 text-white flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -303,36 +240,19 @@
               <span class="text-xs text-white/80">Mặc định: Có cơm</span>
             </div>
 
-            <!-- MỤC TẠO MÓN MỚI: GIỮ NGUYÊN CẤU TRÚC & TÍNH NĂNG, THÊM DROPDOWN CUỘN GỢI Ý MÓN MẪU -->
             <div id="menuCreateDishWrapper" class="hidden relative">
               <form id="menuCreateDishForm" class="bg-[#18263D] p-3 rounded-xl border border-emerald-500/40 flex flex-wrap items-center gap-2">
                 <div class="relative flex-1 min-w-[170px]">
-                  <input
-                    type="text"
-                    id="menuDishName"
-                    autocomplete="off"
-                    required
-                    placeholder="Chọn món từ list hoặc gõ tên món mới..."
-                    class="w-full pr-8 px-3 py-1.5 rounded-lg border border-emerald-400/70 bg-[#0E1726] text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                  />
-                  <button
-                    type="button"
-                    id="btnToggleSampleDropdown"
-                    title="Danh sách món mẫu"
-                    class="absolute inset-y-0 right-0 px-2 text-emerald-300 hover:text-white text-xs font-bold cursor-pointer"
-                  >▼</button>
+                  <input type="text" id="menuDishName" autocomplete="off" required placeholder="Chọn món từ list hoặc gõ tên món mới..." class="w-full pr-8 px-3 py-1.5 rounded-lg border border-emerald-400/70 bg-[#0E1726] text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                  <button type="button" id="btnToggleSampleDropdown" title="Danh sách món mẫu" class="absolute inset-y-0 right-0 px-2 text-emerald-300 hover:text-white text-xs font-bold cursor-pointer">▼</button>
                 </div>
                 <input type="number" id="menuDishPrice" value="40000" step="1000" min="0" required class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-600 bg-[#0E1726] text-white text-xs sm:text-sm font-bold" />
                 <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold cursor-pointer">+ Tạo món</button>
               </form>
 
-              <!-- DANH SÁCH GỢI Ý MÓN MẪU DẠNG THANH CUỘN LÊN XUỐNG -->
-              <div
-                id="sampleDishDropdownMenu"
-                class="hidden absolute left-0 right-0 sm:right-auto sm:w-[390px] mt-1.5 z-30 rounded-xl border-2 border-emerald-400 bg-[#0B1622] shadow-2xl overflow-hidden"
-              >
+              <div id="sampleDishDropdownMenu" class="hidden absolute left-0 right-0 sm:right-auto sm:w-[390px] mt-1.5 z-30 rounded-xl border-2 border-emerald-400 bg-[#0B1622] shadow-2xl overflow-hidden">
                 <div class="px-3 py-1.5 bg-[#102236] border-b border-emerald-500/30 flex items-center justify-between text-[11px] font-bold text-emerald-300">
-                  <span>🍽️ Gợi ý món mẫu đã tạo (cuộn để xem thêm)</span>
+                  <span>🍽️ Gợi ý món mẫu đã tạo</span>
                   <button type="button" id="btnCloseSampleDropdown" class="text-slate-300 hover:text-white cursor-pointer">✕</button>
                 </div>
                 <div id="sampleDishDropdownList" class="max-h-52 overflow-y-auto divide-y divide-slate-800"></div>
@@ -377,10 +297,9 @@
         </div>
       </section>
 
-      <!-- 2. CHI TIẾT -->
       <section id="viewPanel-detail" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <h3 class="text-sm font-bold text-slate-900">📝 Theo dõi chi tiết suất cơm (3 cột)</h3>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📝 Theo dõi chi tiết suất cơm</h3>
           <form id="quickAddOrderForm" class="flex flex-wrap items-center gap-2">
             <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
             <datalist id="memberSuggestions"></datalist>
@@ -391,49 +310,45 @@
             <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
           </form>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
-            <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-sm font-bold"><span>1. Người đặt</span><span id="col1Count" class="px-2 py-0.5 rounded-full bg-white text-slate-900 text-xs font-extrabold">0 suất</span></div>
-            <div id="col1List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-          </div>
-          <div class="rounded-xl border border-amber-200 bg-amber-50/30 overflow-hidden">
-            <div class="px-4 py-2.5 bg-amber-500 text-white flex justify-between items-center text-sm font-bold"><span>2. Còn thiếu</span><span id="col2Count" class="px-2 py-0.5 rounded-full bg-white text-amber-800 text-xs font-extrabold">0 suất</span></div>
-            <div id="col2List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-          </div>
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/30 overflow-hidden">
-            <div class="px-4 py-2.5 bg-[#059669] text-white flex justify-between items-center text-sm font-bold"><span>3. Đã nhận</span><span id="col3Count" class="px-2 py-0.5 rounded-full bg-white text-emerald-800 text-xs font-extrabold">0 suất</span></div>
-            <div id="col3List" class="p-3 space-y-2.5 max-h-[520px] overflow-y-auto min-h-[200px]"></div>
-          </div>
-        </div>
-      </section>
 
-      <!-- 3. CÔNG NỢ -->
-      <section id="viewPanel-debt" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-base sm:text-lg font-bold text-slate-900">💳 Bảng quản lý công nợ</h3>
-            <span id="debtMemberCountPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">0 thành viên</span>
-            <span id="debtActivePill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-600 border border-red-100">0 đang nợ</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnAddMemberDebt" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">➕ Thành viên</button>
-            <button type="button" id="btnBulkReceive" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💰 Nhận đã chọn (<span id="bulkCount">0</span>)</button>
-            <input type="text" id="debtSearchInput" placeholder="🔍 Tìm tên..." class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm w-40" />
-            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
-              <input type="checkbox" id="filterOnlyDebt" checked class="rounded text-blue-600" />
-              <span>Chỉ hiện còn nợ</span>
-            </label>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
-            <thead id="debtTableHead"></thead>
-            <tbody id="debtTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
+                <th class="py-3 px-3">Ngày giờ</th>
+                <th class="py-3 px-3">Tên người đặt</th>
+                <th class="py-3 px-3">Tên món</th>
+                <th class="py-3 px-3 text-center">Giá tiền</th>
+                <th class="py-3 px-3 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="detailOrdersTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- DANH SÁCH THÀNH VIÊN -->
+      <section id="viewPanel-debt" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">💳 Bảng quản lý công nợ</h3>
+            <button type="button" id="btnOpenDebtListModal" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 cursor-pointer">📋 Danh sách công nợ</button>
+          </div>
+          <div id="debtTableControls" class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
+              <input type="checkbox" id="filterOnlyDebt" class="w-4 h-4 rounded border-slate-300 text-blue-600 cursor-pointer" />
+              <span>Chỉ hiện còn nợ</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="debtTableView" class="w-full overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full table-fixed text-left border-collapse">
+            <thead id="debtTableHead"></thead>
+            <tbody id="debtTableBody" class="divide-y divide-slate-100 text-sm sm:text-base"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="viewPanel-membersList" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 class="text-base sm:text-lg font-bold text-slate-900">👥 Danh sách thành viên (<span id="viewMembersTotalCount">0</span>)</h3>
@@ -442,16 +357,13 @@
         <div id="viewMembersDirectoryGrid" class="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
       </section>
 
-      <!-- 4. TỔNG HỢP -->
       <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">📊 Tổng hợp</h3>
             <p class="text-xs sm:text-sm text-slate-500">Danh sách chi tiết các món đã đặt trong ngày</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="summaryTotalText" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-sm font-extrabold">0 phần</span>
-          </div>
+          <span id="summaryTotalText" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-sm font-extrabold">0 phần</span>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -471,11 +383,10 @@
         </div>
       </section>
 
-      <!-- 5. LỊCH SỬ THANH TOÁN -->
       <section id="viewPanel-payments" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h3 class="text-base sm:text-lg font-bold text-slate-900">✅ Lịch sử thanh toán</h3>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">✅ Lịch sử thanh toán</h3>
             <p id="paymentReadonlyNotice" class="hidden text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1 inline-block mt-1">👁️ Chế độ chỉ xem (Read-only)</p>
           </div>
           <div id="paymentAdminControls" class="hidden flex flex-wrap items-center gap-2">
@@ -486,7 +397,7 @@
             <button type="button" id="btnClearAllLogs" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Xóa toàn bộ log</button>
           </div>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead id="paymentHistoryHead"></thead>
             <tbody id="paymentHistoryBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -494,7 +405,6 @@
         </div>
       </section>
 
-      <!-- TRUNG TÂM QUẢN TRỊ ADMIN -->
       <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
         <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -536,13 +446,10 @@
                   <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Đặc biệt (đ)</label><input type="number" id="rulePriceSpecial" step="1000" min="0" value="42000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-blue-700" /></div>
                 </div>
 
-                <!-- TẠO DANH SÁCH CÁC MÓN MẪU -->
                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h4 class="text-xs sm:text-sm font-bold text-slate-900">🍽️ Danh sách các món mẫu (<span id="sampleDishCountBadge">0</span> món)</h4>
-                      <p class="text-[11px] text-slate-500">Nhập tên món mẫu và bấm <strong>+ Thêm món mẫu</strong> (tự áp dụng giá Thường), sau đó bấm <strong>Lưu quy tắc giá</strong> để lưu.</p>
-                    </div>
+                  <div>
+                    <h4 class="text-xs sm:text-sm font-bold text-slate-900">🍽️ Danh sách các món mẫu (<span id="sampleDishCountBadge">0</span> món)</h4>
+                    <p class="text-[11px] text-slate-500">Nhập tên món mẫu và bấm <strong>+ Thêm món mẫu</strong>, sau đó bấm <strong>Lưu quy tắc giá</strong>.</p>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <input type="text" id="sampleDishNameInput" placeholder="Tên món mẫu (VD: Cơm sườn bì chả)..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm" />
@@ -582,48 +489,30 @@
     </main>
   </div>
 
-  <!-- MODAL XÁC NHẬN THANH TOÁN CÔNG NỢ -->
   <div id="confirmPaymentModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-wide">XÁC NHẬN THANH TOÁN</h3>
+        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Nhận tiền</h3>
         <button type="button" id="btnClosePayModalTop" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
       </div>
-
-      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-1.5 text-sm">
+      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2 text-sm">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-600 font-medium">Thành viên:</span>
-          <strong id="payModalMemberName" class="text-slate-900 font-extrabold">--</strong>
+          <span class="text-slate-600 font-semibold">Tên thành viên:</span>
+          <strong id="payModalMemberName" class="text-slate-900 font-extrabold text-base">--</strong>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-600 font-medium">Còn nợ:</span>
-          <strong id="payModalCurrentDebt" class="text-rose-600 font-extrabold">0đ</strong>
+          <span class="text-slate-600 font-semibold">Còn nợ:</span>
+          <strong id="payModalCurrentDebt" class="text-rose-600 font-extrabold text-base">0đ</strong>
         </div>
       </div>
-
       <form id="confirmPaymentForm" class="space-y-4">
-        <div>
-          <label for="payModalAmountInput" class="block text-xs font-bold text-slate-700 mb-1.5 text-center">Số tiền nhận (VNĐ)</label>
-          <input
-            type="number"
-            id="payModalAmountInput"
-            min="0"
-            step="1000"
-            required
-            class="w-full px-4 py-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-900 text-2xl sm:text-3xl font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
+        <div class="flex flex-col items-center justify-center py-1">
+          <input type="number" id="payModalAmountInput" min="0" step="1000" required class="w-full max-w-xs px-4 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 text-emerald-900 text-3xl sm:text-4xl font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
-
         <div>
-          <label for="payModalNoteInput" class="block text-xs font-bold text-slate-700 mb-1.5">Ghi chú (Tùy chọn)</label>
-          <input
-            type="text"
-            id="payModalNoteInput"
-            placeholder="VD: Chuyển khoản VietQR, tiền mặt..."
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          <label for="payModalNoteInput" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">Ghi chú (tùy chọn)</label>
+          <textarea id="payModalNoteInput" rows="2" placeholder="Nhập nội dung ghi chú..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
-
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button type="button" id="btnCancelPayModal" class="py-2.5 px-4 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Hủy</button>
           <button type="submit" class="py-2.5 px-4 rounded-xl text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">Xác nhận</button>
@@ -632,7 +521,36 @@
     </div>
   </div>
 
-  <!-- MODAL TỔNG HỢP GỬI NHÀ BẾP -->
+  <div id="debtListModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-2 sm:p-4">
+    <div id="debtListModalPanel" class="debt-auto-panel bg-white rounded-xl shadow-2xl border border-slate-300 p-3 sm:p-4 gap-3">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-2.5 shrink-0">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📋 Danh sách công nợ</h3>
+        <button type="button" data-close-modal="debtListModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="debtModalTableWrap" class="flex-1 min-h-0 overflow-auto border border-slate-300 rounded-lg bg-white">
+        <table class="debt-auto-table text-left">
+          <colgroup>
+            <col class="w-2/3" />
+            <col class="w-1/3" />
+          </colgroup>
+          <thead class="sticky top-0 z-10">
+            <tr class="bg-slate-100 border-b border-slate-300 font-bold text-slate-700">
+              <th class="text-left">Tên người đặt</th>
+              <th class="text-right">Còn nợ</th>
+            </tr>
+          </thead>
+          <tbody id="debtModalTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-0.5 shrink-0">
+        <button type="button" id="btnCopyDebtModalList" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white cursor-pointer">📋 Copy danh sách</button>
+        <button type="button" data-close-modal="debtListModal" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div id="kitchenSummaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -642,7 +560,6 @@
         </div>
         <button type="button" data-close-modal="kitchenSummaryModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
       </div>
-
       <div class="overflow-x-auto border border-slate-200 rounded-xl">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
@@ -655,12 +572,10 @@
           <tbody id="kitchenSummaryTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
-
       <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between text-xs font-bold">
         <span class="text-slate-600">Tổng số suất gửi nhà bếp:</span>
         <span id="kitchenModalTotalQty" class="text-emerald-700 text-sm font-extrabold">0 phần</span>
       </div>
-
       <div class="flex justify-end gap-2">
         <button type="button" id="btnCopyKitchenSummary" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">📋 Copy danh sách</button>
         <button type="button" data-close-modal="kitchenSummaryModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Đóng</button>
@@ -668,7 +583,6 @@
     </div>
   </div>
 
-  <!-- MODAL QR & MOMO -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -794,26 +708,20 @@
     </div>
   </div>
 
-  <!-- MODAL IMPORT ZALO -->
   <div id="zaloImportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold">📥 Import danh sách Zalo</h3><button type="button" data-close-modal="zaloImportModal" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
-      <textarea id="zaloImportTextarea" rows="6" placeholder="Ví dụ:&#10;Minh Trang - Cơm sườn bì chả&#10;Tuấn - Cơm gà xối mỡ (x2)" class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono"></textarea>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">📥 Import danh sách Zalo (Cộng dồn công nợ)</h3>
+        <button type="button" data-close-modal="zaloImportModal" class="text-slate-400 font-bold cursor-pointer">✕</button>
+      </div>
+      <div>
+        <label for="zaloImportDateInput" class="block text-xs font-bold text-slate-700 mb-1.5">📅 Ngày tháng import danh sách</label>
+        <input type="date" id="zaloImportDateInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+      <textarea id="zaloImportTextarea" rows="6" placeholder="Ví dụ:&#10;Minh Trang - 40000&#10;Tuấn - 80.000đ" class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono"></textarea>
       <div class="flex justify-end gap-2">
         <button type="button" data-close-modal="zaloImportModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">Hủy</button>
         <button type="button" id="btnSubmitZaloImport" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white cursor-pointer">Nhập dữ liệu</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL REFRESH NGÀY -->
-  <div id="refreshModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold">🔄 Làm mới ngày hôm nay</h3><button type="button" data-close-modal="refreshModal" class="text-slate-400 font-bold cursor-pointer">✕</button></div>
-      <p class="text-xs sm:text-sm text-slate-600">Xóa danh sách suất đặt hôm nay và đặt lại trạng thái bếp?</p>
-      <div class="flex justify-end gap-2">
-        <button type="button" data-close-modal="refreshModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">Hủy</button>
-        <button type="button" id="btnConfirmRefreshDay" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white cursor-pointer">Xác nhận</button>
       </div>
     </div>
   </div>
@@ -822,9 +730,6 @@
     import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
-    // =========================================================================
-    // CẤU HÌNH FIREBASE REALTIME DATABASE
-    // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCvQamEl_dRcHR3pDkJHE6myKw1LVtDphE',
       authDomain: 'quan-ly-com-trua.firebaseapp.com',
@@ -836,8 +741,6 @@
     };
     const CLOUD_ROOT_PATH = 'lunch_app_ssot_v1';
     const DEFAULT_ADMIN_PASS = '123456';
-    // =========================================================================
-
     const PERSONAL_SESSION_KEY = 'lunch_app_personal_session_v6';
     const SECURE_PAYMENT_KEY = 'lunch_app_secure_payment_v2';
 
@@ -854,7 +757,6 @@
 
     let isAdminRouteMode = false;
     let gateActiveTab = 'admin';
-
     let cloudData = {
       isLocked: false,
       menuPublished: true,
@@ -870,15 +772,7 @@
 
     let draftSampleDishes = [];
     let isSampleDropdownOpen = false;
-
-    let syncState = {
-      status: 'connecting',
-      label: '⏳ Đang kết nối',
-      code: '',
-      message: '',
-      guide: ''
-    };
-
+    let syncState = { status: 'connecting', label: '⏳ Đang kết nối', code: '', message: '', guide: '' };
     let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', momoPhone: '', momoOwner: '', momoQrImage: '' };
     let activeQrTab = 'bank';
     let draftSelection = {};
@@ -892,7 +786,6 @@
     let hasSnapshot = false;
     let unsubscribeRoot = null;
     let connectTimeoutTimer = null;
-    let countdownIntervalTimer = null;
 
     const $ = id => document.getElementById(id);
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -904,81 +797,23 @@
     const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const maskSecret = s => {
       const str = String(s || '').trim();
-      if (!str) return 'Chưa cấu hình';
-      return str.length <= 4 ? '****' : '*'.repeat(str.length - 4) + str.slice(-4);
+      return !str ? 'Chưa cấu hình' : (str.length <= 4 ? '****' : '*'.repeat(str.length - 4) + str.slice(-4));
     };
 
     const getTodayVN = () => new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
     const getNowTimeVN = () => new Date().toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
 
-    function getVietnamTimeParts() {
-      const now = new Date();
-      const formatter = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Ho_Chi_Minh',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      });
-      const parts = formatter.formatToParts(now);
-      const map = {};
-      parts.forEach(p => { map[p.type] = p.value; });
-      const hour = Number(map.hour || 0) % 24;
-      const minute = Number(map.minute || 0);
-      const second = Number(map.second || 0);
-      const dateStr = `${map.day}/${map.month}/${map.year}`;
-      const timeStr = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
-      return { hour, minute, second, dateStr, timeStr };
+    function getTodayIsoDateVN() {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      return `${parts.find(p => p.type === 'year')?.value || '2026'}-${parts.find(p => p.type === 'month')?.value || '01'}-${parts.find(p => p.type === 'day')?.value || '01'}`;
     }
 
-    function updateCutoffCountdownBanner() {
-      const banner = $('cutoffCountdownBanner');
-      const textEl = $('cutoffBannerText');
-      const clockEl = $('vnLiveClockText');
-      if (!banner || !textEl) return;
-
-      const { hour, minute, second, timeStr } = getVietnamTimeParts();
-      if (clockEl) clockEl.textContent = timeStr;
-
-      const currentSec = hour * 3600 + minute * 60 + second;
-      const warnSec = 10 * 3600 + 45 * 60;
-      const cutoffSec = 11 * 3600 + 30 * 60;
-
-      if (currentSec < warnSec) {
-        const diff = cutoffSec - currentSec;
-        const hrs = Math.floor(diff / 3600);
-        const mins = Math.floor((diff % 3600) / 60);
-        const secs = diff % 60;
-        const countdownStr = hrs > 0
-          ? `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-          : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-        banner.className = 'bg-emerald-600 text-white border-b border-emerald-500/40 shadow-md transition-colors duration-300';
-        textEl.textContent = `🟢 ĐANG MỞ ĐẶT CƠM — Còn ${countdownStr} nữa đến giờ chốt đơn (11:30 trưa)`;
-      } else if (currentSec < cutoffSec) {
-        const diff = cutoffSec - currentSec;
-        const mins = Math.floor(diff / 60);
-        const secs = diff % 60;
-        const mmss = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-        banner.className = 'bg-amber-400 text-slate-950 border-b border-amber-500 shadow-md animate-softPulse transition-colors duration-300';
-        textEl.textContent = `⚠️ SẮP CHỐT ĐƠN! Chỉ còn [${mmss}] nữa là khóa sổ`;
-      } else {
-        banner.className = 'bg-rose-600 text-white border-b border-rose-500/40 shadow-md transition-colors duration-300';
-        textEl.textContent = '🔒 ĐÃ QUÁ GIỜ CHỐT ĐƠN HÔM NAY (11:30)';
-      }
+    function formatIsoDateToVN(isoDate) {
+      const m = String(isoDate || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : getTodayVN().split(',').slice(-1)[0].trim();
     }
 
-    function startCutoffCountdownClock() {
-      if (countdownIntervalTimer) clearInterval(countdownIntervalTimer);
-      updateCutoffCountdownBanner();
-      countdownIntervalTimer = setInterval(updateCutoffCountdownBanner, 1000);
-    }
-
-    const isMemberLoggedIn = () => Boolean(sessionState.role === 'member' && sessionState.currentMember && String(sessionState.currentMember).trim() !== '');
+    const isMemberLoggedIn = () => Boolean(sessionState.role === 'member' && sessionState.currentMember?.trim());
     const hasAdmin = () => Boolean(sessionState.role === 'admin' || sessionState.isAdmin);
     const hasAnySession = () => Boolean(hasAdmin() || isMemberLoggedIn());
 
@@ -988,14 +823,9 @@
       return '';
     }
 
-    function getCurrentMemberRecord() {
-      if (!isMemberLoggedIn()) return null;
-      return findMemberByFlexibleName(sessionState.currentMember);
-    }
-
     function canCurrentMemberCreateDish() {
       if (hasAdmin()) return true;
-      const rec = getCurrentMemberRecord();
+      const rec = isMemberLoggedIn() ? findMemberByFlexibleName(sessionState.currentMember) : null;
       return Boolean(rec && rec.canLogin !== false && rec.canCreateDish === true);
     }
 
@@ -1003,14 +833,13 @@
       if (!order) return false;
       if (hasAdmin()) return true;
       if (!isMemberLoggedIn()) return false;
-      const currentKey = getSortedTokensKey(sessionState.currentMember);
-      const orderKey = getSortedTokensKey(order.memberName);
-      return Boolean(currentKey && orderKey && currentKey === orderKey);
+      const k1 = getSortedTokensKey(sessionState.currentMember);
+      const k2 = getSortedTokensKey(order.memberName);
+      return Boolean(k1 && k2 && k1 === k2);
     }
 
     function sanitizeViewName(viewName) {
       const clean = String(viewName || 'menu');
-      if (clean === 'zaloBot') return 'menu';
       if (['admin', 'detail'].includes(clean) && !hasAdmin()) return 'menu';
       return ['menu', 'detail', 'debt', 'membersList', 'summary', 'payments', 'admin'].includes(clean) ? clean : 'menu';
     }
@@ -1020,7 +849,7 @@
         sessionState.role = 'admin';
         sessionState.isAdmin = true;
         sessionState.currentMember = '';
-      } else if (sessionState.currentMember && String(sessionState.currentMember).trim() !== '') {
+      } else if (sessionState.currentMember?.trim()) {
         sessionState.role = 'member';
         sessionState.isAdmin = false;
       } else {
@@ -1031,31 +860,16 @@
       sessionState.currentView = sanitizeViewName(sessionState.currentView);
     }
 
-    function getEffectiveUnitPrice(dish, withRice) {
-      const base = Number(dish?.price) || 0;
-      if (withRice === false) return Number(cloudData.priceRules?.noRice ?? 30000);
-      return base;
-    }
-
-    function normalizeForTokenMatch(raw) {
-      return String(raw || '')
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function getSortedTokensKey(raw) {
+    const getEffectiveUnitPrice = (dish, withRice) => withRice === false ? Number(cloudData.priceRules?.noRice ?? 30000) : (Number(dish?.price) || 0);
+    const normalizeForTokenMatch = raw => String(raw || '').toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    const getSortedTokensKey = raw => {
       const norm = normalizeForTokenMatch(raw);
-      if (!norm) return '';
-      return norm.split(' ').filter(Boolean).sort().join(' ');
-    }
-
-    function findMemberByFlexibleName(inputName) {
+      return norm ? norm.split(' ').filter(Boolean).sort().join(' ') : '';
+    };
+    const findMemberByFlexibleName = inputName => {
       const targetKey = getSortedTokensKey(inputName);
-      if (!targetKey) return null;
-      return cloudData.members.find(m => getSortedTokensKey(m.name) === targetKey) || null;
-    }
+      return targetKey ? (cloudData.members.find(m => getSortedTokensKey(m.name) === targetKey) || null) : null;
+    };
 
     function extractOrderDishMeta(order) {
       const raw = String(order?.dishName || '').trim();
@@ -1064,69 +878,106 @@
       const riceType = withRice ? 'Có cơm' : 'Không cơm';
       const baseName = (order?.baseDishName || raw.replace(/\((có cơm|không cơm|ko cơm)\)/gi, '')).trim() || raw || 'Món ăn';
       const createdAtStr = String(order?.createdAt || '').trim();
-      const datePart = createdAtStr ? createdAtStr.split(',')[0].trim() : getTodayVN().split(',').slice(-1)[0].trim();
+      const datePart = order?.importDate ? formatIsoDateToVN(order.importDate) : (createdAtStr ? createdAtStr.split(',')[0].trim() : getTodayVN().split(',').slice(-1)[0].trim());
       return { baseName, riceType, withRice, createdAtStr, datePart };
+    }
+
+    function getMemberTotalAmount(member) {
+      const key = getSortedTokensKey(member?.name);
+      const impDebt = Math.max(0, Number(member?.importedDebt) || 0);
+      const webOrdered = key ? (cloudData.orders || []).filter(o => getSortedTokensKey(o.memberName) === key).reduce((s, o) => s + (Number(o.total) || ((Number(o.price) || 0) * (Number(o.qty) || 1))), 0) : 0;
+      return Math.max(impDebt + webOrdered, Number(member?.totalAmount) || 0, Math.max(0, Number(member?.debt) || 0));
+    }
+
+    function syncMembersAndDebtsLogically(membersList, ordersList, logsList, options = {}) {
+      const { ensureOrderersExist = false, extraMemberNames = [], extraImportDebts = null } = options;
+      const webOrderedByKey = new Map(), paidByKey = new Map(), importedDebtByKey = new Map(), displayNameByKey = new Map();
+
+      (membersList || []).forEach(m => {
+        const cleanName = String(m?.name || '').trim();
+        const key = getSortedTokensKey(cleanName);
+        if (!key) return;
+        if (!displayNameByKey.has(key)) displayNameByKey.set(key, cleanName);
+        importedDebtByKey.set(key, Math.max(0, Number(m?.importedDebt) || 0));
+      });
+
+      extraImportDebts?.forEach((addAmt, key) => importedDebtByKey.set(key, Math.max(0, (importedDebtByKey.get(key) || 0) + (Number(addAmt) || 0))));
+      (extraMemberNames || []).forEach(n => { const c = String(n || '').trim(), k = getSortedTokensKey(c); if (k && !displayNameByKey.has(k)) displayNameByKey.set(k, c); });
+
+      (ordersList || []).forEach(o => {
+        const c = String(o?.memberName || '').trim(), k = getSortedTokensKey(c);
+        if (!k) return;
+        if (!displayNameByKey.has(k)) displayNameByKey.set(k, c);
+        webOrderedByKey.set(k, (webOrderedByKey.get(k) || 0) + (Number(o?.total) || ((Number(o?.price) || 0) * (Number(o?.qty) || 1))));
+      });
+
+      (logsList || []).forEach(l => {
+        const c = String(l?.memberName || '').trim(), k = getSortedTokensKey(c);
+        if (!k) return;
+        if (!displayNameByKey.has(k)) displayNameByKey.set(k, c);
+        paidByKey.set(k, (paidByKey.get(k) || 0) + (Number(l?.amount) || 0));
+      });
+
+      const seenKeys = new Set();
+      const updatedMembers = (membersList || []).map(m => {
+        const cleanName = String(m?.name || '').trim();
+        const key = getSortedTokensKey(cleanName);
+        if (key) seenKeys.add(key);
+        const impDebt = key ? (importedDebtByKey.get(key) || 0) : 0;
+        const webOrdered = key ? (webOrderedByKey.get(key) || 0) : 0;
+        const totalPaid = key ? (paidByKey.get(key) || 0) : 0;
+        return {
+          ...m,
+          id: String(m?.id || uid('u')),
+          name: cleanName,
+          importedDebt: impDebt,
+          debt: Math.max(0, impDebt + webOrdered - totalPaid),
+          canLogin: m?.canLogin !== false,
+          canCreateDish: Boolean(m?.canCreateDish)
+        };
+      }).filter(m => m.name);
+
+      if (ensureOrderersExist) {
+        displayNameByKey.forEach((fullName, key) => {
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            const impDebt = importedDebtByKey.get(key) || 0;
+            const webOrdered = webOrderedByKey.get(key) || 0;
+            const totalPaid = paidByKey.get(key) || 0;
+            updatedMembers.push({ id: uid('u'), name: fullName, importedDebt: impDebt, debt: Math.max(0, impDebt + webOrdered - totalPaid), canLogin: true, canCreateDish: false });
+          }
+        });
+      }
+      return updatedMembers;
     }
 
     function buildFirebaseErrorGuide(code, message = '') {
       const upper = `${code} ${message}`.toUpperCase();
-      if (upper.includes('PERMISSION_DENIED')) {
-        return `Bị chặn quyền PERMISSION_DENIED tại "${CLOUD_ROOT_PATH}". Vào Firebase Console → Realtime Database → Rules → đặt quyền ".read" / ".write" phù hợp rồi bấm Publish.`;
-      }
-      if (upper.includes('TIMEOUT') || upper.includes('NO_RESPONSE')) {
-        return `Kết nối tới "${FIREBASE_CONFIG.databaseURL}" chưa phản hồi sau vài giây. Hãy kiểm tra mạng/VPN/tường lửa, thử mở qua HTTP/Live Server nếu đang chạy file://, hoặc bấm "Thử kết nối lại".`;
-      }
-      if (upper.includes('DATABASE_URL') || upper.includes('INVALID') || upper.includes('CONFIG')) {
-        return `Kiểm tra lại firebaseConfig.databaseURL ("${FIREBASE_CONFIG.databaseURL}") và đảm bảo Realtime Database đã được tạo trên Firebase Console.`;
-      }
+      if (upper.includes('PERMISSION_DENIED')) return `Bị chặn quyền PERMISSION_DENIED tại "${CLOUD_ROOT_PATH}". Vào Firebase Console → Realtime Database → Rules → đặt quyền ".read" / ".write" rồi Publish.`;
+      if (upper.includes('TIMEOUT') || upper.includes('NO_RESPONSE')) return `Kết nối tới "${FIREBASE_CONFIG.databaseURL}" chưa phản hồi. Kiểm tra mạng/VPN hoặc bấm "Thử kết nối lại".`;
       return `Kiểm tra kết nối mạng, URL Realtime Database ("${FIREBASE_CONFIG.databaseURL}") và tab Rules trên Firebase Console.`;
     }
 
     function updateFirebaseStatusUI(status, label, code = '', message = '') {
       const guide = status === 'error' ? buildFirebaseErrorGuide(code, message) : '';
       syncState = { status, label, code, message, guide };
-
       setText('cloudSyncBadge', label);
-      const hdrBadge = $('cloudSyncBadge');
-      if (hdrBadge) {
-        hdrBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
-          status === 'online'
-            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-            : (status === 'error'
-              ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-              : 'bg-amber-500/20 text-amber-300 border-amber-500/30')
-        }`;
-      }
-
+      if ($('cloudSyncBadge')) $('cloudSyncBadge').className = `px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${status === 'online' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : (status === 'error' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30')}`;
       setText('gateCloudBadge', label);
-      const gateBadge = $('gateCloudBadge');
-      if (gateBadge) {
-        gateBadge.className = `px-3 py-1 rounded-full text-xs sm:text-sm font-bold border whitespace-nowrap ${
-          status === 'online'
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : (status === 'error'
-              ? 'bg-rose-50 text-rose-700 border-rose-200'
-              : 'bg-amber-50 text-amber-700 border-amber-200')
-        }`;
-      }
-
+      if ($('gateCloudBadge')) $('gateCloudBadge').className = `px-3 py-1 rounded-full text-xs sm:text-sm font-bold border whitespace-nowrap ${status === 'online' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (status === 'error' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200')}`;
       const showAlert = status === 'error' && Boolean(message);
-      const errCodeLabel = code || 'FIREBASE_ERR';
-
-      setText('gateErrorCode', errCodeLabel);
+      setText('gateErrorCode', code || 'FIREBASE_ERR');
       setText('gateErrorMessage', message);
       setText('gateErrorGuide', guide);
       setHidden('gateErrorAlert', !showAlert);
-
-      setText('appErrorCode', errCodeLabel);
+      setText('appErrorCode', code || 'FIREBASE_ERR');
       setText('appErrorMessage', message);
       setText('appErrorGuide', guide);
       setHidden('appErrorAlert', !showAlert);
     }
 
     function validateCurrentMemberAccess() {
-      if (!isMemberLoggedIn()) return true;
-      if (!isCloudReady || !hasSnapshot) return true;
+      if (!isMemberLoggedIn() || !isCloudReady || !hasSnapshot) return true;
       const matched = findMemberByFlexibleName(sessionState.currentMember);
       if (!matched) {
         sessionState.role = 'guest';
@@ -1149,14 +1000,14 @@
     function savePersonalSession() {
       enforceRoleConsistency();
       try {
-        const shouldPersistAdmin = Boolean(sessionState.rememberAdmin && hasAdmin());
-        const shouldPersistMember = Boolean(sessionState.rememberMe && isMemberLoggedIn());
+        const persistAdmin = Boolean(sessionState.rememberAdmin && hasAdmin());
+        const persistMember = Boolean(sessionState.rememberMe && isMemberLoggedIn());
         localStorage.setItem(PERSONAL_SESSION_KEY, JSON.stringify({
-          role: shouldPersistAdmin ? 'admin' : (shouldPersistMember ? 'member' : 'guest'),
-          isAdmin: shouldPersistAdmin,
+          role: persistAdmin ? 'admin' : (persistMember ? 'member' : 'guest'),
+          isAdmin: persistAdmin,
           rememberAdmin: Boolean(sessionState.rememberAdmin),
           adminDisplayName: sessionState.adminDisplayName || 'Admin',
-          currentMember: shouldPersistMember ? sessionState.currentMember : '',
+          currentMember: persistMember ? sessionState.currentMember : '',
           rememberMe: Boolean(sessionState.rememberMe),
           currentView: sanitizeViewName(sessionState.currentView || 'menu')
         }));
@@ -1165,110 +1016,83 @@
 
     function loadPersonalSession() {
       try {
-        const raw = localStorage.getItem(PERSONAL_SESSION_KEY);
-        if (!raw) return;
-        const s = JSON.parse(raw);
-        if (s && typeof s === 'object') {
-          sessionState.rememberAdmin = s.rememberAdmin !== undefined ? Boolean(s.rememberAdmin) : true;
-          sessionState.rememberMe = s.rememberMe !== undefined ? Boolean(s.rememberMe) : true;
-          if (s.adminDisplayName) sessionState.adminDisplayName = String(s.adminDisplayName);
-          sessionState.currentView = sanitizeViewName(s.currentView || 'menu');
-
-          if (sessionState.rememberAdmin && (s.role === 'admin' || s.isAdmin === true)) {
-            sessionState.role = 'admin';
-            sessionState.isAdmin = true;
-            sessionState.currentMember = '';
-          } else if (sessionState.rememberMe && s.currentMember) {
-            sessionState.role = 'member';
-            sessionState.isAdmin = false;
-            sessionState.currentMember = String(s.currentMember);
-          } else {
-            sessionState.role = 'guest';
-            sessionState.isAdmin = false;
-            sessionState.currentMember = '';
-          }
+        const s = JSON.parse(localStorage.getItem(PERSONAL_SESSION_KEY) || 'null');
+        if (!s || typeof s !== 'object') return;
+        sessionState.rememberAdmin = s.rememberAdmin !== undefined ? Boolean(s.rememberAdmin) : true;
+        sessionState.rememberMe = s.rememberMe !== undefined ? Boolean(s.rememberMe) : true;
+        if (s.adminDisplayName) sessionState.adminDisplayName = String(s.adminDisplayName);
+        sessionState.currentView = sanitizeViewName(s.currentView || 'menu');
+        if (sessionState.rememberAdmin && (s.role === 'admin' || s.isAdmin === true)) {
+          sessionState.role = 'admin';
+          sessionState.isAdmin = true;
+          sessionState.currentMember = '';
+        } else if (sessionState.rememberMe && s.currentMember) {
+          sessionState.role = 'member';
+          sessionState.isAdmin = false;
+          sessionState.currentMember = String(s.currentMember);
         }
         enforceRoleConsistency();
       } catch (e) {}
     }
 
-    function normalizeArrayNode(raw) {
-      if (!raw) return [];
-      if (Array.isArray(raw)) return raw.filter(Boolean);
-      if (typeof raw === 'object') return Object.values(raw).filter(Boolean);
-      return [];
-    }
+    const normalizeArrayNode = raw => !raw ? [] : (Array.isArray(raw) ? raw.filter(Boolean) : (typeof raw === 'object' ? Object.values(raw).filter(Boolean) : []));
 
     function ingestCloudSnapshot(snapVal) {
       const root = (snapVal && typeof snapVal === 'object') ? snapVal : {};
       const adminConfig = (root.adminConfig && typeof root.adminConfig === 'object') ? root.adminConfig : {};
-
-      if (adminConfig.password && String(adminConfig.password).trim() !== '') {
-        sessionState.adminPass = String(adminConfig.password).trim();
-      } else {
-        sessionState.adminPass = DEFAULT_ADMIN_PASS;
-      }
+      sessionState.adminPass = adminConfig.password?.trim() || DEFAULT_ADMIN_PASS;
 
       const defaultNormalPrice = Number(root.priceRules?.normal ?? 40000);
-      const parsedSampleDishes = normalizeArrayNode(root.sampleDishes).map(d => {
-        if (typeof d === 'string') return { id: uid('sd'), name: d.trim(), price: defaultNormalPrice };
+      const parsedSampleDishes = normalizeArrayNode(root.sampleDishes).map(d => typeof d === 'string'
+        ? { id: uid('sd'), name: d.trim(), price: defaultNormalPrice }
+        : { id: String(d.id || uid('sd')), name: String(d.name || '').trim(), price: Number(d.price) || defaultNormalPrice }
+      ).filter(d => d.name);
+
+      const orders = normalizeArrayNode(root.orders).map(o => ({
+        ...o,
+        id: String(o.id || uid('ord')),
+        qty: Number(o.qty) || 1,
+        price: Number(o.price) || 0,
+        total: Number(o.total) || 0,
+        received: Boolean(o.received)
+      }));
+
+      const paymentLogs = normalizeArrayNode(root.paymentLogs).map(l => ({ ...l, id: String(l.id || uid('pay')), amount: Number(l.amount) || 0 }));
+
+      const rawMembers = normalizeArrayNode(root.members).map(m => {
+        const cleanName = String(m.name || '').trim();
+        const key = getSortedTokensKey(cleanName);
+        const webOrdered = orders.filter(o => getSortedTokensKey(o.memberName) === key).reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const paidTotal = paymentLogs.filter(l => getSortedTokensKey(l.memberName) === key).reduce((s, l) => s + (Number(l.amount) || 0), 0);
+        const explicitImp = m.importedDebt !== undefined ? Math.max(0, Number(m.importedDebt) || 0) : Math.max(0, (Number(m.debt) || 0) + paidTotal - webOrdered);
         return {
-          id: String(d.id || uid('sd')),
-          name: String(d.name || '').trim(),
-          price: Number(d.price) || defaultNormalPrice
+          id: String(m.id || uid('u')),
+          name: cleanName,
+          importedDebt: explicitImp,
+          debt: Math.max(0, explicitImp + webOrdered - paidTotal),
+          canLogin: m.canLogin !== false,
+          canCreateDish: Boolean(m.canCreateDish)
         };
-      }).filter(d => d.name);
+      }).filter(m => m.name);
 
       cloudData = {
         isLocked: Boolean(root.isLocked),
         menuPublished: root.menuPublished !== undefined ? Boolean(root.menuPublished) : true,
         kitchenStatus: root.kitchenStatus || 'pending',
-        priceRules: {
-          normal: 40000,
-          noRice: 30000,
-          special: 42000,
-          ...(root.priceRules && typeof root.priceRules === 'object' ? root.priceRules : {})
-        },
+        priceRules: { normal: 40000, noRice: 30000, special: 42000, ...(root.priceRules || {}) },
         sampleDishes: parsedSampleDishes,
-        members: normalizeArrayNode(root.members).map(m => ({
-          id: String(m.id || uid('u')),
-          name: String(m.name || '').trim(),
-          debt: Number(m.debt) || 0,
-          canLogin: m.canLogin !== false,
-          canCreateDish: Boolean(m.canCreateDish)
-        })).filter(m => m.name),
-        menuItems: normalizeArrayNode(root.menuItems).map(item => ({
-          id: String(item.id || uid('m')),
-          name: String(item.name || '').trim(),
-          price: Number(item.price) || 0
-        })).filter(item => item.name),
-        orders: normalizeArrayNode(root.orders).map(o => ({
-          ...o,
-          id: String(o.id || uid('ord')),
-          qty: Number(o.qty) || 1,
-          price: Number(o.price) || 0,
-          total: Number(o.total) || 0,
-          received: Boolean(o.received)
-        })),
-        paymentLogs: normalizeArrayNode(root.paymentLogs).map(l => ({
-          ...l,
-          id: String(l.id || uid('pay')),
-          amount: Number(l.amount) || 0
-        })),
+        members: syncMembersAndDebtsLogically(rawMembers, orders, paymentLogs, { ensureOrderersExist: false }),
+        menuItems: normalizeArrayNode(root.menuItems).map(item => ({ id: String(item.id || uid('m')), name: String(item.name || '').trim(), price: Number(item.price) || 0 })).filter(item => item.name),
+        orders,
+        paymentLogs,
         adminConfig
       };
-
       draftSampleDishes = cloudData.sampleDishes.map(d => ({ ...d }));
     }
 
     async function writeCloudPath(subPath, value) {
       if (!isCloudReady || !db) {
-        updateFirebaseStatusUI(
-          'error',
-          '🔴 Lỗi kết nối',
-          'DB_NOT_READY',
-          `Firebase Realtime Database chưa sẵn sàng khi ghi "${CLOUD_ROOT_PATH}/${subPath}".`
-        );
+        updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', 'DB_NOT_READY', `Firebase chưa sẵn sàng khi ghi "${CLOUD_ROOT_PATH}/${subPath}".`);
         return false;
       }
       try {
@@ -1276,46 +1100,14 @@
         updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
         return true;
       } catch (err) {
-        const errCode = String(err?.code || 'WRITE_ERROR').toUpperCase();
-        const errMsg = err?.message || String(err);
-        updateFirebaseStatusUI(
-          'error',
-          '🔴 Lỗi kết nối',
-          errCode,
-          `Không thể ghi "${CLOUD_ROOT_PATH}/${subPath}": ${errMsg}`
-        );
+        updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', String(err?.code || 'WRITE_ERROR').toUpperCase(), `Không thể ghi "${CLOUD_ROOT_PATH}/${subPath}": ${err?.message || err}`);
         return false;
       }
     }
 
-    function clearConnectTimeout() {
-      if (connectTimeoutTimer) {
-        clearTimeout(connectTimeoutTimer);
-        connectTimeoutTimer = null;
-      }
-    }
-
     function initRealtimeDatabase() {
-      clearConnectTimeout();
-      if (typeof unsubscribeRoot === 'function') {
-        try { unsubscribeRoot(); } catch (e) {}
-        unsubscribeRoot = null;
-      }
-
-      const dbUrl = String(FIREBASE_CONFIG.databaseURL || '').trim();
-      const validUrl = /^https:\/\/[a-z0-9-]+([a-z0-9.-]*)\.(firebaseio\.com|firebasedatabase\.app)$/i.test(dbUrl);
-      const validApiKey = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_'));
-
-      if (!validApiKey || !validUrl) {
-        isCloudReady = false;
-        updateFirebaseStatusUI(
-          'error',
-          '🔴 Lỗi kết nối',
-          'INVALID_CONFIG',
-          `Cấu hình Firebase không hợp lệ (databaseURL: "${dbUrl}").`
-        );
-        return;
-      }
+      if (connectTimeoutTimer) { clearTimeout(connectTimeoutTimer); connectTimeoutTimer = null; }
+      if (typeof unsubscribeRoot === 'function') { try { unsubscribeRoot(); } catch (e) {} unsubscribeRoot = null; }
 
       try {
         const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
@@ -1325,85 +1117,45 @@
 
         connectTimeoutTimer = setTimeout(() => {
           if (!hasSnapshot && syncState.status === 'connecting') {
-            updateFirebaseStatusUI(
-              'error',
-              '🔴 Lỗi kết nối',
-              'CONNECTION_TIMEOUT',
-              `Quá thời gian chờ phản hồi từ "${CLOUD_ROOT_PATH}". Kiểm tra kết nối mạng, Rules hoặc bấm Thử kết nối lại.`
-            );
+            updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', 'CONNECTION_TIMEOUT', `Quá thời gian chờ phản hồi từ "${CLOUD_ROOT_PATH}".`);
           }
         }, 6000);
 
         const rootRef = ref(db, CLOUD_ROOT_PATH);
-
         unsubscribeRoot = onValue(rootRef, async snapshot => {
-          clearConnectTimeout();
+          if (connectTimeoutTimer) { clearTimeout(connectTimeoutTimer); connectTimeoutTimer = null; }
           if (!snapshot.exists() && !hasSnapshot) {
             hasSnapshot = true;
             const seedRoot = {
-              isLocked: false,
-              menuPublished: true,
-              kitchenStatus: 'pending',
+              isLocked: false, menuPublished: true, kitchenStatus: 'pending',
               priceRules: { normal: 40000, noRice: 30000, special: 42000 },
-              sampleDishes: [],
-              members: [],
-              menuItems: [],
-              orders: [],
-              paymentLogs: [],
+              sampleDishes: [], members: [], menuItems: [], orders: [], paymentLogs: [],
               adminConfig: { password: DEFAULT_ADMIN_PASS }
             };
             ingestCloudSnapshot(seedRoot);
             updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
             renderUI();
-            try { await set(rootRef, seedRoot); } catch (seedErr) {}
+            try { await set(rootRef, seedRoot); } catch (e) {}
             return;
           }
-
           hasSnapshot = true;
           ingestCloudSnapshot(snapshot.val());
           updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
           validateCurrentMemberAccess();
           renderUI();
         }, error => {
-          clearConnectTimeout();
-          const errCode = String(error?.code || 'READ_ERROR').toUpperCase();
-          const errMsg = error?.message || String(error);
-          updateFirebaseStatusUI(
-            'error',
-            '🔴 Lỗi kết nối',
-            errCode,
-            `Lỗi đồng bộ Realtime Database tại "${CLOUD_ROOT_PATH}": ${errMsg}`
-          );
+          if (connectTimeoutTimer) { clearTimeout(connectTimeoutTimer); connectTimeoutTimer = null; }
+          updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', String(error?.code || 'READ_ERROR').toUpperCase(), `Lỗi đồng bộ Realtime Database: ${error?.message || error}`);
           renderUI();
         });
       } catch (err) {
-        clearConnectTimeout();
-        const errCode = String(err?.code || 'INIT_ERROR').toUpperCase();
-        updateFirebaseStatusUI(
-          'error',
-          '🔴 Lỗi kết nối',
-          errCode,
-          `Lỗi khởi tạo Firebase SDK: ${err?.message || err}`
-        );
+        updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', String(err?.code || 'INIT_ERROR').toUpperCase(), `Lỗi khởi tạo Firebase SDK: ${err?.message || err}`);
       }
     }
 
-    function retryFirebaseConnection() {
-      hasSnapshot = false;
-      updateFirebaseStatusUI('connecting', '⏳ Đang kết nối');
-      initRealtimeDatabase();
-    }
-
     async function deriveCryptoKey(secret, salt) {
-      const enc = new TextEncoder();
-      const baseKey = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveKey']);
-      return crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
-        baseKey,
-        { name: 'AES-GCM', length: 256 },
-        false,
-        ['encrypt', 'decrypt']
-      );
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     }
 
     async function saveSecurePaymentConfig() {
@@ -1420,14 +1172,8 @@
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const key = await deriveCryptoKey(sessionState.adminPass + '::vietqr_vault', salt);
-        const cipher = await crypto.subtle.encrypt(
-          { name: 'AES-GCM', iv },
-          key,
-          new TextEncoder().encode(JSON.stringify(securePaymentVault))
-        );
-        localStorage.setItem(SECURE_PAYMENT_KEY, JSON.stringify({
-          s: Array.from(salt), iv: Array.from(iv), d: Array.from(new Uint8Array(cipher))
-        }));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(securePaymentVault)));
+        localStorage.setItem(SECURE_PAYMENT_KEY, JSON.stringify({ s: Array.from(salt), iv: Array.from(iv), d: Array.from(new Uint8Array(cipher)) }));
       } catch (e) {}
       updateVietQrPreview();
       alert('Đã mã hóa và lưu thông tin chuyển khoản an toàn.');
@@ -1435,16 +1181,10 @@
 
     async function loadSecurePaymentConfig() {
       try {
-        const raw = localStorage.getItem(SECURE_PAYMENT_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
+        const parsed = JSON.parse(localStorage.getItem(SECURE_PAYMENT_KEY) || 'null');
         if (parsed?.s && parsed?.iv && parsed?.d && crypto?.subtle) {
           const key = await deriveCryptoKey(sessionState.adminPass + '::vietqr_vault', new Uint8Array(parsed.s));
-          const plain = await crypto.subtle.decrypt(
-            { name: 'AES-GCM', iv: new Uint8Array(parsed.iv) },
-            key,
-            new Uint8Array(parsed.d)
-          );
+          const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(parsed.iv) }, key, new Uint8Array(parsed.d));
           const data = JSON.parse(new TextDecoder().decode(plain));
           securePaymentVault = {
             bankCode: String(data.bankCode || 'MB').toUpperCase(),
@@ -1458,84 +1198,24 @@
       } catch (e) {}
     }
 
-    function showGateError(msg) {
-      const el = $('gateLoginError');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-    }
-
-    function clearGateLoginError() {
-      const el = $('gateLoginError');
-      if (!el) return;
-      el.textContent = '';
-      el.classList.add('hidden');
-    }
-
-    function showGateAdminError(msg) {
-      const el = $('gateAdminError');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-    }
-
-    function clearGateAdminError() {
-      const el = $('gateAdminError');
-      if (!el) return;
-      el.textContent = '';
-      el.classList.add('hidden');
-    }
-
-    function toggleGateForgotPasswordGuide() {
-      const box = $('gateForgotPasswordGuideBox');
-      if (box) box.classList.toggle('hidden');
-    }
+    const showGateError = msg => { const el = $('gateLoginError'); if (el) { el.textContent = msg; el.classList.remove('hidden'); } };
+    const clearGateLoginError = () => { const el = $('gateLoginError'); if (el) { el.textContent = ''; el.classList.add('hidden'); } };
+    const showGateAdminError = msg => { const el = $('gateAdminError'); if (el) { el.textContent = msg; el.classList.remove('hidden'); } };
+    const clearGateAdminError = () => { const el = $('gateAdminError'); if (el) { el.textContent = ''; el.classList.add('hidden'); } };
 
     function detectAdminRoute() {
       try {
-        const hash = (window.location.hash || '').toLowerCase().trim();
-        const search = (window.location.search || '').toLowerCase().trim();
+        const hash = (window.location.hash || '').toLowerCase();
+        const search = (window.location.search || '').toLowerCase();
         const pathname = (window.location.pathname || '').toLowerCase().replace(/\/+$/, '');
         const params = new URLSearchParams(window.location.search || '');
-        const roleParam = (params.get('role') || params.get('mode') || params.get('tab') || '').toLowerCase().trim();
-        const matched = (
-          hash === '#admin' ||
-          hash.startsWith('#admin') ||
-          params.has('admin') ||
-          roleParam === 'admin' ||
-          /(?:^|[?&])admin(?:=|&|$)/i.test(search) ||
-          pathname.endsWith('/admin')
-        );
-        if (matched) {
+        const roleParam = (params.get('role') || params.get('mode') || params.get('tab') || '').toLowerCase();
+        if (hash.startsWith('#admin') || params.has('admin') || roleParam === 'admin' || /(?:^|[?&])admin(?:=|&|$)/i.test(search) || pathname.endsWith('/admin')) {
           isAdminRouteMode = true;
           gateActiveTab = 'admin';
         }
-        return isAdminRouteMode;
-      } catch (e) {
-        return isAdminRouteMode;
-      }
-    }
-
-    function enableAdminLoginMode() {
-      isAdminRouteMode = true;
-      gateActiveTab = 'admin';
-      clearGateLoginError();
-      clearGateAdminError();
-      renderGateScreen();
-      setTimeout(() => $('gateAdminPassInput')?.focus(), 40);
-    }
-
-    function switchGateTab(tab) {
-      if (!isAdminRouteMode) return;
-      gateActiveTab = tab === 'member' ? 'member' : 'admin';
-      clearGateLoginError();
-      clearGateAdminError();
-      renderGateScreen();
-      if (gateActiveTab === 'admin') {
-        setTimeout(() => $('gateAdminPassInput')?.focus(), 40);
-      } else {
-        setTimeout(() => $('gateMemberNameInput')?.focus(), 40);
-      }
+      } catch (e) {}
+      return isAdminRouteMode;
     }
 
     function renderGateScreen() {
@@ -1555,50 +1235,24 @@
         setHidden('gateMemberForm', showAdmin);
         setHidden('gateAdminForm', !showAdmin);
         setText('gateSubtitle', showAdmin ? 'Đăng nhập quản trị viên hệ thống' : 'Đăng nhập thành viên (đặt cơm thử)');
-
-        const btnAdmin = $('gateTabBtn-admin');
-        const btnMember = $('gateTabBtn-member');
-        if (btnAdmin && btnMember) {
-          if (showAdmin) {
-            btnAdmin.className = 'py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer bg-amber-600 text-white shadow-sm';
-            btnMember.className = 'py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-blue-700';
-          } else {
-            btnMember.className = 'py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer bg-blue-600 text-white shadow-sm';
-            btnAdmin.className = 'py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer text-slate-700 hover:text-amber-700';
-          }
+        if ($('gateTabBtn-admin') && $('gateTabBtn-member')) {
+          $('gateTabBtn-admin').className = `py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer ${showAdmin ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:text-amber-700'}`;
+          $('gateTabBtn-member').className = `py-3 px-3 rounded-xl text-base font-extrabold transition cursor-pointer ${!showAdmin ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-700 hover:text-blue-700'}`;
         }
       }
-
-      const remEl = $('gateRememberCheckbox');
-      if (remEl) remEl.checked = Boolean(sessionState.rememberMe);
-      const adminRemEl = $('gateAdminRememberCheckbox');
-      if (adminRemEl) adminRemEl.checked = Boolean(sessionState.rememberAdmin);
+      if ($('gateRememberCheckbox')) $('gateRememberCheckbox').checked = Boolean(sessionState.rememberMe);
+      if ($('gateAdminRememberCheckbox')) $('gateAdminRememberCheckbox').checked = Boolean(sessionState.rememberAdmin);
     }
 
     function submitGateMemberLogin(e) {
       e.preventDefault();
       clearGateLoginError();
       const rawInput = ($('gateMemberNameInput')?.value || '').trim();
-      if (!rawInput) {
-        showGateError('Tên thành viên không tồn tại, vui lòng kiểm tra lại');
-        return;
-      }
-
-      if (!hasSnapshot && syncState.status === 'error') {
-        showGateError('Không thể kết nối Firebase Realtime Database. Vui lòng bấm "Thử kết nối lại" hoặc kiểm tra cảnh báo ở trên.');
-        return;
-      }
-
+      if (!rawInput) return showGateError('Tên thành viên không tồn tại, vui lòng kiểm tra lại');
+      if (!hasSnapshot && syncState.status === 'error') return showGateError('Không thể kết nối Firebase Realtime Database.');
       const matched = findMemberByFlexibleName(rawInput);
-      if (!matched) {
-        showGateError('Tên thành viên không tồn tại trên hệ thống, vui lòng kiểm tra lại');
-        return;
-      }
-
-      if (matched.canLogin === false) {
-        showGateError('Tài khoản hiện đang bị khóa quyền đăng nhập');
-        return;
-      }
+      if (!matched) return showGateError('Tên thành viên không tồn tại trên hệ thống, vui lòng kiểm tra lại');
+      if (matched.canLogin === false) return showGateError('Tài khoản hiện đang bị khóa quyền đăng nhập');
 
       sessionState.role = 'member';
       sessionState.currentMember = matched.name;
@@ -1616,11 +1270,7 @@
       clearGateAdminError();
       const enteredPass = ($('gateAdminPassInput')?.value || '').trim();
       const validPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
-
-      if (!enteredPass || enteredPass !== validPass) {
-        showGateAdminError('Mật khẩu Admin không đúng!');
-        return;
-      }
+      if (!enteredPass || enteredPass !== validPass) return showGateAdminError('Mật khẩu Admin không đúng!');
 
       sessionState.role = 'admin';
       sessionState.isAdmin = true;
@@ -1629,7 +1279,6 @@
       sessionState.adminPass = validPass;
       sessionState.currentView = 'admin';
       setVal('gateAdminPassInput', '');
-
       await loadSecurePaymentConfig();
       savePersonalSession();
       switchMainTab('admin');
@@ -1639,20 +1288,10 @@
     const openModal = id => $(id)?.classList.remove('hidden');
     const closeModal = id => $(id)?.classList.add('hidden');
 
-    function logoutAdminSession() {
+    function logoutSession() {
       sessionState.role = 'guest';
       sessionState.isAdmin = false;
       sessionState.currentMember = '';
-      sessionState.currentView = 'menu';
-      detectAdminRoute();
-      savePersonalSession();
-      renderUI();
-    }
-
-    function logoutMemberSession() {
-      sessionState.role = 'guest';
-      sessionState.currentMember = '';
-      sessionState.isAdmin = false;
       sessionState.currentView = 'menu';
       detectAdminRoute();
       savePersonalSession();
@@ -1660,7 +1299,7 @@
     }
 
     function switchMainTab(tabName, scrollSecId) {
-      if (!hasAnySession()) { renderGateScreen(); return; }
+      if (!hasAnySession()) return renderGateScreen();
       enforceRoleConsistency();
       tabName = sanitizeViewName(tabName);
       sessionState.currentView = tabName;
@@ -1685,15 +1324,10 @@
     function renderNavActive() {
       document.querySelectorAll('.nav-pill').forEach(btn => {
         btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-300', 'shadow-md');
-        if (btn.id === 'navBtn-admin') {
-          btn.classList.add('bg-amber-500/15', 'text-amber-300', 'border-amber-500/40');
-        } else if (btn.id === 'topNavBtn-membersList') {
-          btn.classList.add('bg-emerald-500/15', 'text-emerald-200', 'border-emerald-400/40');
-        } else {
-          btn.classList.add('bg-[#1B2A44]', 'text-slate-200', 'border-[#33486B]', 'hover:bg-[#243758]');
-        }
+        if (btn.id === 'navBtn-admin') btn.classList.add('bg-amber-500/15', 'text-amber-300', 'border-amber-500/40');
+        else if (btn.id === 'topNavBtn-membersList') btn.classList.add('bg-emerald-500/15', 'text-emerald-200', 'border-emerald-400/40');
+        else btn.classList.add('bg-[#1B2A44]', 'text-slate-200', 'border-[#33486B]', 'hover:bg-[#243758]');
       });
-
       const active = $('navBtn-' + sessionState.currentView) || (sessionState.currentView === 'membersList' ? $('topNavBtn-membersList') : null);
       if (active) {
         active.classList.remove('bg-[#1B2A44]', 'bg-amber-500/15', 'bg-emerald-500/15', 'text-slate-200', 'text-amber-300', 'text-emerald-200', 'border-[#33486B]', 'border-amber-500/40', 'border-emerald-400/40');
@@ -1710,7 +1344,6 @@
       setText('vnDateText', getTodayVN());
       setText('headerMemberCount', `👥 ${n} TV`);
       ['topHeaderMemberCount', 'kpiTotalMembers', 'viewMembersTotalCount', 'viewMembersBadgeCount'].forEach(id => setText(id, n));
-      setText('debtMemberCountPill', `${n} thành viên`);
 
       const badge = $('roleBadge');
       if (canAdmin) {
@@ -1718,22 +1351,18 @@
         if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap';
         setHidden('btnAdminAuth', false);
       } else if (memberActive) {
-        const permLabel = canCurrentMemberCreateDish() ? ' · Được tạo món' : '';
-        setText('roleBadge', `👤 ${sessionState.currentMember}${permLabel}`);
+        setText('roleBadge', `👤 ${sessionState.currentMember}${canCurrentMemberCreateDish() ? ' · Được tạo món' : ''}`);
         if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap';
         setHidden('btnAdminAuth', true);
       } else {
         setText('roleBadge', '👤 Khách');
-        if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap';
         setHidden('btnAdminAuth', true);
       }
 
       setText('navMemberSessionLabel', sessionState.currentMember);
       setHidden('navMemberBadge', !memberActive);
       setHidden('navMemberLogoutBtn', !memberActive);
-
-      ['adminToolbar', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu', 'btnAddMemberDebt', 'btnBulkReceive', 'navBtn-detail']
-        .forEach(id => setHidden(id, !canAdmin));
+      ['adminToolbar', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu', 'navBtn-detail'].forEach(id => setHidden(id, !canAdmin));
 
       setHidden('lockBadge', !cloudData.isLocked);
       setText('lockIcon', cloudData.isLocked ? '🔒' : '🔓');
@@ -1747,55 +1376,33 @@
       setHidden('btnResetKitchen', !sent);
       setText('btnKitchenLabel', sent ? 'Cập nhật bếp' : 'Gửi bếp');
 
-      const unpaidMoney = cloudData.members.reduce((s, m) => s + Math.max(0, Number(m.debt) || 0), 0);
-      const unpaidUsers = cloudData.members.filter(m => (Number(m.debt) || 0) > 0).length;
       setText('kpiPeopleToday', new Set(cloudData.orders.map(o => o.memberName)).size);
       setText('kpiMealsToday', cloudData.orders.reduce((s, o) => s + (Number(o.qty) || 0), 0));
-      setText('kpiUnpaidMoney', formatVND(unpaidMoney));
-      setText('kpiUnpaidUsers', unpaidUsers);
-      setText('debtActivePill', `${unpaidUsers} đang nợ`);
+      setText('kpiUnpaidMoney', formatVND(cloudData.members.reduce((s, m) => s + Math.max(0, Number(m.debt) || 0), 0)));
+      setText('kpiUnpaidUsers', cloudData.members.filter(m => (Number(m.debt) || 0) > 0).length);
     }
 
     function getDraftEntry(dishId) {
       const cur = draftSelection[dishId];
       if (!cur) return { qty: 0, withRice: true };
-      if (typeof cur === 'number') return { qty: cur, withRice: true };
-      return { qty: Number(cur.qty) || 0, withRice: cur.withRice !== false };
+      return typeof cur === 'number' ? { qty: cur, withRice: true } : { qty: Number(cur.qty) || 0, withRice: cur.withRice !== false };
     }
 
     function renderSampleDishScrollDropdown() {
       const allSamples = Array.isArray(cloudData.sampleDishes) ? cloudData.sampleDishes : [];
       const query = normalizeForTokenMatch($('menuDishName')?.value || '');
-      const filtered = query
-        ? allSamples.filter(d => normalizeForTokenMatch(d.name).includes(query))
-        : allSamples;
-
+      const filtered = query ? allSamples.filter(d => normalizeForTokenMatch(d.name).includes(query)) : allSamples;
       setHidden('sampleDishDropdownMenu', !isSampleDropdownOpen);
       if (!isSampleDropdownOpen) return;
-
-      if (!filtered.length) {
-        setHtml(
-          'sampleDishDropdownList',
-          '<div class="px-3.5 py-4 text-center text-xs text-slate-400">Chưa có món mẫu nào phù hợp.</div>'
-        );
-        return;
-      }
-
-      setHtml(
-        'sampleDishDropdownList',
-        filtered.map(d => {
+      setHtml('sampleDishDropdownList', !filtered.length
+        ? '<div class="px-3.5 py-4 text-center text-xs text-slate-400">Chưa có món mẫu nào phù hợp.</div>'
+        : filtered.map(d => {
           const price = Number(d.price) || Number(cloudData.priceRules?.normal) || 40000;
-          return `<button
-            type="button"
-            data-sample-name="${escapeHtml(d.name)}"
-            data-sample-price="${price}"
-            class="sample-dropdown-item w-full px-3.5 py-2.5 text-left hover:bg-[#162C44] flex items-center justify-between gap-3 transition cursor-pointer"
-          >
+          return `<button type="button" data-sample-name="${escapeHtml(d.name)}" data-sample-price="${price}" class="sample-dropdown-item w-full px-3.5 py-2.5 text-left hover:bg-[#162C44] flex items-center justify-between gap-3 transition cursor-pointer">
             <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(d.name)}</span>
             <span class="text-xs sm:text-sm font-extrabold text-emerald-400 shrink-0">${formatVND(price)}</span>
           </button>`;
-        }).join('')
-      );
+        }).join(''));
     }
 
     function renderMenuView() {
@@ -1803,18 +1410,12 @@
       setHidden('menuCreateDishWrapper', !canCreateDish);
       if (!canCreateDish) isSampleDropdownOpen = false;
       renderSampleDishScrollDropdown();
-
       setText('menuDishTotalCount', cloudData.menuItems.length);
 
       const ordererName = getActiveOrdererName();
       const badgeEl = $('menuAutoOrdererBadge');
-      if (ordererName) {
-        setText('menuAutoOrdererBadge', `✅ ${ordererName}`);
-        if (badgeEl) badgeEl.className = 'px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs sm:text-sm font-extrabold';
-      } else {
-        setText('menuAutoOrdererBadge', '⚠️ Chưa đăng nhập User');
-        if (badgeEl) badgeEl.className = 'px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs sm:text-sm font-bold';
-      }
+      setText('menuAutoOrdererBadge', ordererName ? `✅ ${ordererName}` : '⚠️ Chưa đăng nhập User');
+      if (badgeEl) badgeEl.className = `px-3 py-1 rounded-lg text-xs sm:text-sm border ${ordererName ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40 font-extrabold' : 'bg-amber-500/20 text-amber-300 border-amber-400/40 font-bold'}`;
 
       if (!cloudData.menuPublished && !hasAdmin()) {
         setHtml('menuCol1DishList', '<div class="col-span-full py-10 text-center text-xs sm:text-sm text-white/80 bg-[#18263D] rounded-xl border border-white/10">⏸️ Thực đơn chưa được mở.</div>');
@@ -1825,7 +1426,6 @@
           const entry = getDraftEntry(item.id);
           const active = entry.qty > 0;
           const unitPrice = getEffectiveUnitPrice(item, entry.withRice);
-          const radioName = `riceOpt_${item.id}`;
           return `<div class="p-3 rounded-xl border ${active ? 'bg-emerald-950/70 border-emerald-400' : 'bg-[#18263D] border-white/10'} space-y-2 text-white">
             <div class="flex items-start justify-between gap-2">
               <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
@@ -1839,123 +1439,69 @@
                 <button type="button" data-dish-id="${item.id}" data-step="-1" class="draft-step-btn w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 font-bold text-xs cursor-pointer">-</button>
                 <span class="w-6 text-center text-xs font-extrabold">${entry.qty}</span>
                 <button type="button" data-dish-id="${item.id}" data-step="1" class="draft-step-btn w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 font-bold text-xs cursor-pointer">+</button>
-                ${canCreateDish ? `<button type="button" data-dish-id="${item.id}" class="delete-menu-dish-btn px-2 h-6 rounded-md bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-500/40 font-bold text-[11px] cursor-pointer" title="Xóa món">Xóa</button>` : ''}
+                ${canCreateDish ? `<button type="button" data-dish-id="${item.id}" class="delete-menu-dish-btn px-2 h-6 rounded-md bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-500/40 font-bold text-[11px] cursor-pointer">Xóa</button>` : ''}
               </div>
             </div>
             <div class="flex items-center gap-3 pl-5 text-[11px] text-slate-200">
-              <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-                <input type="radio" name="${radioName}" data-dish-id="${item.id}" data-with-rice="1" ${entry.withRice ? 'checked' : ''} class="draft-rice-radio text-emerald-400 cursor-pointer" />
-                <span>Có cơm</span>
-              </label>
-              <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-                <input type="radio" name="${radioName}" data-dish-id="${item.id}" data-with-rice="0" ${!entry.withRice ? 'checked' : ''} class="draft-rice-radio text-amber-400 cursor-pointer" />
-                <span>Không cơm</span>
-              </label>
+              <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input type="radio" name="riceOpt_${item.id}" data-dish-id="${item.id}" data-with-rice="1" ${entry.withRice ? 'checked' : ''} class="draft-rice-radio text-emerald-400 cursor-pointer" /><span>Có cơm</span></label>
+              <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input type="radio" name="riceOpt_${item.id}" data-dish-id="${item.id}" data-with-rice="0" ${!entry.withRice ? 'checked' : ''} class="draft-rice-radio text-amber-400 cursor-pointer" /><span>Không cơm</span></label>
             </div>
           </div>`;
         }).join(''));
       }
 
-      updateDraftSummary();
-      renderMenuCol2();
-    }
-
-    function toggleDraftDish(id, checked) {
-      const cur = getDraftEntry(id);
-      if (checked) draftSelection[id] = { qty: cur.qty > 0 ? cur.qty : 1, withRice: cur.withRice };
-      else delete draftSelection[id];
-      renderMenuView();
-    }
-
-    function setDraftRiceOption(id, withRice) {
-      const cur = getDraftEntry(id);
-      draftSelection[id] = { qty: cur.qty > 0 ? cur.qty : 1, withRice: Boolean(withRice) };
-      renderMenuView();
-    }
-
-    function stepDraftQty(id, delta) {
-      const cur = getDraftEntry(id);
-      const next = cur.qty + delta;
-      if (next <= 0) delete draftSelection[id];
-      else draftSelection[id] = { qty: Math.min(20, next), withRice: cur.withRice };
-      renderMenuView();
-    }
-
-    function cancelMenuSelection() { draftSelection = {}; renderMenuView(); }
-
-    function updateDraftSummary() {
       let amt = 0, qty = 0;
       Object.entries(draftSelection).forEach(([id]) => {
         const d = cloudData.menuItems.find(m => m.id === id);
         const e = getDraftEntry(id);
-        if (d && e.qty > 0) {
-          amt += getEffectiveUnitPrice(d, e.withRice) * e.qty;
-          qty += e.qty;
-        }
+        if (d && e.qty > 0) { amt += getEffectiveUnitPrice(d, e.withRice) * e.qty; qty += e.qty; }
       });
       setText('menuSelectedTotal', formatVND(amt));
       setText('menuSelectedCount', `(${qty} phần)`);
-    }
 
-    async function applyMenuSelection() {
-      if (!validateCurrentMemberAccess()) { renderUI(); return; }
-      if (cloudData.isLocked && !hasAdmin()) return alert('Sổ đặt cơm hôm nay đã khóa!');
-      const memberName = getActiveOrdererName();
-      if (!memberName) return alert('Vui lòng đăng nhập User hoặc Admin trước khi đặt món!');
-
-      const picks = Object.entries(draftSelection).filter(([id]) => getDraftEntry(id).qty > 0);
-      if (!picks.length) return alert('Vui lòng chọn ít nhất 1 món!');
-
-      const nowStr = getNowTimeVN();
-      const nextOrders = [...cloudData.orders];
-      const nextMembers = cloudData.members.map(m => ({ ...m }));
-
-      picks.forEach(([id]) => {
-        const d = cloudData.menuItems.find(m => m.id === id);
-        const e = getDraftEntry(id);
-        if (!d || e.qty <= 0) return;
-        const withRice = e.withRice !== false;
-        const riceLabel = withRice ? 'Có cơm' : 'Không cơm';
-        const unitPrice = getEffectiveUnitPrice(d, withRice);
-        const total = unitPrice * e.qty;
-        nextOrders.push({
-          id: uid('ord'),
-          memberName,
-          baseDishName: d.name,
-          dishName: `${d.name} (${riceLabel})`,
-          withRice,
-          qty: e.qty,
-          price: unitPrice,
-          total,
-          createdAt: nowStr,
-          received: false
-        });
-        const mem = nextMembers.find(m => getSortedTokensKey(m.name) === getSortedTokensKey(memberName));
-        if (mem) mem.debt = (Number(mem.debt) || 0) + total;
-      });
-
-      draftSelection = {};
-      await writeCloudPath('orders', nextOrders);
-      await writeCloudPath('members', nextMembers);
-    }
-
-    function renderMenuCol2() {
       const list = cloudData.orders;
-      setText('menuCol2FilterLabel', 'Đang hiển thị tất cả món đã đặt của mọi thành viên');
       setText('menuCol2CountBadge', `${list.reduce((s, o) => s + (Number(o.qty) || 0), 0)} suất`);
       setHtml('menuCol2OrderedList', !list.length
         ? '<div class="py-12 text-center text-xs sm:text-sm text-slate-500 bg-white rounded-xl border border-emerald-100">Chưa có món nào được đặt.</div>'
-        : list.map(o => {
-          const canDelete = canDeleteOrderItem(o);
-          return `<div class="bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-2">
+        : list.map(o => `<div class="bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(o.memberName)} <span class="text-emerald-700">×${o.qty}</span></div>
               <div class="text-xs text-slate-600 truncate">${escapeHtml(o.dishName)} · <span class="font-semibold text-rose-600">${formatVND(o.total)}</span></div>
               <div class="text-[11px] text-slate-400">${escapeHtml(o.createdAt || '')}</div>
             </div>
-            ${canDelete ? `<button type="button" data-order-id="${o.id}" class="delete-ordered-item-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shrink-0 cursor-pointer">Xóa</button>` : ''}
-          </div>`;
-        }).join(''));
+            ${canDeleteOrderItem(o) ? `<button type="button" data-order-id="${o.id}" class="delete-ordered-item-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shrink-0 cursor-pointer">Xóa</button>` : ''}
+          </div>`).join(''));
+    }
+
+    async function applyMenuSelection() {
+      if (!validateCurrentMemberAccess()) return renderUI();
+      if (cloudData.isLocked && !hasAdmin()) return alert('Sổ đặt cơm hôm nay đã khóa!');
+      const memberName = getActiveOrdererName();
+      if (!memberName) return alert('Vui lòng đăng nhập User hoặc Admin trước khi đặt món!');
+      const picks = Object.entries(draftSelection).filter(([id]) => getDraftEntry(id).qty > 0);
+      if (!picks.length) return alert('Vui lòng chọn ít nhất 1 món!');
+
+      const nowStr = getNowTimeVN();
+      const isoToday = getTodayIsoDateVN();
+      const nextOrders = [...cloudData.orders];
+      picks.forEach(([id]) => {
+        const d = cloudData.menuItems.find(m => m.id === id);
+        const e = getDraftEntry(id);
+        if (!d || e.qty <= 0) return;
+        const withRice = e.withRice !== false;
+        const unitPrice = getEffectiveUnitPrice(d, withRice);
+        nextOrders.push({
+          id: uid('ord'), memberName, baseDishName: d.name,
+          dishName: `${d.name} (${withRice ? 'Có cơm' : 'Không cơm'})`,
+          withRice, qty: e.qty, price: unitPrice, total: unitPrice * e.qty,
+          importDate: isoToday, createdAt: nowStr, received: false
+        });
+      });
+
+      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, cloudData.paymentLogs, { ensureOrderersExist: true, extraMemberNames: [memberName] });
+      draftSelection = {};
+      await writeCloudPath('orders', nextOrders);
+      await writeCloudPath('members', nextMembers);
     }
 
     function openKitchenSummaryModal() {
@@ -1967,7 +1513,6 @@
         cur.qty += Number(o.qty) || 1;
         grouped.set(key, cur);
       });
-
       const items = Array.from(grouped.values());
       const totalQty = items.reduce((s, x) => s + x.qty, 0);
 
@@ -1977,86 +1522,83 @@
       } else {
         setHtml('kitchenSummaryTableBody', items.map(x => `<tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(x.dishName)}</td>
-          <td class="py-2.5 px-3 text-center">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${x.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(x.riceType)}</span>
-          </td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${x.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(x.riceType)}</span></td>
           <td class="py-2.5 px-3 text-right font-extrabold text-blue-700">${x.qty}</td>
         </tr>`).join(''));
-        lastKitchenSummaryText = [
-          `TỔNG HỢP GỬI NHÀ BẾP (${getTodayVN()}):`,
-          ...items.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`),
-          `Tổng cộng: ${totalQty} suất`
-        ].join('\n');
+        lastKitchenSummaryText = [`TỔNG HỢP GỬI NHÀ BẾP (${getTodayVN()}):`, ...items.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`), `Tổng cộng: ${totalQty} suất`].join('\n');
       }
-
       setText('kitchenModalTotalQty', `${totalQty} phần`);
       openModal('kitchenSummaryModal');
-    }
-
-    function copyKitchenSummaryText() {
-      if (!lastKitchenSummaryText) return alert('Chưa có dữ liệu tổng hợp để copy!');
-      navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => alert('Đã copy danh sách gửi nhà bếp!'));
     }
 
     async function deleteOrderedItem(orderId) {
       if (cloudData.isLocked && !hasAdmin()) return alert('Sổ đã khóa, không thể xóa!');
       const ord = cloudData.orders.find(o => o.id === orderId);
-      if (!ord) return;
-      if (!canDeleteOrderItem(ord)) return alert('Bạn chỉ có quyền xóa món do chính mình đặt!');
+      if (!ord || !canDeleteOrderItem(ord)) return alert('Bạn chỉ có quyền xóa món do chính mình đặt!');
       const nextOrders = cloudData.orders.filter(o => o.id !== orderId);
-      const nextMembers = cloudData.members.map(m => {
-        if (getSortedTokensKey(m.name) === getSortedTokensKey(ord.memberName)) {
-          return { ...m, debt: Math.max(0, (Number(m.debt) || 0) - (Number(ord.total) || 0)) };
-        }
-        return { ...m };
-      });
+      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, cloudData.paymentLogs, { ensureOrderersExist: false });
       await writeCloudPath('orders', nextOrders);
       await writeCloudPath('members', nextMembers);
     }
 
-    function renderDebtTable() {
-      const canAdmin = hasAdmin();
-      const kw = ($('debtSearchInput')?.value || '').trim().toLowerCase();
-      const onlyDebt = Boolean($('filterOnlyDebt')?.checked);
+    function fitDebtListModalToViewport() {
+      const wrap = $('debtModalTableWrap');
+      const panel = $('debtListModalPanel');
+      if (!wrap || !panel) return;
+      const count = Math.max(1, (cloudData.members || []).length);
+      const availH = Math.max(220, wrap.clientHeight - 34);
+      const rowH = availH / count;
+      const py = Math.max(2, Math.min(9, Math.floor((rowH - 16) / 2)));
+      const fs = Math.max(10, Math.min(14, Math.floor(rowH - py * 2 - 2)));
+      panel.style.setProperty('--debt-py', `${py}px`);
+      panel.style.setProperty('--debt-fs', `${fs}px`);
+    }
 
-      setHtml('debtTableHead', `<tr class="border-b border-slate-200 text-xs sm:text-sm font-semibold text-slate-500">
-        ${canAdmin ? '<th class="py-2.5 px-2 w-8"><input type="checkbox" id="debtSelectAllCheckbox" /></th>' : ''}
-        <th class="py-2.5 px-3">Tên người đặt</th>
-        <th class="py-2.5 px-3 text-right">Còn nợ</th>
-        <th class="py-2.5 px-3 text-right">Tổng đặt</th>
-        <th class="py-2.5 px-3 text-right">Đã nhận</th>
-        <th class="py-2.5 px-3 text-center">Chuyển khoản</th>
-      </tr>`);
-
-      const rows = cloudData.members.filter(m => (!kw || m.name.toLowerCase().includes(kw)) && (!onlyDebt || (Number(m.debt) || 0) > 0));
-      if (!rows.length) {
-        setHtml('debtTableBody', `<tr><td colspan="${canAdmin ? 6 : 5}" class="py-8 text-center text-xs sm:text-sm text-slate-400">Không có dữ liệu công nợ phù hợp.</td></tr>`);
-      } else {
-        setHtml('debtTableBody', rows.map(m => {
-          const debt = Number(m.debt) || 0;
-          const totalOrdered = cloudData.orders.filter(o => getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name)).reduce((s, o) => s + (Number(o.total) || 0), 0);
-          const paidReceived = cloudData.paymentLogs.filter(l => getSortedTokensKey(l.memberName) === getSortedTokensKey(m.name)).reduce((s, l) => s + (Number(l.amount) || 0), 0);
-          return `<tr class="hover:bg-slate-50/80">
-            ${canAdmin ? `<td class="py-3 px-2"><input type="checkbox" data-member-id="${m.id}" ${selectedDebtIds.has(m.id) ? 'checked' : ''} class="debt-row-checkbox" /></td>` : ''}
-            <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(m.name)}</td>
-            <td class="py-3 px-3 text-right font-extrabold ${debt > 0 ? 'text-[#DC2626]' : 'text-emerald-600'}">${formatVND(debt)}</td>
-            <td class="py-3 px-3 text-right font-semibold text-slate-700">${formatVND(totalOrdered)}</td>
-            <td class="py-3 px-3 text-right font-semibold text-emerald-700">${formatVND(paidReceived)}</td>
-            <td class="py-3 px-3 text-center">
-              <div class="inline-flex items-center gap-1.5">
-                ${canAdmin ? `<button type="button" data-member-id="${m.id}" class="debt-receive-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Nhận</button>` : ''}
-                <button type="button" data-member-name="${escapeHtml(m.name)}" class="debt-qr-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 cursor-pointer">QR</button>
-                ${canAdmin ? `<button type="button" data-member-id="${m.id}" class="debt-clear-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>` : ''}
-              </div>
-            </td>
+    function openDebtListModal() {
+      const members = Array.isArray(cloudData.members) ? cloudData.members : [];
+      setHtml('debtModalTableBody', !members.length
+        ? '<tr><td colspan="2" class="py-6 text-center text-slate-400">Chưa có thành viên nào.</td></tr>'
+        : members.map((m, idx) => {
+          const debt = Math.max(0, Number(m.debt) || 0);
+          const rowBg = debt > 0 ? 'bg-rose-50/60 hover:bg-rose-50' : (idx % 2 === 1 ? 'bg-slate-50/70 hover:bg-slate-100/70' : 'bg-white hover:bg-slate-50');
+          return `<tr class="${rowBg}">
+            <td class="text-left font-semibold text-slate-800 truncate">${escapeHtml(m.name)}</td>
+            <td class="text-right font-bold ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatVND(debt)}</td>
           </tr>`;
         }).join(''));
-      }
-      setText('bulkCount', canAdmin ? selectedDebtIds.size : 0);
+      openModal('debtListModal');
+      requestAnimationFrame(fitDebtListModalToViewport);
+    }
+
+    function renderDebtTable() {
+      const onlyDebt = Boolean($('filterOnlyDebt')?.checked);
+      setHtml('debtTableHead', `<tr class="bg-blue-50/90 border-b-2 border-blue-100 text-sm sm:text-base font-extrabold text-slate-900">
+        <th class="py-3 px-4 w-[34%]">Tên người đặt</th>
+        <th class="py-3 px-4 w-[22%] text-center">Còn nợ</th>
+        <th class="py-3 px-4 w-[24%] text-center">Tổng tiền</th>
+        <th class="py-3 px-4 w-[20%] text-center">Đã nhận</th>
+      </tr>`);
+
+      const rows = cloudData.members.filter(m => !onlyDebt || (Number(m.debt) || 0) > 0);
+      setHtml('debtTableBody', !rows.length
+        ? '<tr><td colspan="4" class="py-7 text-center text-sm text-slate-400">Không có dữ liệu công nợ phù hợp.</td></tr>'
+        : rows.map(m => {
+          const debt = Math.max(0, Number(m.debt) || 0);
+          return `<tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-4 font-semibold text-slate-900">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" data-member-id="${m.id}" ${selectedDebtIds.has(m.id) ? 'checked' : ''} class="debt-row-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0" />
+                <span class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(m.name)}</span>
+              </label>
+            </td>
+            <td class="py-3 px-4 text-center font-extrabold text-sm sm:text-base ${debt > 0 ? 'text-[#DC2626]' : 'text-emerald-600'}">${formatVND(debt)}</td>
+            <td class="py-3 px-4 text-center font-extrabold text-sm sm:text-base text-blue-700">${formatVND(getMemberTotalAmount(m))}</td>
+            <td class="py-3 px-4 text-center"><button type="button" data-member-id="${m.id}" class="debt-receive-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Nhận</button></td>
+          </tr>`;
+        }).join(''));
     }
 
     function openPaymentConfirmModal(memberId) {
-      if (!hasAdmin()) return;
       const mem = cloudData.members.find(m => m.id === memberId);
       if (!mem) return;
       pendingPaymentMemberId = memberId;
@@ -2069,90 +1611,34 @@
       setTimeout(() => $('payModalAmountInput')?.focus(), 50);
     }
 
-    function closePaymentConfirmModal() {
-      pendingPaymentMemberId = null;
-      closeModal('confirmPaymentModal');
-    }
-
     async function submitConfirmPayment(e) {
       e.preventDefault();
-      if (!hasAdmin() || !pendingPaymentMemberId) return;
-      const memberId = pendingPaymentMemberId;
-      const mem = cloudData.members.find(m => m.id === memberId);
+      if (!pendingPaymentMemberId) return;
+      const mem = cloudData.members.find(m => m.id === pendingPaymentMemberId);
       if (!mem) return;
-
       const receivedAmount = Math.max(0, Number($('payModalAmountInput')?.value) || 0);
-      const noteText = ($('payModalNoteInput')?.value || '').trim() || 'Xác nhận thanh toán';
-      const currentDebt = Math.max(0, Number(mem.debt) || 0);
-      const nextDebt = Math.max(0, currentDebt - receivedAmount);
-
-      const nextMembers = cloudData.members.map(m => m.id === memberId ? { ...m, debt: nextDebt } : { ...m });
-      const nextLogs = [
-        { id: uid('pay'), memberName: mem.name, amount: receivedAmount, note: noteText, time: getNowTimeVN() },
-        ...cloudData.paymentLogs
-      ];
-
-      selectedDebtIds.delete(memberId);
-      closePaymentConfirmModal();
+      const noteText = ($('payModalNoteInput')?.value || '').trim();
+      const nextLogs = [{ id: uid('pay'), memberName: mem.name, amount: receivedAmount, note: noteText, time: getNowTimeVN() }, ...cloudData.paymentLogs];
+      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, cloudData.orders, nextLogs, { ensureOrderersExist: false });
+      selectedDebtIds.delete(pendingPaymentMemberId);
+      pendingPaymentMemberId = null;
+      closeModal('confirmPaymentModal');
       await writeCloudPath('members', nextMembers);
       await writeCloudPath('paymentLogs', nextLogs);
-    }
-
-    function toggleDebtRow(id, checked) {
-      if (!hasAdmin()) return;
-      checked ? selectedDebtIds.add(id) : selectedDebtIds.delete(id);
-      setText('bulkCount', selectedDebtIds.size);
-    }
-
-    function toggleSelectAllDebt(checked) {
-      if (!hasAdmin()) return;
-      selectedDebtIds.clear();
-      if (checked) cloudData.members.forEach(m => selectedDebtIds.add(m.id));
-      setText('bulkCount', selectedDebtIds.size);
-      renderDebtTable();
-    }
-
-    async function clearMemberDebt(memberId) {
-      if (!hasAdmin()) return;
-      const mem = cloudData.members.find(m => m.id === memberId);
-      if (!mem) return;
-      const nextMembers = cloudData.members.map(m => m.id === memberId ? { ...m, debt: 0 } : { ...m });
-      selectedDebtIds.delete(memberId);
-      await writeCloudPath('members', nextMembers);
-    }
-
-    async function bulkReceiveDebt() {
-      if (!hasAdmin() || !selectedDebtIds.size) return;
-      const nowStr = getNowTimeVN();
-      const addedLogs = [];
-      const nextMembers = cloudData.members.map(m => {
-        const amt = Number(m.debt) || 0;
-        if (selectedDebtIds.has(m.id) && amt > 0) {
-          addedLogs.push({ id: uid('pay'), memberName: m.name, amount: amt, note: 'Nhận chuyển khoản hàng loạt', time: nowStr });
-          return { ...m, debt: 0 };
-        }
-        return { ...m };
-      });
-      selectedDebtIds.clear();
-      await writeCloudPath('members', nextMembers);
-      if (addedLogs.length) {
-        await writeCloudPath('paymentLogs', [...addedLogs, ...cloudData.paymentLogs]);
-      }
     }
 
     function renderMembersDirectory() {
       setHtml('viewMembersDirectoryGrid', !cloudData.members.length
         ? '<div class="p-8 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Firebase.</div>'
         : cloudData.members.map((m, i) => {
-          const debt = Number(m.debt) || 0;
+          const debt = Math.max(0, Number(m.debt) || 0);
           const canLogin = m.canLogin !== false;
-          const canCreate = m.canCreateDish === true;
           return `<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
             <div class="flex flex-wrap items-center gap-2.5">
               <span class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">${i + 1}</span>
               <span class="text-sm font-semibold text-slate-900">${escapeHtml(m.name)}</span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${canLogin ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${canLogin ? 'Được phép đăng nhập' : 'Khóa đăng nhập'}</span>
-              ${canCreate ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Được tạo món</span>' : ''}
+              ${m.canCreateDish === true ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Được tạo món</span>' : ''}
             </div>
             <span class="text-xs font-bold ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${debt > 0 ? 'Nợ: ' + formatVND(debt) : 'Đã thanh toán'}</span>
           </div>`;
@@ -2163,7 +1649,6 @@
       const orders = cloudData.orders || [];
       const totalQty = orders.reduce((s, o) => s + (Number(o.qty) || 1), 0);
       const totalAmount = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
-
       setText('summaryTotalText', `${totalQty} phần · ${formatVND(totalAmount)}`);
 
       if (!orders.length) {
@@ -2177,14 +1662,9 @@
         const qty = Number(o.qty) || 1;
         const amount = Number(o.total) || ((Number(o.price) || 0) * qty);
         return `<tr class="hover:bg-slate-50/80">
-          <td class="py-2.5 px-3.5 align-top">
-            <div class="font-bold text-slate-900">${escapeHtml(o.memberName || '')}</div>
-            <div class="text-[11px] text-slate-400 font-medium">${escapeHtml(meta.datePart)}</div>
-          </td>
+          <td class="py-2.5 px-3.5 align-top"><div class="font-bold text-slate-900">${escapeHtml(o.memberName || '')}</div><div class="text-[11px] text-slate-400 font-medium">${escapeHtml(meta.datePart)}</div></td>
           <td class="py-2.5 px-3.5 font-semibold text-slate-800 align-middle">${escapeHtml(meta.baseName)}</td>
-          <td class="py-2.5 px-3.5 text-center align-middle">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${meta.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(meta.riceType)}</span>
-          </td>
+          <td class="py-2.5 px-3.5 text-center align-middle"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${meta.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(meta.riceType)}</span></td>
           <td class="py-2.5 px-3.5 text-right font-extrabold text-blue-700 align-middle">${qty}</td>
           <td class="py-2.5 px-3.5 text-right font-extrabold text-rose-600 align-middle">${formatVND(amount)}</td>
         </tr>`;
@@ -2197,10 +1677,6 @@
       </tr>`);
     }
 
-    function copyMenuToZalo() {
-      navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\n')).then(() => alert('Đã copy thực đơn!'));
-    }
-
     async function handleQuickAddOrder(e) {
       e.preventDefault();
       if (!hasAdmin()) return;
@@ -2209,12 +1685,8 @@
       const qty = Math.max(1, Number($('qdQty')?.value) || 1);
       const price = Math.max(0, Number($('qdPrice')?.value) || 0);
       if (!memberName || !dishName) return;
-      const total = qty * price;
-      const nextOrders = [...cloudData.orders, { id: uid('ord'), memberName, dishName, qty, price, total, createdAt: getNowTimeVN(), received: false }];
-      const nextMembers = cloudData.members.map(m => ({ ...m }));
-      let mem = nextMembers.find(m => getSortedTokensKey(m.name) === getSortedTokensKey(memberName));
-      if (!mem) { mem = { id: uid('u'), name: memberName, debt: 0, canLogin: true, canCreateDish: false }; nextMembers.push(mem); }
-      mem.debt = (Number(mem.debt) || 0) + total;
+      const nextOrders = [...cloudData.orders, { id: uid('ord'), memberName, dishName, qty, price, total: qty * price, importDate: getTodayIsoDateVN(), createdAt: getNowTimeVN(), received: false }];
+      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, cloudData.paymentLogs, { ensureOrderersExist: true, extraMemberNames: [memberName] });
       e.target.reset();
       setVal('qdQty', 1);
       setVal('qdPrice', cloudData.priceRules.normal || 40000);
@@ -2226,98 +1698,58 @@
       if (!hasAdmin()) return;
       setHtml('memberSuggestions', cloudData.members.map(m => `<option value="${escapeHtml(m.name)}"></option>`).join(''));
       setHtml('menuSuggestions', cloudData.menuItems.map(m => `<option value="${escapeHtml(m.name)}"></option>`).join(''));
-      setText('col1Count', `${cloudData.orders.reduce((s, o) => s + (Number(o.qty) || 0), 0)} suất`);
-      setHtml('col1List', !cloudData.orders.length ? '<div class="py-8 text-center text-xs text-slate-400">Chưa có suất đặt.</div>' : cloudData.orders.map(o => `<div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-        <div><div class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(o.memberName)} · <span class="text-blue-700">${escapeHtml(o.dishName)} (×${o.qty})</span></div><div class="text-[11px] text-slate-400">${escapeHtml(o.createdAt || '')} · ${formatVND(o.total)}</div></div>
-        <button type="button" data-order-id="${o.id}" class="toggle-order-received-btn px-2.5 py-1 rounded-lg text-xs font-bold ${o.received ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} cursor-pointer">${o.received ? 'Đã nhận' : 'Nhận cơm'}</button>
-      </div>`).join(''));
-
-      const pending = cloudData.orders.filter(o => !o.received), done = cloudData.orders.filter(o => o.received);
-      setText('col2Count', `${pending.length} suất`);
-      setText('col3Count', `${done.length} suất`);
-      setHtml('col2List', !pending.length ? '<div class="py-8 text-center text-xs text-slate-400">Không còn suất thiếu.</div>' : pending.map(o => `<div class="bg-white p-3 rounded-xl border border-amber-200 flex items-center justify-between gap-2"><div class="text-xs font-semibold">${escapeHtml(o.memberName)} — ${escapeHtml(o.dishName)} (×${o.qty})</div><button type="button" data-order-id="${o.id}" class="toggle-order-received-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer">Xong</button></div>`).join(''));
-      setHtml('col3List', !done.length ? '<div class="py-8 text-center text-xs text-slate-400">Chưa có suất đã nhận.</div>' : done.map(o => `<div class="bg-white p-3 rounded-xl border border-emerald-200 flex items-center justify-between gap-2"><div class="text-xs font-semibold">${escapeHtml(o.memberName)} — ${escapeHtml(o.dishName)} (×${o.qty})</div><button type="button" data-order-id="${o.id}" class="toggle-order-received-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 cursor-pointer">Hoàn tác</button></div>`).join(''));
-    }
-
-    async function toggleOrderReceived(id) {
-      if (!hasAdmin()) return;
-      const nextOrders = cloudData.orders.map(o => o.id === id ? { ...o, received: !o.received } : { ...o });
-      await writeCloudPath('orders', nextOrders);
+      const orders = cloudData.orders || [];
+      setHtml('detailOrdersTableBody', !orders.length
+        ? '<tr><td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">Chưa có suất đặt nào.</td></tr>'
+        : orders.map(o => {
+          const qty = Number(o.qty) || 1;
+          const amount = Number(o.total) || ((Number(o.price) || 0) * qty);
+          return `<tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(o.createdAt || '')}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(o.memberName || '')}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(qty > 1 ? `${o.dishName} (×${qty})` : o.dishName)}</td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-rose-600 whitespace-nowrap">${formatVND(amount)}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap"><button type="button" data-order-id="${o.id}" class="delete-detail-order-btn px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button></td>
+          </tr>`;
+        }).join(''));
     }
 
     function renderPaymentsTab() {
       const canAdmin = hasAdmin();
       setHidden('paymentReadonlyNotice', canAdmin);
       setHidden('paymentAdminControls', !canAdmin);
-
-      setHtml('paymentHistoryHead', `<tr class="border-b border-slate-200 text-xs sm:text-sm font-semibold text-slate-500">
-        <th class="py-3 px-3">Người thanh toán</th>
-        <th class="py-3 px-3 text-right">Số tiền</th>
-        <th class="py-3 px-3">Ghi chú</th>
-        <th class="py-3 px-3">Thời gian</th>
-        ${canAdmin ? '<th class="py-3 px-3 text-center">Thao tác</th>' : ''}
+      setHtml('paymentHistoryHead', `<tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
+        <th class="py-2.5 px-2.5 w-[22%]">Người thanh toán</th>
+        <th class="py-2.5 px-2.5 w-[16%] text-center">Số tiền</th>
+        <th class="py-2.5 px-2.5 w-[22%]">Ghi chú</th>
+        <th class="py-2.5 px-2.5 w-[20%]">Thời gian</th>
+        ${canAdmin ? '<th class="py-2.5 px-2.5 w-[20%] text-center">Thao tác</th>' : ''}
       </tr>`);
 
       const cur = canAdmin ? ($('paymentFilterMemberSelect')?.value || 'ALL') : 'ALL';
       if (canAdmin) {
-        setHtml('paymentFilterMemberSelect', '<option value="ALL">-- Tất cả thành viên --</option>' +
-          cloudData.members.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === cur ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join(''));
+        setHtml('paymentFilterMemberSelect', '<option value="ALL">-- Tất cả thành viên --</option>' + cloudData.members.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === cur ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join(''));
       }
-
       const logs = (canAdmin && cur && cur !== 'ALL') ? cloudData.paymentLogs.filter(l => l.memberName === cur) : cloudData.paymentLogs;
-      const colSpanCount = canAdmin ? 5 : 4;
-
       setHtml('paymentHistoryBody', !logs.length
-        ? `<tr><td colspan="${colSpanCount}" class="py-8 text-center text-xs sm:text-sm text-slate-400">Chưa có lịch sử thanh toán.</td></tr>`
+        ? `<tr><td colspan="${canAdmin ? 5 : 4}" class="py-8 text-center text-xs sm:text-sm text-slate-400">Chưa có lịch sử thanh toán.</td></tr>`
         : logs.map(l => `<tr class="hover:bg-slate-50">
-          <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(l.memberName)}</td>
-          <td class="py-3 px-3 text-right font-extrabold text-emerald-700">${formatVND(l.amount)}</td>
-          <td class="py-3 px-3 text-slate-600">${escapeHtml(l.note || '')}</td>
-          <td class="py-3 px-3 text-slate-500 text-xs">${escapeHtml(l.time || '')}</td>
-          ${canAdmin ? `<td class="py-3 px-3 text-center">
-            <div class="inline-flex items-center gap-1.5">
+            <td class="py-2.5 px-2.5 font-bold text-slate-900">${escapeHtml(l.memberName)}</td>
+            <td class="py-2.5 px-2.5 text-center font-extrabold text-emerald-700">${formatVND(l.amount)}</td>
+            <td class="py-2.5 px-2.5 text-slate-700">${escapeHtml(String(l.note || '').trim() || '-')}</td>
+            <td class="py-2.5 px-2.5 text-slate-600 text-xs sm:text-sm">${escapeHtml(l.time || '')}</td>
+            ${canAdmin ? `<td class="py-2.5 px-2.5 text-center"><div class="inline-flex items-center justify-center gap-1.5">
               <button type="button" data-log-id="${l.id}" class="undo-payment-log-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">Hoàn tác</button>
               <button type="button" data-log-id="${l.id}" class="delete-payment-log-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
-            </div>
-          </td>` : ''}
-        </tr>`).join(''));
+            </div></td>` : ''}
+          </tr>`).join(''));
     }
 
-    async function undoPaymentLog(logId) {
+    async function updatePaymentLogsAndSync(nextLogs) {
       if (!hasAdmin()) return;
-      const log = cloudData.paymentLogs.find(l => l.id === logId);
-      if (!log) return;
-      const nextMembers = cloudData.members.map(m => getSortedTokensKey(m.name) === getSortedTokensKey(log.memberName) ? { ...m, debt: (Number(m.debt) || 0) + (Number(log.amount) || 0) } : { ...m });
-      const nextLogs = cloudData.paymentLogs.filter(l => l.id !== logId);
+      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, cloudData.orders, nextLogs, { ensureOrderersExist: false });
       await writeCloudPath('members', nextMembers);
       await writeCloudPath('paymentLogs', nextLogs);
-    }
-
-    async function deletePaymentLog(logId) {
-      if (!hasAdmin()) return;
-      await writeCloudPath('paymentLogs', cloudData.paymentLogs.filter(l => l.id !== logId));
-    }
-
-    async function deletePaymentLogsByMember() {
-      if (!hasAdmin()) return;
-      const name = $('paymentFilterMemberSelect')?.value || '';
-      if (!name || name === 'ALL') return;
-      await writeCloudPath('paymentLogs', cloudData.paymentLogs.filter(l => l.memberName !== name));
-    }
-
-    async function clearAllPaymentLogs() {
-      if (!hasAdmin()) return;
-      await writeCloudPath('paymentLogs', []);
-    }
-
-    function saveAdminDisplayName() {
-      if (!hasAdmin()) return;
-      const nextName = ($('adminDisplayNameInput')?.value || '').trim();
-      if (!nextName) return alert('Vui lòng nhập tên hiển thị của Admin!');
-      sessionState.adminDisplayName = nextName;
-      savePersonalSession();
-      renderUI();
-      alert('Đã cập nhật tên hiển thị của Admin!');
     }
 
     async function editMemberName(memberId) {
@@ -2325,14 +1757,13 @@
       const mem = cloudData.members.find(m => m.id === memberId);
       if (!mem) return;
       const oldName = mem.name;
-      const updated = prompt('Nhập lại tên thành viên:', oldName);
-      if (updated === null) return;
-      const clean = updated.trim();
+      const clean = prompt('Nhập lại tên thành viên:', oldName)?.trim();
       if (!clean || clean === oldName) return;
 
-      const nextMembers = cloudData.members.map(m => m.id === memberId ? { ...m, name: clean } : { ...m });
+      const rawMembers = cloudData.members.map(m => m.id === memberId ? { ...m, name: clean } : { ...m });
       const nextOrders = cloudData.orders.map(o => getSortedTokensKey(o.memberName) === getSortedTokensKey(oldName) ? { ...o, memberName: clean } : { ...o });
       const nextLogs = cloudData.paymentLogs.map(l => getSortedTokensKey(l.memberName) === getSortedTokensKey(oldName) ? { ...l, memberName: clean } : { ...l });
+      const nextMembers = syncMembersAndDebtsLogically(rawMembers, nextOrders, nextLogs, { ensureOrderersExist: false });
       if (getSortedTokensKey(sessionState.currentMember) === getSortedTokensKey(oldName)) {
         sessionState.currentMember = clean;
         savePersonalSession();
@@ -2342,49 +1773,16 @@
       await writeCloudPath('paymentLogs', nextLogs);
     }
 
-    async function toggleMemberLoginPermission(memberId, allowed) {
-      if (!hasAdmin()) return;
-      const nextMembers = cloudData.members.map(m => m.id === memberId ? { ...m, canLogin: Boolean(allowed) } : { ...m });
-      await writeCloudPath('members', nextMembers);
-    }
-
-    async function toggleMemberCreateDishPermission(memberId, allowed) {
-      if (!hasAdmin()) return;
-      const nextMembers = cloudData.members.map(m => m.id === memberId ? { ...m, canCreateDish: Boolean(allowed) } : { ...m });
-      await writeCloudPath('members', nextMembers);
-    }
-
     function renderSampleDishesAdminList() {
       const items = Array.isArray(draftSampleDishes) ? draftSampleDishes : [];
       setText('sampleDishCountBadge', items.length);
-      setHtml(
-        'adminSampleDishList',
-        !items.length
-          ? '<span class="text-xs text-slate-400">Chưa có món mẫu nào. Nhập tên món mẫu ở trên và bấm + Thêm món mẫu.</span>'
-          : items.map(d => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
-              <span>${escapeHtml(d.name)}</span>
-              <span class="text-emerald-700">(${formatVND(d.price)})</span>
-              <button type="button" data-sample-id="${d.id}" class="remove-sample-dish-btn text-rose-600 hover:text-rose-800 font-extrabold cursor-pointer" title="Xóa món mẫu">✕</button>
-            </span>`).join('')
-      );
-    }
-
-    function addSampleDishToDraft() {
-      if (!hasAdmin()) return;
-      const name = ($('sampleDishNameInput')?.value || '').trim();
-      const defaultPrice = Math.max(0, Number($('rulePriceNormal')?.value) || Number(cloudData.priceRules?.normal) || 40000);
-      if (!name) return alert('Vui lòng nhập tên món mẫu!');
-      const exists = draftSampleDishes.some(d => normalizeForTokenMatch(d.name) === normalizeForTokenMatch(name));
-      if (exists) return alert('Món mẫu này đã có trong danh sách!');
-      draftSampleDishes.push({ id: uid('sd'), name, price: defaultPrice });
-      setVal('sampleDishNameInput', '');
-      renderSampleDishesAdminList();
-    }
-
-    function removeSampleDishFromDraft(sampleId) {
-      if (!hasAdmin()) return;
-      draftSampleDishes = draftSampleDishes.filter(d => d.id !== sampleId);
-      renderSampleDishesAdminList();
+      setHtml('adminSampleDishList', !items.length
+        ? '<span class="text-xs text-slate-400">Chưa có món mẫu nào.</span>'
+        : items.map(d => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
+            <span>${escapeHtml(d.name)}</span>
+            <span class="text-emerald-700">(${formatVND(d.price)})</span>
+            <button type="button" data-sample-id="${d.id}" class="remove-sample-dish-btn text-rose-600 hover:text-rose-800 font-extrabold cursor-pointer">✕</button>
+          </span>`).join(''));
     }
 
     function renderAdminView() {
@@ -2396,7 +1794,7 @@
       renderSampleDishesAdminList();
 
       setHtml('adminMembersManageList', !cloudData.members.length
-        ? '<div class="p-6 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Firebase. Hãy thêm thành viên mới ở phía trên.</div>'
+        ? '<div class="p-6 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Firebase.</div>'
         : cloudData.members.map(m => {
           const loginEnabled = m.canLogin !== false;
           const createDishEnabled = m.canCreateDish === true;
@@ -2404,22 +1802,21 @@
             <div class="min-w-0 flex-1">
               <span class="text-xs sm:text-sm font-bold text-slate-900 break-words">${escapeHtml(m.name)}</span>
             </div>
-
             <div class="flex items-center gap-3 shrink-0">
-              <div class="flex flex-col items-center gap-0.5 min-w-[66px]">
-                <label class="inline-flex items-center cursor-pointer select-none" title="Bật / Tắt đăng nhập">
+              <div class="w-12 flex flex-col items-center justify-center gap-1">
+                <label class="flex items-center justify-center cursor-pointer select-none" title="Bật / Tắt đăng nhập">
                   <input type="checkbox" data-member-id="${m.id}" ${loginEnabled ? 'checked' : ''} class="toggle-member-login-cb sr-only peer" />
-                  <div class="w-10 h-5 bg-slate-300 peer-checked:bg-emerald-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition peer-checked:translate-x-5"></div>
+                  <span class="block w-10 h-5 bg-slate-300 peer-checked:bg-emerald-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition peer-checked:translate-x-5"></span>
                 </label>
-                <span class="text-[10px] font-bold leading-tight ${loginEnabled ? 'text-emerald-700' : 'text-rose-600'}">${loginEnabled ? 'Bật' : 'Tắt'}</span>
+                <span class="block w-full text-center text-[10px] font-bold leading-none ${loginEnabled ? 'text-emerald-700' : 'text-rose-600'}">${loginEnabled ? 'Bật' : 'Tắt'}</span>
               </div>
 
-              <div class="flex flex-col items-center gap-0.5 min-w-[78px]">
-                <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[11px] font-bold ${createDishEnabled ? 'text-amber-700' : 'text-slate-600'}" title="Cấp quyền tạo món">
+              <div class="flex flex-col items-center justify-center gap-1 min-w-[74px]">
+                <label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none text-[11px] font-bold ${createDishEnabled ? 'text-amber-700' : 'text-slate-600'}">
                   <input type="checkbox" data-member-id="${m.id}" ${createDishEnabled ? 'checked' : ''} class="toggle-member-dish-cb w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" />
                   <span>Tạo món</span>
                 </label>
-                <span class="text-[10px] font-semibold leading-tight text-slate-400">${createDishEnabled ? 'Được tạo' : 'Không'}</span>
+                <span class="text-[10px] font-semibold leading-none text-slate-400 text-center">${createDishEnabled ? 'Được tạo' : 'Không'}</span>
               </div>
 
               <button type="button" data-member-id="${m.id}" class="edit-member-name-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer shrink-0">Sửa</button>
@@ -2436,131 +1833,54 @@
         noRice: Math.max(0, Number($('rulePriceNoRice')?.value) || 30000),
         special: Math.max(0, Number($('rulePriceSpecial')?.value) || 42000)
       };
-      const nextSamples = (Array.isArray(draftSampleDishes) ? draftSampleDishes : [])
-        .map(d => ({
-          id: String(d.id || uid('sd')),
-          name: String(d.name || '').trim(),
-          price: Math.max(0, Number(d.price) || nextRules.normal)
-        }))
-        .filter(d => d.name);
-
+      const nextSamples = (draftSampleDishes || []).map(d => ({ id: String(d.id || uid('sd')), name: String(d.name || '').trim(), price: Math.max(0, Number(d.price) || nextRules.normal) })).filter(d => d.name);
       await writeCloudPath('priceRules', nextRules);
       await writeCloudPath('sampleDishes', nextSamples);
       alert('Đã lưu quy tắc giá & danh sách món mẫu lên Firebase!');
     }
 
-    async function saveMenuItem(e) {
-      e.preventDefault();
-      if (!canCurrentMemberCreateDish()) return alert('Bạn chưa được cấp quyền tạo món!');
-      const name = ($('menuDishName')?.value || '').trim();
-      const price = Math.max(0, Number($('menuDishPrice')?.value) || 0);
-      if (!name) return;
-      const nextMenu = [...cloudData.menuItems, { id: uid('m'), name, price }];
-      setVal('menuDishName', '');
-      isSampleDropdownOpen = false;
-      await writeCloudPath('menuItems', nextMenu);
+    function parseZaloDebtLine(line, fallbackAmount) {
+      const cleanLine = String(line || '').trim();
+      if (!cleanLine) return null;
+      const numMatches = [...cleanLine.matchAll(/(?:^|[\s\-:|–—])(\d{1,3}(?:[.,]\d{3})+|\d{4,})(?:\s*(?:đ|vnd|k))?\s*$/gi)];
+      let amount = 0, namePart = cleanLine;
+      if (numMatches.length > 0) {
+        const lastMatch = numMatches[numMatches.length - 1];
+        amount = Math.max(0, parseInt(String(lastMatch[1] || '').replace(/[.,]/g, ''), 10) || 0);
+        namePart = cleanLine.slice(0, lastMatch.index).trim();
+      } else {
+        const anyNum = cleanLine.match(/(\d{1,3}(?:[.,]\d{3})+|\d{4,})/);
+        if (anyNum) {
+          amount = Math.max(0, parseInt(anyNum[1].replace(/[.,]/g, ''), 10) || 0);
+          namePart = cleanLine.replace(anyNum[0], '').trim();
+        } else amount = Math.max(0, Number(fallbackAmount) || 40000);
+      }
+      return { memberName: namePart.replace(/[-–—:|]+$/g, '').trim() || 'Khách', amount };
     }
-
-    async function deleteMenuDish(id) {
-      if (!canCurrentMemberCreateDish()) return alert('Bạn chưa được cấp quyền xóa món!');
-      const nextMenu = cloudData.menuItems.filter(m => m.id !== id);
-      delete draftSelection[id];
-      await writeCloudPath('menuItems', nextMenu);
-    }
-
-    async function addMemberFromAdmin(e) {
-      e.preventDefault();
-      if (!hasAdmin()) return;
-      const name = ($('newMemberName')?.value || '').trim();
-      if (!name) return;
-      const nextMembers = [...cloudData.members, { id: uid('u'), name, debt: 0, canLogin: true, canCreateDish: false }];
-      setVal('newMemberName', '');
-      await writeCloudPath('members', nextMembers);
-    }
-
-    async function removeMember(id) {
-      if (!hasAdmin()) return;
-      const nextMembers = cloudData.members.filter(m => m.id !== id);
-      selectedDebtIds.delete(id);
-      await writeCloudPath('members', nextMembers);
-    }
-
-    async function changeAdminPassword(e) {
-      e.preventDefault();
-      if (!hasAdmin()) return;
-      const oldP = ($('oldAdminPass')?.value || '').trim();
-      const newP = ($('newAdminPass')?.value || '').trim();
-      const confP = ($('confirmAdminPass')?.value || '').trim();
-      const validPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
-      if (oldP !== validPass) return alert('Mật khẩu hiện tại không đúng!');
-      if (newP.length < 4 || newP !== confP) return alert('Mật khẩu mới tối thiểu 4 ký tự và phải khớp!');
-      sessionState.adminPass = newP;
-      e.target.reset();
-      await writeCloudPath('adminConfig', { ...(cloudData.adminConfig || {}), password: newP });
-      await saveSecurePaymentConfig();
-      savePersonalSession();
-      alert('Đã cập nhật mật khẩu Admin lên Firebase và mã hóa lại thông tin chuyển khoản!');
-    }
-
-    async function toggleLockBook() { if (hasAdmin()) await writeCloudPath('isLocked', !cloudData.isLocked); }
-    async function togglePublishMenu() { if (hasAdmin()) await writeCloudPath('menuPublished', !cloudData.menuPublished); }
-    async function sendToKitchen() { if (hasAdmin()) await writeCloudPath('kitchenStatus', 'sent'); }
-    async function resetKitchen() { if (hasAdmin()) await writeCloudPath('kitchenStatus', 'pending'); }
-
-    function openZaloImportModal() { if (hasAdmin()) { setVal('zaloImportTextarea', ''); openModal('zaloImportModal'); } }
 
     async function submitZaloImport() {
       if (!hasAdmin()) return;
       const lines = ($('zaloImportTextarea')?.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       closeModal('zaloImportModal');
       if (!lines.length) return;
-      const nowStr = getNowTimeVN();
-      const nextOrders = [...cloudData.orders];
-      const nextMembers = cloudData.members.map(m => ({ ...m }));
-
+      const fallbackPrice = Number(cloudData.priceRules?.normal) || 40000;
+      const extraImportDebts = new Map(), importedNames = [];
       lines.forEach(line => {
-        const [rawName, ...rest] = line.split('-');
-        const memberName = (rawName || 'Khách').trim();
-        let dish = (rest.join('-') || 'Cơm trưa').trim();
-        let qty = 1;
-        const qm = dish.match(/[x×\*]\s*(\d+)/i) || dish.match(/\((\d+)\)/);
-        if (qm) { qty = Math.max(1, parseInt(qm[1], 10)); dish = dish.replace(qm[0], '').trim(); }
-        const low = dish.toLowerCase();
-        const noRice = low.includes('ko cơm') || low.includes('không cơm');
-        const price = noRice ? (cloudData.priceRules.noRice || 30000)
-          : ((low.includes('đặc biệt') || low.includes('bò kho')) ? (cloudData.priceRules.special || 42000) : (cloudData.priceRules.normal || 40000));
-        const total = price * qty;
-        const riceLabel = noRice ? 'Không cơm' : 'Có cơm';
-        nextOrders.push({ id: uid('ord'), memberName, baseDishName: dish || 'Cơm trưa', dishName: `${dish || 'Cơm trưa'} (${riceLabel})`, withRice: !noRice, qty, price, total, createdAt: nowStr, received: false });
-        let mem = nextMembers.find(m => getSortedTokensKey(m.name) === getSortedTokensKey(memberName));
-        if (!mem) { mem = { id: uid('u'), name: memberName, debt: 0, canLogin: true, canCreateDish: false }; nextMembers.push(mem); }
-        mem.debt = (Number(mem.debt) || 0) + total;
+        const parsed = parseZaloDebtLine(line, fallbackPrice);
+        if (!parsed?.memberName) return;
+        importedNames.push(parsed.memberName);
+        const key = getSortedTokensKey(parsed.memberName);
+        if (key) extraImportDebts.set(key, (extraImportDebts.get(key) || 0) + (Number(parsed.amount) || 0));
       });
-
-      await writeCloudPath('orders', nextOrders);
+      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, cloudData.orders, cloudData.paymentLogs, { ensureOrderersExist: true, extraMemberNames: importedNames, extraImportDebts });
       await writeCloudPath('members', nextMembers);
-    }
-
-    async function confirmRefreshDay() {
-      if (!hasAdmin()) return;
-      draftSelection = {};
-      closeModal('refreshModal');
-      await writeCloudPath('orders', []);
-      await writeCloudPath('kitchenStatus', 'pending');
     }
 
     function switchQrModalTab(tab) {
       activeQrTab = tab === 'momo' ? 'momo' : 'bank';
-      const btnBank = $('qrTabBtn-bank');
-      const btnMomo = $('qrTabBtn-momo');
-      if (btnBank && btnMomo) {
-        if (activeQrTab === 'bank') {
-          btnBank.className = 'qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer';
-          btnMomo.className = 'qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold text-pink-700 hover:bg-pink-50 transition cursor-pointer';
-        } else {
-          btnMomo.className = 'qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold bg-pink-600 text-white transition cursor-pointer';
-          btnBank.className = 'qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold text-blue-700 hover:bg-blue-50 transition cursor-pointer';
-        }
+      if ($('qrTabBtn-bank') && $('qrTabBtn-momo')) {
+        $('qrTabBtn-bank').className = `qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${activeQrTab === 'bank' ? 'bg-blue-600 text-white' : 'text-blue-700 hover:bg-blue-50'}`;
+        $('qrTabBtn-momo').className = `qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${activeQrTab === 'momo' ? 'bg-pink-600 text-white' : 'text-pink-700 hover:bg-pink-50'}`;
       }
       setHidden('qrBox-bank', activeQrTab !== 'bank');
       setHidden('qrBox-momo', activeQrTab !== 'momo');
@@ -2571,54 +1891,24 @@
     function openQrModal(memberName) {
       const target = memberName || getActiveOrdererName() || 'Thành viên';
       const mem = cloudData.members.find(m => getSortedTokensKey(m.name) === getSortedTokensKey(target));
-      const amt = mem ? Math.max(0, Number(mem.debt) || 0) : 0;
-      const note = `COM TRUA ${target}`.toUpperCase().replace(/\s+/g, ' ').trim();
       const canAdmin = hasAdmin();
-
       setHidden('adminQrSaveGroup', !canAdmin);
       setHidden('adminMomoSaveGroup', !canAdmin);
-
       setVal('qrBankSelect', securePaymentVault.bankCode || 'MB');
       setVal('qrAccountInput', securePaymentVault.accountNo || '');
       setVal('qrAccountNameInput', securePaymentVault.accountName || '');
-      setVal('qrAmountInput', amt);
-      setVal('qrNoteInput', note);
+      setVal('qrAmountInput', mem ? Math.max(0, Number(mem.debt) || 0) : 0);
+      setVal('qrNoteInput', `COM TRUA ${target}`.toUpperCase().replace(/\s+/g, ' ').trim());
       setVal('qrMomoPhoneInput', securePaymentVault.momoPhone || '');
       setVal('qrMomoOwnerInput', securePaymentVault.momoOwner || '');
       setVal('qrMomoImageInput', securePaymentVault.momoQrImage || '');
 
-      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput', 'qrMomoFileInput'].forEach(id => {
-        const el = $(id);
-        if (el) el.disabled = !canAdmin;
-      });
+      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput', 'qrMomoFileInput'].forEach(id => { if ($(id)) $(id).disabled = !canAdmin; });
       if ($('qrAccountInput')) $('qrAccountInput').type = 'password';
       if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = 'password';
-
       switchQrModalTab(activeQrTab);
       updateVietQrPreview();
       openModal('qrModal');
-    }
-
-    function toggleRevealAccount() {
-      if (!hasAdmin()) return;
-      const accEl = $('qrAccountInput');
-      const momoEl = $('qrMomoPhoneInput');
-      if (accEl) accEl.type = accEl.type === 'password' ? 'text' : 'password';
-      if (momoEl) momoEl.type = momoEl.type === 'password' ? 'text' : 'password';
-    }
-
-    function handleMomoQrFileUpload(e) {
-      if (!hasAdmin()) return;
-      const file = e.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setVal('qrMomoImageInput', reader.result);
-          updateVietQrPreview();
-        }
-      };
-      reader.readAsDataURL(file);
     }
 
     function updateVietQrPreview() {
@@ -2638,92 +1928,31 @@
       setText('qrSummaryAmount', formatVND(amount));
       setText('qrSummaryNote', note || '--');
 
-      const img = $('vietQrImage');
-      const ph = $('vietQrPlaceholder');
       if (bank && acc) {
         const params = new URLSearchParams();
         if (amount > 0) params.set('amount', String(amount));
         if (note) params.set('addInfo', note);
         if (owner) params.set('accountName', owner);
         currentQrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bank)}-${encodeURIComponent(acc)}-compact2.png?${params.toString()}`;
-        if (img) {
-          img.src = currentQrUrl;
-          img.classList.remove('hidden');
-        }
-        ph?.classList.add('hidden');
+        if ($('vietQrImage')) { $('vietQrImage').src = currentQrUrl; $('vietQrImage').classList.remove('hidden'); }
+        $('vietQrPlaceholder')?.classList.add('hidden');
       } else {
         currentQrUrl = '';
-        img?.classList.add('hidden');
-        ph?.classList.remove('hidden');
+        $('vietQrImage')?.classList.add('hidden');
+        $('vietQrPlaceholder')?.classList.remove('hidden');
       }
 
-      const momoImg = $('momoQrImage');
-      const momoPh = $('momoQrPlaceholder');
       const cleanPhone = momo.replace(/[^0-9]/g, '');
-
-      if (momoImgVal) {
-        currentMomoQrUrl = momoImgVal;
-      } else if (cleanPhone) {
-        const momoQrPayload = JSON.stringify({
-          wallet: 'MoMo',
-          phone: cleanPhone,
-          owner: momoOwner || 'MoMo',
-          amount,
-          note
-        });
-        currentMomoQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(momoQrPayload)}`;
-      } else {
-        currentMomoQrUrl = '';
-      }
-
+      currentMomoQrUrl = momoImgVal || (cleanPhone ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(JSON.stringify({ wallet: 'MoMo', phone: cleanPhone, owner: momoOwner || 'MoMo', amount, note }))}` : '');
       if (currentMomoQrUrl) {
-        if (momoImg) {
-          momoImg.src = currentMomoQrUrl;
-          momoImg.classList.remove('hidden');
-        }
-        momoPh?.classList.add('hidden');
-        const infoParts = [];
-        if (momoOwner) infoParts.push(momoOwner);
-        if (momo) infoParts.push(maskSecret(momo));
-        if (amount > 0) infoParts.push(formatVND(amount));
-        setText('momoQrCaption', infoParts.join(' · '));
+        if ($('momoQrImage')) { $('momoQrImage').src = currentMomoQrUrl; $('momoQrImage').classList.remove('hidden'); }
+        $('momoQrPlaceholder')?.classList.add('hidden');
+        setText('momoQrCaption', [momoOwner, momo ? maskSecret(momo) : '', amount > 0 ? formatVND(amount) : ''].filter(Boolean).join(' · '));
       } else {
-        momoImg?.classList.add('hidden');
-        momoPh?.classList.remove('hidden');
+        $('momoQrImage')?.classList.add('hidden');
+        $('momoQrPlaceholder')?.classList.remove('hidden');
         setText('momoQrCaption', '');
       }
-    }
-
-    async function downloadQrImage() {
-      const targetUrl = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl;
-      const prefix = activeQrTab === 'momo' ? 'MoMo_QR' : 'VietQR';
-      if (!targetUrl) return alert('Chưa có mã QR để tải xuống!');
-      try {
-        const res = await fetch(targetUrl);
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${prefix}_${Date.now()}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      } catch (e) {
-        window.open(targetUrl, '_blank');
-      }
-    }
-
-    function copyQrAccountNumber() {
-      if (activeQrTab === 'momo') {
-        const phone = ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim();
-        if (!phone) return alert('Chưa có SĐT MoMo để sao chép!');
-        navigator.clipboard?.writeText(phone).then(() => alert('Đã sao chép SĐT ví MoMo!'));
-        return;
-      }
-      const acc = ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
-      if (!acc) return alert('Chưa có số tài khoản để sao chép!');
-      navigator.clipboard?.writeText(acc).then(() => alert('Đã sao chép số tài khoản!'));
     }
 
     function renderUI() {
@@ -2740,248 +1969,251 @@
     }
 
     function bindEvents() {
-      // Gate login & error retry
-      $('btnRetryFirebase')?.addEventListener('click', retryFirebaseConnection);
+      $('btnRetryFirebase')?.addEventListener('click', () => { hasSnapshot = false; updateFirebaseStatusUI('connecting', '⏳ Đang kết nối'); initRealtimeDatabase(); });
       $('gateAdminTabs')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-gate-tab]');
-        if (btn) switchGateTab(btn.dataset.gateTab);
+        if (!btn || !isAdminRouteMode) return;
+        gateActiveTab = btn.dataset.gateTab === 'member' ? 'member' : 'admin';
+        clearGateLoginError();
+        clearGateAdminError();
+        renderGateScreen();
+        setTimeout(() => $(gateActiveTab === 'admin' ? 'gateAdminPassInput' : 'gateMemberNameInput')?.focus(), 40);
       });
       $('gateMemberNameInput')?.addEventListener('input', clearGateLoginError);
       $('gateMemberForm')?.addEventListener('submit', submitGateMemberLogin);
-      $('btnEnableAdminMode')?.addEventListener('click', enableAdminLoginMode);
+      $('btnEnableAdminMode')?.addEventListener('click', () => { isAdminRouteMode = true; gateActiveTab = 'admin'; clearGateLoginError(); clearGateAdminError(); renderGateScreen(); setTimeout(() => $('gateAdminPassInput')?.focus(), 40); });
       $('gateAdminPassInput')?.addEventListener('input', clearGateAdminError);
       $('gateAdminForm')?.addEventListener('submit', submitGateAdminLogin);
-      $('btnToggleForgotGuide')?.addEventListener('click', toggleGateForgotPasswordGuide);
+      $('btnToggleForgotGuide')?.addEventListener('click', () => $('gateForgotPasswordGuideBox')?.classList.toggle('hidden'));
 
-      // Header & Navigation
-      $('btnTopImportZalo')?.addEventListener('click', openZaloImportModal);
-      $('btnTopRefresh')?.addEventListener('click', () => openModal('refreshModal'));
+      $('btnTopImportZalo')?.addEventListener('click', () => { if (hasAdmin()) { setVal('zaloImportDateInput', getTodayIsoDateVN()); setVal('zaloImportTextarea', ''); openModal('zaloImportModal'); } });
+      $('btnTopRefresh')?.addEventListener('click', () => window.location.reload());
       $('btnTopChangePass')?.addEventListener('click', () => switchMainTab('admin', 'adminSec-password'));
-      $('btnToggleLockBook')?.addEventListener('click', toggleLockBook);
+      $('btnToggleLockBook')?.addEventListener('click', async () => { if (hasAdmin()) await writeCloudPath('isLocked', !cloudData.isLocked); });
       $('topNavBtn-membersList')?.addEventListener('click', () => switchMainTab('membersList'));
       $('btnOpenQrHeader')?.addEventListener('click', () => openQrModal(null));
-      $('btnAdminAuth')?.addEventListener('click', logoutAdminSession);
-      $('navMemberLogoutBtn')?.addEventListener('click', logoutMemberSession);
+      $('btnAdminAuth')?.addEventListener('click', logoutSession);
+      $('navMemberLogoutBtn')?.addEventListener('click', logoutSession);
 
       $('mainTopNavBar')?.addEventListener('click', e => {
-        const btn = e.target.closest('.nav-pill');
-        const tab = btn?.dataset?.navTab;
-        if (!tab) return;
+        const tab = e.target.closest('.nav-pill')?.dataset?.navTab;
+        if (tab) { e.preventDefault(); e.stopPropagation(); switchMainTab(tab); }
+      });
+
+      $('btnResetKitchen')?.addEventListener('click', async () => { if (hasAdmin()) await writeCloudPath('kitchenStatus', 'pending'); });
+      $('btnSendKitchen')?.addEventListener('click', async () => { if (hasAdmin()) await writeCloudPath('kitchenStatus', 'sent'); });
+
+      $('btnMenuImportZalo')?.addEventListener('click', () => { if (hasAdmin()) { setVal('zaloImportDateInput', getTodayIsoDateVN()); setVal('zaloImportTextarea', ''); openModal('zaloImportModal'); } });
+      $('btnTogglePublishMenu')?.addEventListener('click', async () => { if (hasAdmin()) await writeCloudPath('menuPublished', !cloudData.menuPublished); });
+      $('btnCopyMenuZalo')?.addEventListener('click', () => navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\n')).then(() => alert('Đã copy thực đơn!')));
+
+      $('menuCreateDishForm')?.addEventListener('submit', async e => {
         e.preventDefault();
-        e.stopPropagation();
-        switchMainTab(tab);
+        if (!canCurrentMemberCreateDish()) return alert('Bạn chưa được cấp quyền tạo món!');
+        const name = ($('menuDishName')?.value || '').trim();
+        const price = Math.max(0, Number($('menuDishPrice')?.value) || 0);
+        if (!name) return;
+        setVal('menuDishName', '');
+        isSampleDropdownOpen = false;
+        await writeCloudPath('menuItems', [...cloudData.menuItems, { id: uid('m'), name, price }]);
       });
 
-      // Kitchen controls
-      $('btnResetKitchen')?.addEventListener('click', resetKitchen);
-      $('btnSendKitchen')?.addEventListener('click', sendToKitchen);
-
-      // Menu view & Sample dish scroll dropdown
-      $('btnMenuImportZalo')?.addEventListener('click', openZaloImportModal);
-      $('btnTogglePublishMenu')?.addEventListener('click', togglePublishMenu);
-      $('btnCopyMenuZalo')?.addEventListener('click', copyMenuToZalo);
-      $('menuCreateDishForm')?.addEventListener('submit', saveMenuItem);
-
-      $('menuDishName')?.addEventListener('focus', () => {
-        isSampleDropdownOpen = true;
-        renderSampleDishScrollDropdown();
-      });
+      $('menuDishName')?.addEventListener('focus', () => { isSampleDropdownOpen = true; renderSampleDishScrollDropdown(); });
       $('menuDishName')?.addEventListener('input', () => {
         const typed = normalizeForTokenMatch($('menuDishName')?.value || '');
-        if (typed) {
-          const matchedSample = (cloudData.sampleDishes || []).find(d => normalizeForTokenMatch(d.name) === typed);
-          if (matchedSample && Number(matchedSample.price) > 0 && $('menuDishPrice')) {
-            setVal('menuDishPrice', Number(matchedSample.price));
-          }
-        }
+        const matched = typed ? (cloudData.sampleDishes || []).find(d => normalizeForTokenMatch(d.name) === typed) : null;
+        if (matched && Number(matched.price) > 0) setVal('menuDishPrice', Number(matched.price));
         isSampleDropdownOpen = true;
         renderSampleDishScrollDropdown();
       });
-      $('btnToggleSampleDropdown')?.addEventListener('click', e => {
-        e.stopPropagation();
-        isSampleDropdownOpen = !isSampleDropdownOpen;
-        renderSampleDishScrollDropdown();
-        if (isSampleDropdownOpen) $('menuDishName')?.focus();
-      });
-      $('btnCloseSampleDropdown')?.addEventListener('click', e => {
-        e.stopPropagation();
-        isSampleDropdownOpen = false;
-        renderSampleDishScrollDropdown();
-      });
+      $('btnToggleSampleDropdown')?.addEventListener('click', e => { e.stopPropagation(); isSampleDropdownOpen = !isSampleDropdownOpen; renderSampleDishScrollDropdown(); if (isSampleDropdownOpen) $('menuDishName')?.focus(); });
+      $('btnCloseSampleDropdown')?.addEventListener('click', e => { e.stopPropagation(); isSampleDropdownOpen = false; renderSampleDishScrollDropdown(); });
       $('sampleDishDropdownList')?.addEventListener('click', e => {
-        const itemBtn = e.target.closest('.sample-dropdown-item');
-        if (!itemBtn) return;
-        const sampleName = itemBtn.dataset.sampleName || '';
-        const samplePrice = Number(itemBtn.dataset.samplePrice) || Number(cloudData.priceRules?.normal) || 40000;
-        setVal('menuDishName', sampleName);
-        setVal('menuDishPrice', samplePrice);
+        const btn = e.target.closest('.sample-dropdown-item');
+        if (!btn) return;
+        setVal('menuDishName', btn.dataset.sampleName || '');
+        setVal('menuDishPrice', Number(btn.dataset.samplePrice) || Number(cloudData.priceRules?.normal) || 40000);
         isSampleDropdownOpen = false;
         renderSampleDishScrollDropdown();
         $('menuDishPrice')?.focus();
       });
       document.addEventListener('click', e => {
-        const wrapper = $('menuCreateDishWrapper');
-        if (wrapper && !wrapper.contains(e.target) && isSampleDropdownOpen) {
-          isSampleDropdownOpen = false;
-          renderSampleDishScrollDropdown();
-        }
+        if ($('menuCreateDishWrapper') && !$('menuCreateDishWrapper').contains(e.target) && isSampleDropdownOpen) { isSampleDropdownOpen = false; renderSampleDishScrollDropdown(); }
       });
 
-      $('btnCancelMenuSel')?.addEventListener('click', cancelMenuSelection);
+      $('btnCancelMenuSel')?.addEventListener('click', () => { draftSelection = {}; renderMenuView(); });
       $('btnApplyMenuSel')?.addEventListener('click', applyMenuSelection);
       $('btnOpenKitchenModal')?.addEventListener('click', openKitchenSummaryModal);
 
       $('menuCol1DishList')?.addEventListener('change', e => {
         const cb = e.target.closest('.draft-dish-checkbox');
         if (cb) {
-          toggleDraftDish(cb.dataset.dishId, cb.checked);
+          const cur = getDraftEntry(cb.dataset.dishId);
+          if (cb.checked) draftSelection[cb.dataset.dishId] = { qty: cur.qty > 0 ? cur.qty : 1, withRice: cur.withRice };
+          else delete draftSelection[cb.dataset.dishId];
+          renderMenuView();
           return;
         }
         const radio = e.target.closest('.draft-rice-radio');
         if (radio) {
-          setDraftRiceOption(radio.dataset.dishId, radio.dataset.withRice === '1');
+          const cur = getDraftEntry(radio.dataset.dishId);
+          draftSelection[radio.dataset.dishId] = { qty: cur.qty > 0 ? cur.qty : 1, withRice: radio.dataset.withRice === '1' };
+          renderMenuView();
         }
       });
 
-      $('menuCol1DishList')?.addEventListener('click', e => {
+      $('menuCol1DishList')?.addEventListener('click', async e => {
         const stepBtn = e.target.closest('.draft-step-btn');
         if (stepBtn) {
-          stepDraftQty(stepBtn.dataset.dishId, Number(stepBtn.dataset.step));
+          const cur = getDraftEntry(stepBtn.dataset.dishId);
+          const next = cur.qty + Number(stepBtn.dataset.step);
+          if (next <= 0) delete draftSelection[stepBtn.dataset.dishId];
+          else draftSelection[stepBtn.dataset.dishId] = { qty: Math.min(20, next), withRice: cur.withRice };
+          renderMenuView();
           return;
         }
         const delBtn = e.target.closest('.delete-menu-dish-btn');
-        if (delBtn) {
-          deleteMenuDish(delBtn.dataset.dishId);
+        if (delBtn && canCurrentMemberCreateDish()) {
+          delete draftSelection[delBtn.dataset.dishId];
+          await writeCloudPath('menuItems', cloudData.menuItems.filter(m => m.id !== delBtn.dataset.dishId));
         }
       });
 
-      $('menuCol2OrderedList')?.addEventListener('click', e => {
-        const delBtn = e.target.closest('.delete-ordered-item-btn');
-        if (delBtn) deleteOrderedItem(delBtn.dataset.orderId);
-      });
-
-      // Detail view
+      $('menuCol2OrderedList')?.addEventListener('click', e => { const btn = e.target.closest('.delete-ordered-item-btn'); if (btn) deleteOrderedItem(btn.dataset.orderId); });
       $('quickAddOrderForm')?.addEventListener('submit', handleQuickAddOrder);
-      $('viewPanel-detail')?.addEventListener('click', e => {
-        const btn = e.target.closest('.toggle-order-received-btn');
-        if (btn) toggleOrderReceived(btn.dataset.orderId);
-      });
+      $('detailOrdersTableBody')?.addEventListener('click', e => { const btn = e.target.closest('.delete-detail-order-btn'); if (btn) deleteOrderedItem(btn.dataset.orderId); });
 
-      // Debt view
-      $('btnAddMemberDebt')?.addEventListener('click', () => switchMainTab('admin', 'adminSec-members'));
-      $('btnBulkReceive')?.addEventListener('click', bulkReceiveDebt);
-      $('debtSearchInput')?.addEventListener('input', renderDebtTable);
+      $('btnOpenDebtListModal')?.addEventListener('click', openDebtListModal);
+      $('btnCopyDebtModalList')?.addEventListener('click', () => {
+        const members = Array.isArray(cloudData.members) ? cloudData.members : [];
+        if (!members.length) return alert('Chưa có danh sách công nợ để copy!');
+        navigator.clipboard?.writeText(members.map(m => `${m.name} - ${formatVND(Math.max(0, Number(m.debt) || 0))}`).join('\n')).then(() => alert('Đã copy danh sách công nợ!'));
+      });
       $('filterOnlyDebt')?.addEventListener('change', renderDebtTable);
+      $('debtTableBody')?.addEventListener('change', e => { const cb = e.target.closest('.debt-row-checkbox'); if (cb) cb.checked ? selectedDebtIds.add(cb.dataset.memberId) : selectedDebtIds.delete(cb.dataset.memberId); });
+      $('debtTableBody')?.addEventListener('click', e => { const btn = e.target.closest('.debt-receive-btn'); if (btn) openPaymentConfirmModal(btn.dataset.memberId); });
 
-      $('debtTableHead')?.addEventListener('change', e => {
-        if (e.target.id === 'debtSelectAllCheckbox') toggleSelectAllDebt(e.target.checked);
-      });
-
-      $('debtTableBody')?.addEventListener('change', e => {
-        const cb = e.target.closest('.debt-row-checkbox');
-        if (cb) toggleDebtRow(cb.dataset.memberId, cb.checked);
-      });
-
-      $('debtTableBody')?.addEventListener('click', e => {
-        const recBtn = e.target.closest('.debt-receive-btn');
-        if (recBtn) { openPaymentConfirmModal(recBtn.dataset.memberId); return; }
-        const qrBtn = e.target.closest('.debt-qr-btn');
-        if (qrBtn) { openQrModal(qrBtn.dataset.memberName); return; }
-        const clrBtn = e.target.closest('.debt-clear-btn');
-        if (clrBtn) { clearMemberDebt(clrBtn.dataset.memberId); }
-      });
-
-      // Payments tab
       $('paymentFilterMemberSelect')?.addEventListener('change', renderPaymentsTab);
-      $('btnDeleteMemberLogs')?.addEventListener('click', deletePaymentLogsByMember);
-      $('btnClearAllLogs')?.addEventListener('click', clearAllPaymentLogs);
+      $('btnDeleteMemberLogs')?.addEventListener('click', () => { const name = $('paymentFilterMemberSelect')?.value; if (name && name !== 'ALL') updatePaymentLogsAndSync(cloudData.paymentLogs.filter(l => l.memberName !== name)); });
+      $('btnClearAllLogs')?.addEventListener('click', () => updatePaymentLogsAndSync([]));
       $('paymentHistoryBody')?.addEventListener('click', e => {
-        const undoBtn = e.target.closest('.undo-payment-log-btn');
-        if (undoBtn) { undoPaymentLog(undoBtn.dataset.logId); return; }
-        const delBtn = e.target.closest('.delete-payment-log-btn');
-        if (delBtn) { deletePaymentLog(delBtn.dataset.logId); }
+        const btn = e.target.closest('.undo-payment-log-btn, .delete-payment-log-btn');
+        if (btn) updatePaymentLogsAndSync(cloudData.paymentLogs.filter(l => l.id !== btn.dataset.logId));
       });
 
-      // Admin Panel
-      $('viewPanel-admin')?.addEventListener('click', e => {
-        const scrollBtn = e.target.closest('.admin-scroll-btn');
-        if (scrollBtn) switchMainTab('admin', scrollBtn.dataset.adminScroll);
+      $('viewPanel-admin')?.addEventListener('click', e => { const btn = e.target.closest('.admin-scroll-btn'); if (btn) switchMainTab('admin', btn.dataset.adminScroll); });
+      $('btnSaveAdminDisplayName')?.addEventListener('click', () => {
+        if (!hasAdmin()) return;
+        const nextName = ($('adminDisplayNameInput')?.value || '').trim();
+        if (!nextName) return alert('Vui lòng nhập tên hiển thị của Admin!');
+        sessionState.adminDisplayName = nextName;
+        savePersonalSession();
+        renderUI();
+        alert('Đã cập nhật tên hiển thị của Admin!');
       });
-      $('btnSaveAdminDisplayName')?.addEventListener('click', saveAdminDisplayName);
       $('btnSavePriceRules')?.addEventListener('click', savePriceRules);
-      $('btnAddSampleDish')?.addEventListener('click', addSampleDishToDraft);
-      $('sampleDishNameInput')?.addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          addSampleDishToDraft();
-        }
+      $('btnAddSampleDish')?.addEventListener('click', () => {
+        if (!hasAdmin()) return;
+        const name = ($('sampleDishNameInput')?.value || '').trim();
+        if (!name) return alert('Vui lòng nhập tên món mẫu!');
+        if (draftSampleDishes.some(d => normalizeForTokenMatch(d.name) === normalizeForTokenMatch(name))) return alert('Món mẫu này đã có trong danh sách!');
+        draftSampleDishes.push({ id: uid('sd'), name, price: Math.max(0, Number($('rulePriceNormal')?.value) || 40000) });
+        setVal('sampleDishNameInput', '');
+        renderSampleDishesAdminList();
       });
-      $('adminSampleDishList')?.addEventListener('click', e => {
-        const rmBtn = e.target.closest('.remove-sample-dish-btn');
-        if (rmBtn) removeSampleDishFromDraft(rmBtn.dataset.sampleId);
-      });
-      $('adminAddMemberForm')?.addEventListener('submit', addMemberFromAdmin);
-      $('adminChangePassForm')?.addEventListener('submit', changeAdminPassword);
+      $('sampleDishNameInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btnAddSampleDish')?.click(); } });
+      $('adminSampleDishList')?.addEventListener('click', e => { const btn = e.target.closest('.remove-sample-dish-btn'); if (btn) { draftSampleDishes = draftSampleDishes.filter(d => d.id !== btn.dataset.sampleId); renderSampleDishesAdminList(); } });
 
-      $('adminMembersManageList')?.addEventListener('change', e => {
+      $('adminAddMemberForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!hasAdmin()) return;
+        const name = ($('newMemberName')?.value || '').trim();
+        if (!name) return;
+        const nextMembers = syncMembersAndDebtsLogically([...cloudData.members, { id: uid('u'), name, importedDebt: 0, debt: 0, canLogin: true, canCreateDish: false }], cloudData.orders, cloudData.paymentLogs, { ensureOrderersExist: false });
+        setVal('newMemberName', '');
+        await writeCloudPath('members', nextMembers);
+      });
+
+      $('adminChangePassForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!hasAdmin()) return;
+        const oldP = ($('oldAdminPass')?.value || '').trim();
+        const newP = ($('newAdminPass')?.value || '').trim();
+        const confP = ($('confirmAdminPass')?.value || '').trim();
+        const validPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
+        if (oldP !== validPass) return alert('Mật khẩu hiện tại không đúng!');
+        if (newP.length < 4 || newP !== confP) return alert('Mật khẩu mới tối thiểu 4 ký tự và phải khớp!');
+        sessionState.adminPass = newP;
+        e.target.reset();
+        await writeCloudPath('adminConfig', { ...(cloudData.adminConfig || {}), password: newP });
+        await saveSecurePaymentConfig();
+        savePersonalSession();
+        alert('Đã cập nhật mật khẩu Admin!');
+      });
+
+      $('adminMembersManageList')?.addEventListener('change', async e => {
+        if (!hasAdmin()) return;
         const loginCb = e.target.closest('.toggle-member-login-cb');
-        if (loginCb) { toggleMemberLoginPermission(loginCb.dataset.memberId, loginCb.checked); return; }
+        if (loginCb) return writeCloudPath('members', cloudData.members.map(m => m.id === loginCb.dataset.memberId ? { ...m, canLogin: Boolean(loginCb.checked) } : { ...m }));
         const dishCb = e.target.closest('.toggle-member-dish-cb');
-        if (dishCb) { toggleMemberCreateDishPermission(dishCb.dataset.memberId, dishCb.checked); }
+        if (dishCb) return writeCloudPath('members', cloudData.members.map(m => m.id === dishCb.dataset.memberId ? { ...m, canCreateDish: Boolean(dishCb.checked) } : { ...m }));
       });
 
-      $('adminMembersManageList')?.addEventListener('click', e => {
+      $('adminMembersManageList')?.addEventListener('click', async e => {
         const editBtn = e.target.closest('.edit-member-name-btn');
-        if (editBtn) { editMemberName(editBtn.dataset.memberId); return; }
+        if (editBtn) return editMemberName(editBtn.dataset.memberId);
         const remBtn = e.target.closest('.remove-member-btn');
-        if (remBtn) { removeMember(remBtn.dataset.memberId); }
+        if (remBtn && hasAdmin()) { selectedDebtIds.delete(remBtn.dataset.memberId); await writeCloudPath('members', cloudData.members.filter(m => m.id !== remBtn.dataset.memberId)); }
       });
 
-      // Confirm Payment Modal
-      $('confirmPaymentModal')?.addEventListener('click', e => {
-        if (e.target.id === 'confirmPaymentModal') closePaymentConfirmModal();
-      });
-      $('btnClosePayModalTop')?.addEventListener('click', closePaymentConfirmModal);
-      $('btnCancelPayModal')?.addEventListener('click', closePaymentConfirmModal);
+      $('confirmPaymentModal')?.addEventListener('click', e => { if (e.target.id === 'confirmPaymentModal') { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); } });
+      $('btnClosePayModalTop')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
+      $('btnCancelPayModal')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
       $('confirmPaymentForm')?.addEventListener('submit', submitConfirmPayment);
 
-      // Generic Modals & Backdrop Close
-      ['kitchenSummaryModal', 'qrModal', 'zaloImportModal', 'refreshModal'].forEach(modalId => {
-        $(modalId)?.addEventListener('click', e => {
-          if (e.target.id === modalId) closeModal(modalId);
-        });
-      });
-      document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-      });
+      ['debtListModal', 'kitchenSummaryModal', 'qrModal', 'zaloImportModal'].forEach(id => $(id)?.addEventListener('click', e => { if (e.target.id === id) closeModal(id); }));
+      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
 
-      $('btnCopyKitchenSummary')?.addEventListener('click', copyKitchenSummaryText);
+      $('btnCopyKitchenSummary')?.addEventListener('click', () => lastKitchenSummaryText ? navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => alert('Đã copy danh sách gửi nhà bếp!')) : alert('Chưa có dữ liệu!'));
       $('btnSubmitZaloImport')?.addEventListener('click', submitZaloImport);
-      $('btnConfirmRefreshDay')?.addEventListener('click', confirmRefreshDay);
 
-      // QR Modal controls
       $('qrTabBtn-bank')?.addEventListener('click', () => switchQrModalTab('bank'));
       $('qrTabBtn-momo')?.addEventListener('click', () => switchQrModalTab('momo'));
-      $('qrMomoFileInput')?.addEventListener('change', handleMomoQrFileUpload);
-      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => {
-        const evt = id === 'qrBankSelect' ? 'change' : 'input';
-        $(id)?.addEventListener(evt, updateVietQrPreview);
+      $('qrMomoFileInput')?.addEventListener('change', e => {
+        const file = e.target?.files?.[0];
+        if (!hasAdmin() || !file) return;
+        const reader = new FileReader();
+        reader.onload = () => { if (typeof reader.result === 'string') { setVal('qrMomoImageInput', reader.result); updateVietQrPreview(); } };
+        reader.readAsDataURL(file);
       });
+      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => $(id)?.addEventListener(id === 'qrBankSelect' ? 'change' : 'input', updateVietQrPreview));
       $('btnSaveSecureVietQr')?.addEventListener('click', saveSecurePaymentConfig);
       $('btnSaveSecureMomo')?.addEventListener('click', saveSecurePaymentConfig);
-      $('btnToggleRevealAccount')?.addEventListener('click', toggleRevealAccount);
-      $('btnDownloadQrImage')?.addEventListener('click', downloadQrImage);
-      $('btnCopyQrAccount')?.addEventListener('click', copyQrAccountNumber);
+      $('btnToggleRevealAccount')?.addEventListener('click', () => {
+        if (!hasAdmin()) return;
+        if ($('qrAccountInput')) $('qrAccountInput').type = $('qrAccountInput').type === 'password' ? 'text' : 'password';
+        if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = $('qrMomoPhoneInput').type === 'password' ? 'text' : 'password';
+      });
+      $('btnDownloadQrImage')?.addEventListener('click', async () => {
+        const url = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl;
+        if (!url) return alert('Chưa có mã QR để tải xuống!');
+        try {
+          const blob = await (await fetch(url)).blob();
+          const objUrl = URL.createObjectURL(blob);
+          const a = Object.assign(document.createElement('a'), { href: objUrl, download: `${activeQrTab === 'momo' ? 'MoMo_QR' : 'VietQR'}_${Date.now()}.png` });
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(objUrl);
+        } catch (e) { window.open(url, '_blank'); }
+      });
+      $('btnCopyQrAccount')?.addEventListener('click', () => {
+        const val = activeQrTab === 'momo' ? ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim() : ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
+        if (!val) return alert('Chưa có thông tin để sao chép!');
+        navigator.clipboard?.writeText(val).then(() => alert('Đã sao chép!'));
+      });
 
-      // Route change listeners
-      const onRouteChange = () => {
-        detectAdminRoute();
-        if (!hasAnySession()) {
-          renderGateScreen();
-        }
-      };
+      const onRouteChange = () => { detectAdminRoute(); if (!hasAnySession()) renderGateScreen(); };
       window.addEventListener('hashchange', onRouteChange);
       window.addEventListener('popstate', onRouteChange);
+      window.addEventListener('resize', () => { if (!$('debtListModal')?.classList.contains('hidden')) fitDebtListModalToViewport(); });
     }
 
     async function bootApp() {
@@ -2989,11 +2221,8 @@
       loadPersonalSession();
       if (hasAdmin()) await loadSecurePaymentConfig();
       bindEvents();
-      startCutoffCountdownClock();
       initRealtimeDatabase();
-      if (hasAnySession()) {
-        switchMainTab(sessionState.currentView || 'menu');
-      }
+      if (hasAnySession()) switchMainTab(sessionState.currentView || 'menu');
       renderUI();
     }
 
