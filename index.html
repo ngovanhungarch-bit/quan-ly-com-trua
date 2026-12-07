@@ -43,6 +43,7 @@
 </head>
 <body class="bg-[#17253B] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
   <div id="gateLoginScreen" class="fixed inset-0 z-40 bg-[#0E1726] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-7 space-y-5 my-auto">
       <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -77,6 +78,7 @@
         <div>
           <label for="gateMemberNameInput" class="block text-base font-bold text-slate-800 mb-1.5">Họ và tên thành viên</label>
           <input type="text" id="gateMemberNameInput" placeholder="VD: Nguyễn Văn An hoặc An Nguyễn Văn" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-white text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          <p class="mt-1 text-xs text-slate-500">Không cần mật khẩu. Nhập có dấu, không dấu, chữ hoa hoặc chữ thường đều được.</p>
         </div>
         <label class="inline-flex items-center gap-2.5 text-base font-medium text-slate-700 cursor-pointer select-none">
           <input type="checkbox" id="gateRememberCheckbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
@@ -113,6 +115,7 @@
     </div>
   </div>
 
+  <!-- TOÀN BỘ GIAO DIỆN ỨNG DỤNG -->
   <div id="appShell" class="hidden flex-1 flex flex-col">
     <header class="bg-[#0E1726] border-b border-[#22314A] sticky top-0 z-30">
       <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
@@ -163,9 +166,9 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="navBtn-admin" data-nav-tab="admin" class="nav-pill hidden px-3.5 py-2 rounded-xl text-sm font-bold text-amber-300 bg-amber-500/10 border-2 border-amber-500/40 hover:bg-amber-500/20 whitespace-nowrap cursor-pointer">👑 Quản Trị Admin</button>
+            <button type="button" id="navBtn-admin" data-nav-tab="admin" class="nav-pill hidden px-3.5 py-2 rounded-xl text-sm font-bold text-amber-300 bg-amber-500/10 border-2 border-amber-500/40 hover:bg-amber-500/20 whitespace-nowrap cursor-pointer">👑 Trung Tâm Quản Trị Admin</button>
             <span id="navMemberBadge" class="hidden px-3.5 py-2 rounded-xl text-sm font-bold text-sky-200 bg-sky-500/15 border border-sky-400/40 whitespace-nowrap">👤 <span id="navMemberSessionLabel"></span></span>
-            <button type="button" id="navMemberLogoutBtn" class="hidden px-3 py-2 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 whitespace-nowrap cursor-pointer">🚪 Thoát</button>
+            <button type="button" id="navMemberLogoutBtn" class="hidden px-3.5 py-2 rounded-xl text-sm font-bold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 whitespace-nowrap cursor-pointer">🚪 Thoát</button>
           </div>
         </div>
       </div>
@@ -214,6 +217,7 @@
         </div>
       </section>
 
+      <!-- 1. THỰC ĐƠN -->
       <section id="viewPanel-menu" class="view-panel bg-white rounded-2xl shadow-xl overflow-hidden">
         <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] via-[#13322E] to-emerald-800 text-white flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -297,6 +301,7 @@
         </div>
       </section>
 
+      <!-- 2. CHI TIẾT -->
       <section id="viewPanel-detail" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📝 Theo dõi chi tiết suất cơm</h3>
@@ -327,6 +332,7 @@
         </div>
       </section>
 
+      <!-- 3. CÔNG NỢ -->
       <section id="viewPanel-debt" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -349,6 +355,7 @@
         </div>
       </section>
 
+      <!-- DANH SÁCH THÀNH VIÊN -->
       <section id="viewPanel-membersList" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 class="text-base sm:text-lg font-bold text-slate-900">👥 Danh sách thành viên (<span id="viewMembersTotalCount">0</span>)</h3>
@@ -357,6 +364,7 @@
         <div id="viewMembersDirectoryGrid" class="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
       </section>
 
+      <!-- 4. TỔNG HỢP -->
       <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
@@ -383,6 +391,7 @@
         </div>
       </section>
 
+      <!-- 5. LỊCH SỬ THANH TOÁN -->
       <section id="viewPanel-payments" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
@@ -405,81 +414,155 @@
         </div>
       </section>
 
-      <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div class="px-5 py-4 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <span class="text-2xl">👑</span>
+      <!-- TRUNG TÂM QUẢN TRỊ ADMIN (TÍCH HỢP TỪ WEB 1 + MÓN MẪU WEB 2) -->
+      <section id="viewPanel-admin" class="view-panel hidden bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        <div class="px-5 sm:px-7 py-5 bg-gradient-to-r from-[#0E1726] to-slate-800 text-white flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <span class="text-3xl">🛡️</span>
             <div>
-              <h2 class="font-bold text-base sm:text-lg">Trung Tâm Quản Trị Admin</h2>
-              <p class="text-xs text-white/85">Tên hiển thị Admin, bảng giá, quản lý thành viên & phân quyền tạo món</p>
+              <h2 class="font-extrabold text-lg sm:text-xl tracking-tight">Trung Tâm Quản Trị Admin</h2>
+              <p class="text-xs sm:text-sm text-white/80">Quản lý giá món, danh sách thành viên & định dạng đăng nhập, đổi mật khẩu</p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-admin-scroll="adminSec-pricing" class="admin-scroll-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-emerald-200 cursor-pointer">💲 Giá món</button>
-            <button type="button" data-admin-scroll="adminSec-members" class="admin-scroll-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">👥 Thành viên</button>
-            <button type="button" data-admin-scroll="adminSec-password" class="admin-scroll-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 cursor-pointer">🔑 Đổi MK</button>
+
+          <!-- 3 TAB KÍCH THƯỚC LỚN CÓ ICON TƯƠNG ỨNG -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              id="adminSubTabBtn-pricing"
+              data-admin-subtab="pricing"
+              class="admin-subtab-btn px-5 py-2.5 rounded-xl text-base font-extrabold transition cursor-pointer bg-white/15 text-slate-100 hover:bg-white/25"
+            >
+              💲 Giá món
+            </button>
+            <button
+              type="button"
+              id="adminSubTabBtn-members"
+              data-admin-subtab="members"
+              class="admin-subtab-btn px-5 py-2.5 rounded-xl text-base font-extrabold transition cursor-pointer bg-blue-600 text-white shadow-md"
+            >
+              👥 Thành viên
+            </button>
+            <button
+              type="button"
+              id="adminSubTabBtn-password"
+              data-admin-subtab="password"
+              class="admin-subtab-btn px-5 py-2.5 rounded-xl text-base font-extrabold transition cursor-pointer bg-white/15 text-slate-100 hover:bg-white/25"
+            >
+              🔑 Đổi MK
+            </button>
           </div>
         </div>
 
-        <div class="p-5 sm:p-6 space-y-6">
-          <div class="bg-amber-50/60 rounded-2xl border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <div class="text-xs sm:text-sm font-bold text-slate-900">🪪 Tên thật hiển thị của Admin khi đặt cơm</div>
-              <p class="text-xs text-slate-600">Dùng để ghi nhận đúng tên người đặt khi Admin thao tác đặt món</p>
-            </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <input type="text" id="adminDisplayNameInput" placeholder="Nhập tên hiển thị của Admin *" class="flex-1 sm:w-60 px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm font-semibold text-slate-900" />
-              <button type="button" id="btnSaveAdminDisplayName" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">💾 Lưu tên</button>
+        <div class="p-5 sm:p-7">
+          <!-- SUB-TAB 1: GIÁ MÓN (WEB 1 + DANH SÁCH MÓN MẪU TỪ WEB 2) -->
+          <div id="adminSec-pricing" class="admin-subtab-panel hidden">
+            <div class="max-w-2xl bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">💰 Quy tắc điều chỉnh giá món</h3>
+                <button type="button" id="btnSavePriceRules" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💾 Lưu quy tắc giá</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 bg-white p-4 rounded-xl border border-slate-200">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">Suất Thường (VNĐ)</label><input type="number" id="rulePriceNormal" step="1000" min="0" value="40000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold" /></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">Suất Không cơm (VNĐ)</label><input type="number" id="rulePriceNoRice" step="1000" min="0" value="30000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold text-amber-700" /></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">Suất Đặc biệt (VNĐ)</label><input type="number" id="rulePriceSpecial" step="1000" min="0" value="42000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold text-blue-700" /></div>
+              </div>
+
+              <!-- DANH SÁCH CÁC MÓN MẪU TÍCH HỢP TỪ WEB 2 -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                <div>
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900">🍽️ Danh sách các món mẫu (<span id="sampleDishCountBadge">0</span> món)</h4>
+                  <p class="text-[11px] text-slate-500">Nhập tên món mẫu và bấm <strong>+ Thêm món mẫu</strong>, sau đó bấm <strong>Lưu quy tắc giá</strong> để đồng bộ gợi ý món mẫu ở tab Thực đơn.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="text" id="sampleDishNameInput" placeholder="Tên món mẫu (VD: Cơm sườn bì chả)..." class="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm" />
+                  <button type="button" id="btnAddSampleDish" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm món mẫu</button>
+                </div>
+                <div id="adminSampleDishList" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto pt-1"></div>
+              </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-8 space-y-6">
-              <div id="adminSec-pricing" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-sm sm:text-base font-bold text-slate-900">💲 Điều chỉnh giá & Danh sách món mẫu</h3>
-                  <button type="button" id="btnSavePriceRules" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">💾 Lưu quy tắc giá</button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
-                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Thường (đ)</label><input type="number" id="rulePriceNormal" step="1000" min="0" value="40000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" /></div>
-                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Ko cơm (đ)</label><input type="number" id="rulePriceNoRice" step="1000" min="0" value="30000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-amber-700" /></div>
-                  <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Đặc biệt (đ)</label><input type="number" id="rulePriceSpecial" step="1000" min="0" value="42000" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-blue-700" /></div>
-                </div>
-
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-3">
-                  <div>
-                    <h4 class="text-xs sm:text-sm font-bold text-slate-900">🍽️ Danh sách các món mẫu (<span id="sampleDishCountBadge">0</span> món)</h4>
-                    <p class="text-[11px] text-slate-500">Nhập tên món mẫu và bấm <strong>+ Thêm món mẫu</strong>, sau đó bấm <strong>Lưu quy tắc giá</strong>.</p>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <input type="text" id="sampleDishNameInput" placeholder="Tên món mẫu (VD: Cơm sườn bì chả)..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm" />
-                    <button type="button" id="btnAddSampleDish" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm món mẫu</button>
-                  </div>
-                  <div id="adminSampleDishList" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto pt-1"></div>
-                </div>
+          <!-- SUB-TAB 2: THÀNH VIÊN (CẤU TRÚC & LOGIC WEB 1) -->
+          <div id="adminSec-members" class="admin-subtab-panel space-y-5">
+            <form id="adminAddMemberForm" class="bg-gradient-to-br from-slate-50 to-blue-50/70 p-5 rounded-2xl border-2 border-blue-200 space-y-3">
+              <div class="text-base sm:text-lg font-extrabold text-blue-950">➕ Thêm thành viên mới & Cấp định dạng đăng nhập</div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input
+                  type="text"
+                  id="newMemberName"
+                  required
+                  placeholder="Nhập họ tên đầy đủ (VD: Nguyễn Thị Minh Trang)..."
+                  class="flex-1 px-4 py-3 rounded-xl border border-blue-300 bg-white text-sm sm:text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button type="submit" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer shrink-0">+ Lưu thành viên</button>
               </div>
 
-              <div id="adminSec-members" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="text-sm sm:text-base font-bold text-slate-900">👥 Quản lý thành viên</h3>
-                  <span class="text-xs text-slate-500">Đăng nhập · Tạo món · Sửa · Xóa</span>
+              <p class="text-[11px] text-slate-500/80 leading-relaxed pt-0.5">
+                1. Tên đầy đủ | 2. Họ trước tên sau | 3. Tên trước họ sau | 4. Tên lót trước + Tên sau (nếu tên 4 chữ mà trùng tên lót với người khác sẽ tự lấy thêm Họ ở đầu).
+              </p>
+
+              <div id="newPreviewSection" class="hidden pt-2.5 border-t border-dashed border-slate-300 space-y-2.5">
+                <div class="text-xs font-bold text-slate-700">Các định dạng được phép đăng nhập (bấm × để bỏ bớt):</div>
+                <div id="newAliasChips" class="flex flex-wrap gap-2 items-center"></div>
+
+                <div class="flex flex-wrap items-center gap-2 max-w-md pt-1">
+                  <input
+                    type="text"
+                    id="newCustomAlias"
+                    placeholder="Thêm định dạng riêng (VD: Trang KT)..."
+                    class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm"
+                  />
+                  <button type="button" id="btnAddCustomNewAlias" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">+ Thêm</button>
                 </div>
-                <form id="adminAddMemberForm" class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2.5">
-                  <input type="text" id="newMemberName" required placeholder="Họ tên thành viên mới *" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm" />
-                  <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
-                </form>
-                <div id="adminMembersManageList" class="max-h-[420px] overflow-y-auto divide-y divide-slate-200 bg-white rounded-xl border border-slate-200"></div>
+                <p id="newMemberCustomAliasError" class="hidden text-xs font-bold text-rose-600"></p>
+              </div>
+            </form>
+
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📋 Danh sách Thành viên & Định dạng đăng nhập</h3>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><span id="adminMemberCountPill">0</span> thành viên</span>
+              </div>
+
+              <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200">
+                <table class="w-full text-left border-collapse min-w-[780px]">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-xs font-extrabold text-slate-700 uppercase tracking-wide">
+                      <th class="py-3.5 px-4 w-[20%]">Thành viên</th>
+                      <th class="py-3.5 px-4 w-[32%]">Định dạng đăng nhập</th>
+                      <th class="py-3.5 px-3 text-center w-[15%]">Đăng nhập</th>
+                      <th class="py-3.5 px-3 text-center w-[15%]">Tạo món</th>
+                      <th class="py-3.5 px-4 text-center w-[18%]">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminMembersManageList" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+                </table>
               </div>
             </div>
+          </div>
 
-            <div class="lg:col-span-4" id="adminSec-password">
-              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">🔑 Đổi mật khẩu Admin</h3>
+          <!-- SUB-TAB 3: ĐỔI MK (CẤU TRÚC & LOGIC WEB 1) -->
+          <div id="adminSec-password" class="admin-subtab-panel hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-3">
+                <h3 class="text-base font-extrabold text-slate-900">👤 Tên thật hiển thị của Admin khi đặt cơm</h3>
+                <div class="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
+                  <div>
+                    <label for="adminDisplayNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Tên hiển thị</label>
+                    <input type="text" id="adminDisplayNameInput" placeholder="VD: Văn Hưng *" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-900" />
+                  </div>
+                  <button type="button" id="btnSaveAdminDisplayName" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">Lưu tên</button>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+                <h3 class="text-base font-extrabold text-slate-900">🔑 Đổi mật khẩu quản trị Admin</h3>
                 <form id="adminChangePassForm" class="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
-                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu hiện tại</label><input type="password" id="oldAdminPass" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu mới (≥ 4 ký tự)</label><input type="password" id="newAdminPass" minlength="4" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới</label><input type="password" id="confirmAdminPass" minlength="4" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                  <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">🔒 Cập nhật mật khẩu</button>
+                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu hiện tại</label><input type="password" id="oldAdminPass" required placeholder="••••••" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu mới (≥ 4 ký tự)</label><input type="password" id="newAdminPass" minlength="4" required placeholder="Nhập mật khẩu mới" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-xs font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới</label><input type="password" id="confirmAdminPass" minlength="4" required placeholder="Nhập lại mật khẩu mới" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Cập nhật mật khẩu</button>
                 </form>
               </div>
             </div>
@@ -489,6 +572,51 @@
     </main>
   </div>
 
+  <!-- MODAL SỬA ĐỊNH DẠNG ĐĂNG NHẬP CỦA THÀNH VIÊN (TỪ WEB 1) -->
+  <div id="editMemberAliasesModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">✏️ Sửa Định Dạng Đăng Nhập</h3>
+          <p class="text-xs text-slate-500">Thành viên: <strong id="editAliasMemberTitle" class="text-slate-800">--</strong></p>
+        </div>
+        <button type="button" data-close-modal="editMemberAliasesModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">×</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="editMemberNameInput" class="block text-xs font-bold text-slate-700">Thành viên</label>
+        <input
+          type="text"
+          id="editMemberNameInput"
+          placeholder="Nhập tên thành viên..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-700">Định dạng đăng nhập (tự động lọc từ tên thành viên):</div>
+        <div id="editAliasListContainer" class="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 min-h-[72px] items-center"></div>
+
+        <div class="flex items-center gap-2 pt-1 max-w-md">
+          <input
+            type="text"
+            id="editAliasInput"
+            placeholder="Thêm định dạng tùy chỉnh..."
+            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
+          />
+          <button type="button" id="btnAddAliasInEditModal" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
+        </div>
+        <p id="editAliasError" class="hidden text-xs font-bold text-rose-600"></p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" data-close-modal="editMemberAliasesModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Hủy</button>
+        <button type="button" id="btnSaveMemberAliasesModal" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN THANH TOÁN CÔNG NỢ -->
   <div id="confirmPaymentModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -521,6 +649,7 @@
     </div>
   </div>
 
+  <!-- MODAL DANH SÁCH CÔNG NỢ -->
   <div id="debtListModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-2 sm:p-4">
     <div id="debtListModalPanel" class="debt-auto-panel bg-white rounded-xl shadow-2xl border border-slate-300 p-3 sm:p-4 gap-3">
       <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-2.5 shrink-0">
@@ -551,6 +680,7 @@
     </div>
   </div>
 
+  <!-- MODAL TỔNG HỢP GỬI NHÀ BẾP -->
   <div id="kitchenSummaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -583,6 +713,7 @@
     </div>
   </div>
 
+  <!-- MODAL QR & MOMO -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -708,6 +839,7 @@
     </div>
   </div>
 
+  <!-- MODAL IMPORT ZALO -->
   <div id="zaloImportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -725,6 +857,8 @@
       </div>
     </div>
   </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-xl"></div>
 
   <script type="module">
     import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -752,7 +886,8 @@
       adminDisplayName: 'Admin',
       currentMember: '',
       rememberMe: true,
-      currentView: 'menu'
+      currentView: 'menu',
+      adminSubTab: 'members'
     };
 
     let isAdminRouteMode = false;
@@ -778,6 +913,12 @@
     let draftSelection = {};
     let selectedDebtIds = new Set();
     let pendingPaymentMemberId = null;
+
+    // Biến tạm phục vụ quản lý thành viên & định dạng đăng nhập (từ Web 1)
+    let draftNewAliases = [];
+    let editingMemberId = null;
+    let draftEditAliases = [];
+
     let currentQrUrl = '';
     let currentMomoQrUrl = '';
     let lastKitchenSummaryText = '';
@@ -799,6 +940,58 @@
       const str = String(s || '').trim();
       return !str ? 'Chưa cấu hình' : (str.length <= 4 ? '****' : '*'.repeat(str.length - 4) + str.slice(-4));
     };
+
+    function showToast(msg) {
+      const t = $('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.classList.add('hidden'); }, 2600);
+    }
+
+    function setMessageBox(id, msg) {
+      const el = $(id);
+      if (!el) return;
+      if (msg) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    // Chuẩn hóa không dấu + chữ thường để so khớp linh hoạt
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    }
+
+    // Tự động viết hoa chữ cái đầu tiên của mỗi từ (Title Case) hỗ trợ tiếng Việt có dấu
+    function toTitleCase(str) {
+      return String(str || '').replace(/(^|\s)\S/g, l => l.toUpperCase());
+    }
+
+    function applyRealtimeTitleCase(inputEl) {
+      if (!inputEl) return '';
+      const raw = inputEl.value || '';
+      const cased = toTitleCase(raw);
+      if (raw !== cased) {
+        const start = inputEl.selectionStart;
+        inputEl.value = cased;
+        try {
+          const pos = Math.min(cased.length, start ?? cased.length);
+          inputEl.setSelectionRange(pos, pos);
+        } catch (e) {}
+      }
+      return cased.trim();
+    }
 
     const getTodayVN = () => new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
     const getNowTimeVN = () => new Date().toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
@@ -844,6 +1037,10 @@
       return ['menu', 'detail', 'debt', 'membersList', 'summary', 'payments', 'admin'].includes(clean) ? clean : 'menu';
     }
 
+    function sanitizeAdminSubTab(subTab) {
+      return ['pricing', 'members', 'password'].includes(subTab) ? subTab : 'members';
+    }
+
     function enforceRoleConsistency() {
       if (sessionState.role === 'admin' || sessionState.isAdmin) {
         sessionState.role = 'admin';
@@ -858,6 +1055,7 @@
         sessionState.currentMember = '';
       }
       sessionState.currentView = sanitizeViewName(sessionState.currentView);
+      sessionState.adminSubTab = sanitizeAdminSubTab(sessionState.adminSubTab);
     }
 
     const getEffectiveUnitPrice = (dish, withRice) => withRice === false ? Number(cloudData.priceRules?.noRice ?? 30000) : (Number(dish?.price) || 0);
@@ -866,10 +1064,90 @@
       const norm = normalizeForTokenMatch(raw);
       return norm ? norm.split(' ').filter(Boolean).sort().join(' ') : '';
     };
-    const findMemberByFlexibleName = inputName => {
+
+    // Logic quản lý định dạng đăng nhập đồng bộ giữa loginAliases và loginFormats
+    function sanitizeAliasList(rawList) {
+      const list = Array.isArray(rawList) ? rawList : [];
+      const seen = new Set();
+      const result = [];
+      list.forEach(item => {
+        const cased = toTitleCase(String(item || '').trim().replace(/\s+/g, ' '));
+        const norm = normalizeText(cased);
+        if (cased && norm && !seen.has(norm)) {
+          seen.add(norm);
+          result.push(cased);
+        }
+      });
+      return result;
+    }
+
+    function getMemberAliases(member) {
+      if (!member) return [];
+      const source = Array.isArray(member.loginAliases) && member.loginAliases.length
+        ? member.loginAliases
+        : (Array.isArray(member.loginFormats) && member.loginFormats.length
+          ? member.loginFormats
+          : (member.name ? [member.name] : []));
+      return sanitizeAliasList(source);
+    }
+
+    function findAliasOwner(alias, excludeMemberId = null) {
+      const norm = normalizeText(alias);
+      if (!norm) return null;
+      return (cloudData.members || []).find(m => {
+        if (excludeMemberId !== null && String(m.id) === String(excludeMemberId)) return false;
+        return getMemberAliases(m).some(a => normalizeText(a) === norm);
+      }) || null;
+    }
+
+    function isAliasTakenByOthers(alias, excludeMemberId = null) {
+      return Boolean(findAliasOwner(alias, excludeMemberId));
+    }
+
+    function generateAliasesByRule(fullName, excludeMemberId = null) {
+      const clean = toTitleCase(String(fullName || '').trim().replace(/\s+/g, ' '));
+      if (!clean) return [];
+      const parts = clean.split(' ').filter(Boolean);
+      const list = [];
+
+      const addUnique = (val) => {
+        const formatted = toTitleCase(String(val || '').trim());
+        if (!formatted) return;
+        if (!list.some(x => normalizeText(x) === normalizeText(formatted))) {
+          list.push(formatted);
+        }
+      };
+
+      addUnique(clean);
+
+      if (parts.length >= 2) {
+        const ho = parts[0];
+        const ten = parts[parts.length - 1];
+
+        addUnique(`${ho} ${ten}`);
+        addUnique(`${ten} ${ho}`);
+
+        if (parts.length >= 3) {
+          const tenLot = parts[parts.length - 2];
+          const lotVaTen = `${tenLot} ${ten}`;
+          if (parts.length === 4 && isAliasTakenByOthers(lotVaTen, excludeMemberId)) {
+            addUnique(`${ho} ${lotVaTen}`);
+          } else {
+            addUnique(lotVaTen);
+          }
+        }
+      }
+      return list;
+    }
+
+    function findMemberByFlexibleName(inputName) {
+      const targetNorm = normalizeText(inputName);
+      if (!targetNorm) return null;
+      const aliasMatch = (cloudData.members || []).find(m => getMemberAliases(m).some(a => normalizeText(a) === targetNorm));
+      if (aliasMatch) return aliasMatch;
       const targetKey = getSortedTokensKey(inputName);
-      return targetKey ? (cloudData.members.find(m => getSortedTokensKey(m.name) === targetKey) || null) : null;
-    };
+      return targetKey ? ((cloudData.members || []).find(m => getSortedTokensKey(m.name) === targetKey) || null) : null;
+    }
 
     function extractOrderDishMeta(order) {
       const raw = String(order?.dishName || '').trim();
@@ -894,7 +1172,7 @@
       const webOrderedByKey = new Map(), paidByKey = new Map(), importedDebtByKey = new Map(), displayNameByKey = new Map();
 
       (membersList || []).forEach(m => {
-        const cleanName = String(m?.name || '').trim();
+        const cleanName = toTitleCase(String(m?.name || '').replace(/\s+/g, ' ').trim());
         const key = getSortedTokensKey(cleanName);
         if (!key) return;
         if (!displayNameByKey.has(key)) displayNameByKey.set(key, cleanName);
@@ -902,17 +1180,17 @@
       });
 
       extraImportDebts?.forEach((addAmt, key) => importedDebtByKey.set(key, Math.max(0, (importedDebtByKey.get(key) || 0) + (Number(addAmt) || 0))));
-      (extraMemberNames || []).forEach(n => { const c = String(n || '').trim(), k = getSortedTokensKey(c); if (k && !displayNameByKey.has(k)) displayNameByKey.set(k, c); });
+      (extraMemberNames || []).forEach(n => { const c = toTitleCase(String(n || '').replace(/\s+/g, ' ').trim()), k = getSortedTokensKey(c); if (k && !displayNameByKey.has(k)) displayNameByKey.set(k, c); });
 
       (ordersList || []).forEach(o => {
-        const c = String(o?.memberName || '').trim(), k = getSortedTokensKey(c);
+        const c = toTitleCase(String(o?.memberName || '').replace(/\s+/g, ' ').trim()), k = getSortedTokensKey(c);
         if (!k) return;
         if (!displayNameByKey.has(k)) displayNameByKey.set(k, c);
         webOrderedByKey.set(k, (webOrderedByKey.get(k) || 0) + (Number(o?.total) || ((Number(o?.price) || 0) * (Number(o?.qty) || 1))));
       });
 
       (logsList || []).forEach(l => {
-        const c = String(l?.memberName || '').trim(), k = getSortedTokensKey(c);
+        const c = toTitleCase(String(l?.memberName || '').replace(/\s+/g, ' ').trim()), k = getSortedTokensKey(c);
         if (!k) return;
         if (!displayNameByKey.has(k)) displayNameByKey.set(k, c);
         paidByKey.set(k, (paidByKey.get(k) || 0) + (Number(l?.amount) || 0));
@@ -920,16 +1198,19 @@
 
       const seenKeys = new Set();
       const updatedMembers = (membersList || []).map(m => {
-        const cleanName = String(m?.name || '').trim();
+        const cleanName = toTitleCase(String(m?.name || '').replace(/\s+/g, ' ').trim());
         const key = getSortedTokensKey(cleanName);
         if (key) seenKeys.add(key);
         const impDebt = key ? (importedDebtByKey.get(key) || 0) : 0;
         const webOrdered = key ? (webOrderedByKey.get(key) || 0) : 0;
         const totalPaid = key ? (paidByKey.get(key) || 0) : 0;
+        const formats = getMemberAliases({ ...m, name: cleanName });
         return {
           ...m,
           id: String(m?.id || uid('u')),
           name: cleanName,
+          loginAliases: formats,
+          loginFormats: formats,
           importedDebt: impDebt,
           debt: Math.max(0, impDebt + webOrdered - totalPaid),
           canLogin: m?.canLogin !== false,
@@ -944,7 +1225,17 @@
             const impDebt = importedDebtByKey.get(key) || 0;
             const webOrdered = webOrderedByKey.get(key) || 0;
             const totalPaid = paidByKey.get(key) || 0;
-            updatedMembers.push({ id: uid('u'), name: fullName, importedDebt: impDebt, debt: Math.max(0, impDebt + webOrdered - totalPaid), canLogin: true, canCreateDish: false });
+            const formats = generateAliasesByRule(fullName, null);
+            updatedMembers.push({
+              id: uid('u'),
+              name: fullName,
+              loginAliases: formats,
+              loginFormats: formats,
+              importedDebt: impDebt,
+              debt: Math.max(0, impDebt + webOrdered - totalPaid),
+              canLogin: true,
+              canCreateDish: false
+            });
           }
         });
       }
@@ -983,7 +1274,7 @@
         sessionState.role = 'guest';
         sessionState.currentMember = '';
         savePersonalSession();
-        showGateError('Tên thành viên không tồn tại trên hệ thống, vui lòng kiểm tra lại');
+        showGateError('Tên hoặc định dạng đăng nhập không tồn tại trên hệ thống, vui lòng kiểm tra lại');
         return false;
       }
       if (matched.canLogin === false) {
@@ -1009,7 +1300,8 @@
           adminDisplayName: sessionState.adminDisplayName || 'Admin',
           currentMember: persistMember ? sessionState.currentMember : '',
           rememberMe: Boolean(sessionState.rememberMe),
-          currentView: sanitizeViewName(sessionState.currentView || 'menu')
+          currentView: sanitizeViewName(sessionState.currentView || 'menu'),
+          adminSubTab: sanitizeAdminSubTab(sessionState.adminSubTab || 'members')
         }));
       } catch (e) {}
     }
@@ -1022,6 +1314,7 @@
         sessionState.rememberMe = s.rememberMe !== undefined ? Boolean(s.rememberMe) : true;
         if (s.adminDisplayName) sessionState.adminDisplayName = String(s.adminDisplayName);
         sessionState.currentView = sanitizeViewName(s.currentView || 'menu');
+        sessionState.adminSubTab = sanitizeAdminSubTab(s.adminSubTab || 'members');
         if (sessionState.rememberAdmin && (s.role === 'admin' || s.isAdmin === true)) {
           sessionState.role = 'admin';
           sessionState.isAdmin = true;
@@ -1060,14 +1353,17 @@
       const paymentLogs = normalizeArrayNode(root.paymentLogs).map(l => ({ ...l, id: String(l.id || uid('pay')), amount: Number(l.amount) || 0 }));
 
       const rawMembers = normalizeArrayNode(root.members).map(m => {
-        const cleanName = String(m.name || '').trim();
+        const cleanName = toTitleCase(String(m.name || '').replace(/\s+/g, ' ').trim());
         const key = getSortedTokensKey(cleanName);
         const webOrdered = orders.filter(o => getSortedTokensKey(o.memberName) === key).reduce((s, o) => s + (Number(o.total) || 0), 0);
         const paidTotal = paymentLogs.filter(l => getSortedTokensKey(l.memberName) === key).reduce((s, l) => s + (Number(l.amount) || 0), 0);
         const explicitImp = m.importedDebt !== undefined ? Math.max(0, Number(m.importedDebt) || 0) : Math.max(0, (Number(m.debt) || 0) + paidTotal - webOrdered);
+        const aliases = getMemberAliases({ ...m, name: cleanName });
         return {
           id: String(m.id || uid('u')),
           name: cleanName,
+          loginAliases: aliases,
+          loginFormats: aliases,
           importedDebt: explicitImp,
           debt: Math.max(0, explicitImp + webOrdered - paidTotal),
           canLogin: m.canLogin !== false,
@@ -1176,7 +1472,7 @@
         localStorage.setItem(SECURE_PAYMENT_KEY, JSON.stringify({ s: Array.from(salt), iv: Array.from(iv), d: Array.from(new Uint8Array(cipher)) }));
       } catch (e) {}
       updateVietQrPreview();
-      alert('Đã mã hóa và lưu thông tin chuyển khoản an toàn.');
+      showToast('Đã mã hóa và lưu thông tin chuyển khoản an toàn!');
     }
 
     async function loadSecurePaymentConfig() {
@@ -1198,10 +1494,11 @@
       } catch (e) {}
     }
 
-    const showGateError = msg => { const el = $('gateLoginError'); if (el) { el.textContent = msg; el.classList.remove('hidden'); } };
-    const clearGateLoginError = () => { const el = $('gateLoginError'); if (el) { el.textContent = ''; el.classList.add('hidden'); } };
-    const showGateAdminError = msg => { const el = $('gateAdminError'); if (el) { el.textContent = msg; el.classList.remove('hidden'); } };
-    const clearGateAdminError = () => { const el = $('gateAdminError'); if (el) { el.textContent = ''; el.classList.add('hidden'); } };
+    const showGateError = msg => setMessageBox('gateLoginError', msg);
+    const clearGateLoginError = () => setMessageBox('gateLoginError', '');
+    const showGateAdminError = msg => setMessageBox('gateAdminError', msg);
+    const clearGateAdminError = () => setMessageBox('gateAdminError', '');
+    const showFieldError = (errorId, msg) => setMessageBox(errorId, msg);
 
     function detectAdminRoute() {
       try {
@@ -1247,12 +1544,12 @@
     function submitGateMemberLogin(e) {
       e.preventDefault();
       clearGateLoginError();
-      const rawInput = ($('gateMemberNameInput')?.value || '').trim();
+      const rawInput = applyRealtimeTitleCase($('gateMemberNameInput')).trim();
       if (!rawInput) return showGateError('Tên thành viên không tồn tại, vui lòng kiểm tra lại');
       if (!hasSnapshot && syncState.status === 'error') return showGateError('Không thể kết nối Firebase Realtime Database.');
       const matched = findMemberByFlexibleName(rawInput);
-      if (!matched) return showGateError('Tên thành viên không tồn tại trên hệ thống, vui lòng kiểm tra lại');
-      if (matched.canLogin === false) return showGateError('Tài khoản hiện đang bị khóa quyền đăng nhập');
+      if (!matched) return showGateError(`Từ chối đăng nhập: Định dạng "${rawInput}" chưa được Admin cấp phép.`);
+      if (matched.canLogin === false) return showGateError(`Tài khoản bị khóa: Thành viên ${matched.name} đang bị tắt quyền đăng nhập.`);
 
       sessionState.role = 'member';
       sessionState.currentMember = matched.name;
@@ -1278,10 +1575,11 @@
       sessionState.rememberAdmin = Boolean($('gateAdminRememberCheckbox')?.checked);
       sessionState.adminPass = validPass;
       sessionState.currentView = 'admin';
+      sessionState.adminSubTab = 'members';
       setVal('gateAdminPassInput', '');
       await loadSecurePaymentConfig();
       savePersonalSession();
-      switchMainTab('admin');
+      switchMainTab('admin', 'members');
       renderUI();
     }
 
@@ -1293,16 +1591,43 @@
       sessionState.isAdmin = false;
       sessionState.currentMember = '';
       sessionState.currentView = 'menu';
+      sessionState.adminSubTab = 'members';
       detectAdminRoute();
       savePersonalSession();
       renderUI();
     }
 
-    function switchMainTab(tabName, scrollSecId) {
+    function switchAdminSubTab(subTab) {
+      if (!hasAdmin()) return;
+      sessionState.adminSubTab = sanitizeAdminSubTab(subTab);
+      savePersonalSession();
+      renderAdminSubTabs();
+      renderAdminView();
+    }
+
+    function renderAdminSubTabs() {
+      const active = sanitizeAdminSubTab(sessionState.adminSubTab);
+      ['pricing', 'members', 'password'].forEach(key => {
+        setHidden(`adminSec-${key}`, key !== active);
+        const btn = $(`adminSubTabBtn-${key}`);
+        if (btn) {
+          btn.className = `admin-subtab-btn px-5 py-2.5 rounded-xl text-base font-extrabold transition cursor-pointer ${
+            key === active
+              ? 'bg-blue-600 text-white shadow-md ring-2 ring-blue-300/60'
+              : 'bg-white/15 text-slate-100 hover:bg-white/25'
+          }`;
+        }
+      });
+    }
+
+    function switchMainTab(tabName, adminSubTab) {
       if (!hasAnySession()) return renderGateScreen();
       enforceRoleConsistency();
       tabName = sanitizeViewName(tabName);
       sessionState.currentView = tabName;
+      if (tabName === 'admin' && adminSubTab) {
+        sessionState.adminSubTab = sanitizeAdminSubTab(adminSubTab);
+      }
       savePersonalSession();
       renderNavActive();
       document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
@@ -1316,8 +1641,8 @@
       else if (tabName === 'detail') renderDetailView();
       else if (tabName === 'payments') renderPaymentsTab();
       else if (tabName === 'admin') {
+        renderAdminSubTabs();
         renderAdminView();
-        if (scrollSecId) $(scrollSecId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
@@ -1343,7 +1668,7 @@
 
       setText('vnDateText', getTodayVN());
       setText('headerMemberCount', `👥 ${n} TV`);
-      ['topHeaderMemberCount', 'kpiTotalMembers', 'viewMembersTotalCount', 'viewMembersBadgeCount'].forEach(id => setText(id, n));
+      ['topHeaderMemberCount', 'kpiTotalMembers', 'viewMembersTotalCount', 'viewMembersBadgeCount', 'adminMemberCountPill'].forEach(id => setText(id, n));
 
       const badge = $('roleBadge');
       if (canAdmin) {
@@ -1633,12 +1958,18 @@
         : cloudData.members.map((m, i) => {
           const debt = Math.max(0, Number(m.debt) || 0);
           const canLogin = m.canLogin !== false;
+          const aliases = getMemberAliases(m);
           return `<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">${i + 1}</span>
-              <span class="text-sm font-semibold text-slate-900">${escapeHtml(m.name)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${canLogin ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${canLogin ? 'Được phép đăng nhập' : 'Khóa đăng nhập'}</span>
-              ${m.canCreateDish === true ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Được tạo món</span>' : ''}
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">${i + 1}</span>
+                <span class="text-sm font-bold text-slate-900">${escapeHtml(m.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${canLogin ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${canLogin ? 'Bật đăng nhập' : 'Tắt đăng nhập'}</span>
+                ${m.canCreateDish === true ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Tạo món</span>' : ''}
+              </div>
+              <div class="flex flex-wrap gap-1.5 pl-9">
+                ${aliases.map(a => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">${escapeHtml(a)}</span>`).join('')}
+              </div>
             </div>
             <span class="text-xs font-bold ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${debt > 0 ? 'Nợ: ' + formatVND(debt) : 'Đã thanh toán'}</span>
           </div>`;
@@ -1680,7 +2011,7 @@
     async function handleQuickAddOrder(e) {
       e.preventDefault();
       if (!hasAdmin()) return;
-      const memberName = ($('qdName')?.value || '').trim();
+      const memberName = toTitleCase(($('qdName')?.value || '').trim());
       const dishName = ($('qdDish')?.value || '').trim();
       const qty = Math.max(1, Number($('qdQty')?.value) || 1);
       const price = Math.max(0, Number($('qdPrice')?.value) || 0);
@@ -1752,25 +2083,209 @@
       await writeCloudPath('paymentLogs', nextLogs);
     }
 
-    async function editMemberName(memberId) {
-      if (!hasAdmin()) return;
-      const mem = cloudData.members.find(m => m.id === memberId);
-      if (!mem) return;
-      const oldName = mem.name;
-      const clean = prompt('Nhập lại tên thành viên:', oldName)?.trim();
-      if (!clean || clean === oldName) return;
+    // LOGIC QUẢN LÝ THÀNH VIÊN & ĐỊNH DẠNG ĐĂNG NHẬP TỪ WEB 1
+    function renderAliasChips(containerId, aliasArray, excludeMemberId, removeClassName) {
+      const container = $(containerId);
+      if (!container) return;
+      if (!aliasArray.length) {
+        container.innerHTML = containerId === 'editAliasListContainer'
+          ? '<span class="text-xs text-rose-600 font-semibold">Cần ít nhất 1 định dạng đăng nhập hợp lệ.</span>'
+          : '';
+        return;
+      }
+      container.innerHTML = aliasArray.map((alias, idx) => {
+        const owner = findAliasOwner(alias, excludeMemberId);
+        const taken = Boolean(owner);
+        const chipStyle = containerId === 'newAliasChips'
+          ? (taken ? 'bg-rose-100 text-rose-800 border-rose-300 line-through opacity-85' : 'bg-blue-100 text-blue-800 border-blue-300')
+          : (taken ? 'bg-rose-100 text-rose-800 border-rose-300 line-through opacity-85' : 'bg-sky-100 text-sky-900 border-sky-300');
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${chipStyle}" title="${taken ? `Đã có thành viên (${owner.name}) dùng định dạng này` : 'Khả dụng'}">
+          <span>${escapeHtml(alias)} ${taken ? '(Trùng)' : ''}</span>
+          <button type="button" data-alias-idx="${idx}" class="${removeClassName} no-underline font-extrabold text-sm leading-none hover:text-rose-600 cursor-pointer" title="Bỏ định dạng">×</button>
+        </span>`;
+      }).join('');
+    }
 
-      const rawMembers = cloudData.members.map(m => m.id === memberId ? { ...m, name: clean } : { ...m });
-      const nextOrders = cloudData.orders.map(o => getSortedTokensKey(o.memberName) === getSortedTokensKey(oldName) ? { ...o, memberName: clean } : { ...o });
-      const nextLogs = cloudData.paymentLogs.map(l => getSortedTokensKey(l.memberName) === getSortedTokensKey(oldName) ? { ...l, memberName: clean } : { ...l });
+    const renderNewChips = () => renderAliasChips('newAliasChips', draftNewAliases, null, 'remove-new-alias-btn');
+    const renderEditAliasList = () => renderAliasChips('editAliasListContainer', draftEditAliases, editingMemberId, 'remove-edit-alias-btn');
+
+    function handleNewNameInput(input) {
+      applyRealtimeTitleCase(input);
+      const val = input.value.trim();
+      showFieldError('newMemberCustomAliasError', '');
+
+      if (!val) {
+        setHidden('newPreviewSection', true);
+        draftNewAliases = [];
+        return;
+      }
+      setHidden('newPreviewSection', false);
+      draftNewAliases = generateAliasesByRule(val, null);
+      renderNewChips();
+    }
+
+    function appendCustomAlias(inputId, errorId, targetList, excludeMemberId, onSuccessRender) {
+      const inp = $(inputId);
+      const val = toTitleCase(applyRealtimeTitleCase(inp).replace(/\s+/g, ' '));
+      if (!val) {
+        showFieldError(errorId, 'Vui lòng nhập định dạng tùy chỉnh trước khi thêm.');
+        return;
+      }
+      const owner = findAliasOwner(val, excludeMemberId);
+      if (owner) {
+        showFieldError(errorId, `Định dạng "${val}" đã trùng với thành viên "${owner.name}".`);
+        return;
+      }
+      if (!targetList.some(x => normalizeText(x) === normalizeText(val))) {
+        targetList.push(val);
+        showFieldError(errorId, '');
+        onSuccessRender();
+      } else {
+        showFieldError(errorId, `Định dạng "${val}" đã có trong danh sách.`);
+      }
+      if (inp) inp.value = '';
+    }
+
+    function filterValidAliases(rawList, excludeMemberId) {
+      const valid = [];
+      const seen = new Set();
+      (rawList || []).forEach(a => {
+        const cased = toTitleCase(String(a || '').trim().replace(/\s+/g, ' '));
+        const norm = normalizeText(cased);
+        if (!cased || !norm || seen.has(norm) || isAliasTakenByOthers(cased, excludeMemberId)) return;
+        seen.add(norm);
+        valid.push(cased);
+      });
+      return valid;
+    }
+
+    async function addMemberFromAdmin(e) {
+      e.preventDefault();
+      if (!hasAdmin()) return;
+      const nameInp = $('newMemberName');
+      const fullName = toTitleCase(applyRealtimeTitleCase(nameInp).replace(/\s+/g, ' '));
+      if (!fullName) {
+        showToast('Vui lòng nhập họ tên thành viên!');
+        return;
+      }
+
+      const sourceAliases = draftNewAliases.length ? draftNewAliases : generateAliasesByRule(fullName, null);
+      const validAliases = filterValidAliases(sourceAliases, null);
+      if (!validAliases.length) {
+        showFieldError('newMemberCustomAliasError', 'Cần ít nhất 1 định dạng đăng nhập không bị trùng!');
+        return;
+      }
+
+      const nextList = [
+        {
+          id: uid('u'),
+          name: fullName,
+          loginAliases: validAliases,
+          loginFormats: validAliases,
+          importedDebt: 0,
+          debt: 0,
+          canLogin: true,
+          canCreateDish: false
+        },
+        ...cloudData.members
+      ];
+      const nextMembers = syncMembersAndDebtsLogically(nextList, cloudData.orders, cloudData.paymentLogs, { ensureOrderersExist: false });
+
+      if (nameInp) nameInp.value = '';
+      if ($('newCustomAlias')) $('newCustomAlias').value = '';
+      draftNewAliases = [];
+      showFieldError('newMemberCustomAliasError', '');
+      setHidden('newPreviewSection', true);
+
+      await writeCloudPath('members', nextMembers);
+      showToast(`Đã thêm thành viên "${fullName}"!`);
+    }
+
+    function openEditMemberAliasesModal(memberId) {
+      if (!hasAdmin()) return;
+      const mem = cloudData.members.find(m => String(m.id) === String(memberId));
+      if (!mem) return;
+      editingMemberId = mem.id;
+      setText('editAliasMemberTitle', mem.name);
+      setVal('editMemberNameInput', mem.name);
+      setVal('editAliasInput', '');
+      showFieldError('editAliasError', '');
+      draftEditAliases = [...getMemberAliases(mem)];
+      renderEditAliasList();
+      openModal('editMemberAliasesModal');
+      setTimeout(() => $('editMemberNameInput')?.focus(), 40);
+    }
+
+    function closeEditMemberAliasesModal() {
+      editingMemberId = null;
+      draftEditAliases = [];
+      closeModal('editMemberAliasesModal');
+    }
+
+    function handleEditNameInput(input) {
+      applyRealtimeTitleCase(input);
+      const val = input.value.trim();
+      setText('editAliasMemberTitle', val || '--');
+      showFieldError('editAliasError', '');
+      draftEditAliases = val ? generateAliasesByRule(val, editingMemberId) : [];
+      renderEditAliasList();
+    }
+
+    async function saveMemberAliasesFromModal() {
+      if (!hasAdmin() || editingMemberId === null) return;
+      const mem = cloudData.members.find(m => String(m.id) === String(editingMemberId));
+      if (!mem) return;
+
+      const oldName = mem.name;
+      const newName = toTitleCase(applyRealtimeTitleCase($('editMemberNameInput')).replace(/\s+/g, ' '));
+      if (!newName) {
+        showFieldError('editAliasError', 'Tên thành viên không được để trống!');
+        return;
+      }
+
+      const validAliases = filterValidAliases(draftEditAliases, mem.id);
+      if (!validAliases.length) {
+        showFieldError('editAliasError', 'Cần ít nhất 1 định dạng đăng nhập hợp lệ không bị trùng!');
+        return;
+      }
+
+      const targetId = mem.id;
+      const nameChanged = normalizeText(oldName) !== normalizeText(newName);
+      const nextOrders = nameChanged
+        ? cloudData.orders.map(o => normalizeText(o.memberName) === normalizeText(oldName) ? { ...o, memberName: newName } : { ...o })
+        : cloudData.orders;
+      const nextLogs = nameChanged
+        ? cloudData.paymentLogs.map(l => normalizeText(l.memberName) === normalizeText(oldName) ? { ...l, memberName: newName } : { ...l })
+        : cloudData.paymentLogs;
+
+      const rawMembers = cloudData.members.map(m => String(m.id) === String(targetId)
+        ? { ...m, name: newName, loginAliases: validAliases, loginFormats: validAliases }
+        : { ...m });
       const nextMembers = syncMembersAndDebtsLogically(rawMembers, nextOrders, nextLogs, { ensureOrderersExist: false });
-      if (getSortedTokensKey(sessionState.currentMember) === getSortedTokensKey(oldName)) {
-        sessionState.currentMember = clean;
+
+      if (normalizeText(sessionState.currentMember) === normalizeText(oldName)) {
+        sessionState.currentMember = newName;
         savePersonalSession();
       }
-      await writeCloudPath('members', nextMembers);
-      await writeCloudPath('orders', nextOrders);
-      await writeCloudPath('paymentLogs', nextLogs);
+
+      closeEditMemberAliasesModal();
+      const updates = [writeCloudPath('members', nextMembers)];
+      if (nameChanged) {
+        updates.push(writeCloudPath('orders', nextOrders), writeCloudPath('paymentLogs', nextLogs));
+      }
+      await Promise.all(updates);
+      showToast('Đã lưu cập nhật thành viên!');
+    }
+
+    function renderCenteredSwitch(checked, dataAttr, memberId, onText, offText) {
+      return `<div class="flex flex-col items-center justify-center gap-1 w-full">
+        <label class="relative inline-flex items-center justify-center w-11 h-6 cursor-pointer select-none">
+          <input type="checkbox" data-member-id="${memberId}" ${checked ? 'checked' : ''} class="${dataAttr} sr-only peer" />
+          <div class="w-11 h-6 bg-slate-300 peer-checked:bg-emerald-600 rounded-full transition-colors"></div>
+          <div class="w-5 h-5 bg-white rounded-full shadow-xs absolute top-0.5 left-0.5 transition-transform peer-checked:translate-x-5"></div>
+        </label>
+        <span class="text-xs font-bold leading-none text-center ${checked ? 'text-emerald-600' : 'text-slate-500'}">${checked ? onText : offText}</span>
+      </div>`;
     }
 
     function renderSampleDishesAdminList() {
@@ -1787,42 +2302,42 @@
 
     function renderAdminView() {
       if (!hasAdmin()) return;
+      renderAdminSubTabs();
       setVal('adminDisplayNameInput', sessionState.adminDisplayName || 'Admin');
       setVal('rulePriceNormal', cloudData.priceRules.normal ?? 40000);
       setVal('rulePriceNoRice', cloudData.priceRules.noRice ?? 30000);
       setVal('rulePriceSpecial', cloudData.priceRules.special ?? 42000);
       renderSampleDishesAdminList();
+      setText('adminMemberCountPill', cloudData.members.length);
+
+      if (($('newMemberName')?.value || '').trim()) {
+        setHidden('newPreviewSection', false);
+        renderNewChips();
+      }
 
       setHtml('adminMembersManageList', !cloudData.members.length
-        ? '<div class="p-6 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Firebase.</div>'
+        ? '<tr><td colspan="5" class="p-6 text-center text-xs sm:text-sm text-slate-400">Chưa có thành viên nào trên Firebase. Hãy thêm thành viên mới ở phía trên.</td></tr>'
         : cloudData.members.map(m => {
           const loginEnabled = m.canLogin !== false;
           const createDishEnabled = m.canCreateDish === true;
-          return `<div class="px-3.5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <span class="text-xs sm:text-sm font-bold text-slate-900 break-words">${escapeHtml(m.name)}</span>
-            </div>
-            <div class="flex items-center gap-3 shrink-0">
-              <div class="w-12 flex flex-col items-center justify-center gap-1">
-                <label class="flex items-center justify-center cursor-pointer select-none" title="Bật / Tắt đăng nhập">
-                  <input type="checkbox" data-member-id="${m.id}" ${loginEnabled ? 'checked' : ''} class="toggle-member-login-cb sr-only peer" />
-                  <span class="block w-10 h-5 bg-slate-300 peer-checked:bg-emerald-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition peer-checked:translate-x-5"></span>
-                </label>
-                <span class="block w-full text-center text-[10px] font-bold leading-none ${loginEnabled ? 'text-emerald-700' : 'text-rose-600'}">${loginEnabled ? 'Bật' : 'Tắt'}</span>
-              </div>
+          const aliases = getMemberAliases(m);
 
-              <div class="flex flex-col items-center justify-center gap-1 min-w-[74px]">
-                <label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none text-[11px] font-bold ${createDishEnabled ? 'text-amber-700' : 'text-slate-600'}">
-                  <input type="checkbox" data-member-id="${m.id}" ${createDishEnabled ? 'checked' : ''} class="toggle-member-dish-cb w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" />
-                  <span>Tạo món</span>
-                </label>
-                <span class="text-[10px] font-semibold leading-none text-slate-400 text-center">${createDishEnabled ? 'Được tạo' : 'Không'}</span>
+          return `<tr class="hover:bg-slate-50/80 align-middle">
+            <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(m.name)}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex flex-wrap gap-1.5">
+                ${aliases.map(alias => `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">${escapeHtml(alias)}</span>`).join('')}
               </div>
-
-              <button type="button" data-member-id="${m.id}" class="edit-member-name-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer shrink-0">Sửa</button>
-              <button type="button" data-member-id="${m.id}" class="remove-member-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer shrink-0">Xóa</button>
-            </div>
-          </div>`;
+            </td>
+            <td class="py-3.5 px-3 text-center align-middle">${renderCenteredSwitch(loginEnabled, 'toggle-member-login-cb', m.id, 'Bật', 'Tắt')}</td>
+            <td class="py-3.5 px-3 text-center align-middle">${renderCenteredSwitch(createDishEnabled, 'toggle-member-dish-cb', m.id, 'Có', 'Không')}</td>
+            <td class="py-3.5 px-4 text-center align-middle whitespace-nowrap">
+              <div class="inline-flex items-center justify-center gap-1.5">
+                <button type="button" data-member-id="${m.id}" class="edit-member-name-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer">Sửa</button>
+                <button type="button" data-member-id="${m.id}" class="remove-member-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
+              </div>
+            </td>
+          </tr>`;
         }).join(''));
     }
 
@@ -1833,10 +2348,14 @@
         noRice: Math.max(0, Number($('rulePriceNoRice')?.value) || 30000),
         special: Math.max(0, Number($('rulePriceSpecial')?.value) || 42000)
       };
-      const nextSamples = (draftSampleDishes || []).map(d => ({ id: String(d.id || uid('sd')), name: String(d.name || '').trim(), price: Math.max(0, Number(d.price) || nextRules.normal) })).filter(d => d.name);
+      const nextSamples = (draftSampleDishes || []).map(d => ({
+        id: String(d.id || uid('sd')),
+        name: String(d.name || '').trim(),
+        price: Math.max(0, Number(d.price) || nextRules.normal)
+      })).filter(d => d.name);
       await writeCloudPath('priceRules', nextRules);
       await writeCloudPath('sampleDishes', nextSamples);
-      alert('Đã lưu quy tắc giá & danh sách món mẫu lên Firebase!');
+      showToast('Đã lưu quy tắc giá & danh sách món mẫu!');
     }
 
     function parseZaloDebtLine(line, fallbackAmount) {
@@ -1855,7 +2374,7 @@
           namePart = cleanLine.replace(anyNum[0], '').trim();
         } else amount = Math.max(0, Number(fallbackAmount) || 40000);
       }
-      return { memberName: namePart.replace(/[-–—:|]+$/g, '').trim() || 'Khách', amount };
+      return { memberName: toTitleCase(namePart.replace(/[-–—:|]+$/g, '').trim() || 'Khách'), amount };
     }
 
     async function submitZaloImport() {
@@ -1979,7 +2498,14 @@
         renderGateScreen();
         setTimeout(() => $(gateActiveTab === 'admin' ? 'gateAdminPassInput' : 'gateMemberNameInput')?.focus(), 40);
       });
-      $('gateMemberNameInput')?.addEventListener('input', clearGateLoginError);
+
+      // Tự động Title Case ngay khi nhập/rời ô ở màn hình đăng nhập Thành viên
+      $('gateMemberNameInput')?.addEventListener('input', e => {
+        clearGateLoginError();
+        applyRealtimeTitleCase(e.target);
+      });
+      $('gateMemberNameInput')?.addEventListener('blur', e => applyRealtimeTitleCase(e.target));
+
       $('gateMemberForm')?.addEventListener('submit', submitGateMemberLogin);
       $('btnEnableAdminMode')?.addEventListener('click', () => { isAdminRouteMode = true; gateActiveTab = 'admin'; clearGateLoginError(); clearGateAdminError(); renderGateScreen(); setTimeout(() => $('gateAdminPassInput')?.focus(), 40); });
       $('gateAdminPassInput')?.addEventListener('input', clearGateAdminError);
@@ -1988,7 +2514,7 @@
 
       $('btnTopImportZalo')?.addEventListener('click', () => { if (hasAdmin()) { setVal('zaloImportDateInput', getTodayIsoDateVN()); setVal('zaloImportTextarea', ''); openModal('zaloImportModal'); } });
       $('btnTopRefresh')?.addEventListener('click', () => window.location.reload());
-      $('btnTopChangePass')?.addEventListener('click', () => switchMainTab('admin', 'adminSec-password'));
+      $('btnTopChangePass')?.addEventListener('click', () => switchMainTab('admin', 'password'));
       $('btnToggleLockBook')?.addEventListener('click', async () => { if (hasAdmin()) await writeCloudPath('isLocked', !cloudData.isLocked); });
       $('topNavBtn-membersList')?.addEventListener('click', () => switchMainTab('membersList'));
       $('btnOpenQrHeader')?.addEventListener('click', () => openQrModal(null));
@@ -2005,7 +2531,7 @@
 
       $('btnMenuImportZalo')?.addEventListener('click', () => { if (hasAdmin()) { setVal('zaloImportDateInput', getTodayIsoDateVN()); setVal('zaloImportTextarea', ''); openModal('zaloImportModal'); } });
       $('btnTogglePublishMenu')?.addEventListener('click', async () => { if (hasAdmin()) await writeCloudPath('menuPublished', !cloudData.menuPublished); });
-      $('btnCopyMenuZalo')?.addEventListener('click', () => navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\n')).then(() => alert('Đã copy thực đơn!')));
+      $('btnCopyMenuZalo')?.addEventListener('click', () => navigator.clipboard?.writeText([`THỰC ĐƠN (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\n')).then(() => showToast('Đã copy thực đơn!')));
 
       $('menuCreateDishForm')?.addEventListener('submit', async e => {
         e.preventDefault();
@@ -2087,7 +2613,7 @@
       $('btnCopyDebtModalList')?.addEventListener('click', () => {
         const members = Array.isArray(cloudData.members) ? cloudData.members : [];
         if (!members.length) return alert('Chưa có danh sách công nợ để copy!');
-        navigator.clipboard?.writeText(members.map(m => `${m.name} - ${formatVND(Math.max(0, Number(m.debt) || 0))}`).join('\n')).then(() => alert('Đã copy danh sách công nợ!'));
+        navigator.clipboard?.writeText(members.map(m => `${m.name} - ${formatVND(Math.max(0, Number(m.debt) || 0))}`).join('\n')).then(() => showToast('Đã copy danh sách công nợ!'));
       });
       $('filterOnlyDebt')?.addEventListener('change', renderDebtTable);
       $('debtTableBody')?.addEventListener('change', e => { const cb = e.target.closest('.debt-row-checkbox'); if (cb) cb.checked ? selectedDebtIds.add(cb.dataset.memberId) : selectedDebtIds.delete(cb.dataset.memberId); });
@@ -2101,17 +2627,14 @@
         if (btn) updatePaymentLogsAndSync(cloudData.paymentLogs.filter(l => l.id !== btn.dataset.logId));
       });
 
-      $('viewPanel-admin')?.addEventListener('click', e => { const btn = e.target.closest('.admin-scroll-btn'); if (btn) switchMainTab('admin', btn.dataset.adminScroll); });
-      $('btnSaveAdminDisplayName')?.addEventListener('click', () => {
-        if (!hasAdmin()) return;
-        const nextName = ($('adminDisplayNameInput')?.value || '').trim();
-        if (!nextName) return alert('Vui lòng nhập tên hiển thị của Admin!');
-        sessionState.adminDisplayName = nextName;
-        savePersonalSession();
-        renderUI();
-        alert('Đã cập nhật tên hiển thị của Admin!');
+      // SỰ KIỆN TRUNG TÂM QUẢN TRỊ ADMIN (TỪ WEB 1 + MÓN MẪU WEB 2)
+      $('viewPanel-admin')?.addEventListener('click', e => {
+        const btn = e.target.closest('.admin-subtab-btn');
+        if (btn?.dataset?.adminSubtab) switchAdminSubTab(btn.dataset.adminSubtab);
       });
+
       $('btnSavePriceRules')?.addEventListener('click', savePriceRules);
+
       $('btnAddSampleDish')?.addEventListener('click', () => {
         if (!hasAdmin()) return;
         const name = ($('sampleDishNameInput')?.value || '').trim();
@@ -2122,16 +2645,95 @@
         renderSampleDishesAdminList();
       });
       $('sampleDishNameInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btnAddSampleDish')?.click(); } });
-      $('adminSampleDishList')?.addEventListener('click', e => { const btn = e.target.closest('.remove-sample-dish-btn'); if (btn) { draftSampleDishes = draftSampleDishes.filter(d => d.id !== btn.dataset.sampleId); renderSampleDishesAdminList(); } });
+      $('adminSampleDishList')?.addEventListener('click', e => {
+        const btn = e.target.closest('.remove-sample-dish-btn');
+        if (btn) {
+          draftSampleDishes = draftSampleDishes.filter(d => d.id !== btn.dataset.sampleId);
+          renderSampleDishesAdminList();
+        }
+      });
 
-      $('adminAddMemberForm')?.addEventListener('submit', async e => {
-        e.preventDefault();
+      // Thêm thành viên & cấp định dạng đăng nhập (Title Case tự động)
+      $('newMemberName')?.addEventListener('input', e => handleNewNameInput(e.target));
+      $('newMemberName')?.addEventListener('blur', e => handleNewNameInput(e.target));
+      $('newCustomAlias')?.addEventListener('input', e => {
+        applyRealtimeTitleCase(e.target);
+        showFieldError('newMemberCustomAliasError', '');
+      });
+      $('newCustomAlias')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          appendCustomAlias('newCustomAlias', 'newMemberCustomAliasError', draftNewAliases, null, renderNewChips);
+        }
+      });
+      $('btnAddCustomNewAlias')?.addEventListener('click', () => appendCustomAlias('newCustomAlias', 'newMemberCustomAliasError', draftNewAliases, null, renderNewChips));
+      $('newAliasChips')?.addEventListener('click', e => {
+        const btn = e.target.closest('.remove-new-alias-btn');
+        if (!btn) return;
+        draftNewAliases.splice(Number(btn.dataset.aliasIdx), 1);
+        renderNewChips();
+      });
+      $('adminAddMemberForm')?.addEventListener('submit', addMemberFromAdmin);
+
+      // Bảng danh sách thành viên (Bật/Tắt đăng nhập, Tạo món, Sửa, Xóa)
+      $('adminMembersManageList')?.addEventListener('change', async e => {
         if (!hasAdmin()) return;
-        const name = ($('newMemberName')?.value || '').trim();
-        if (!name) return;
-        const nextMembers = syncMembersAndDebtsLogically([...cloudData.members, { id: uid('u'), name, importedDebt: 0, debt: 0, canLogin: true, canCreateDish: false }], cloudData.orders, cloudData.paymentLogs, { ensureOrderersExist: false });
-        setVal('newMemberName', '');
-        await writeCloudPath('members', nextMembers);
+        const loginCb = e.target.closest('.toggle-member-login-cb');
+        if (loginCb) {
+          return writeCloudPath('members', cloudData.members.map(m => String(m.id) === String(loginCb.dataset.memberId) ? { ...m, canLogin: Boolean(loginCb.checked) } : { ...m }));
+        }
+        const dishCb = e.target.closest('.toggle-member-dish-cb');
+        if (dishCb) {
+          return writeCloudPath('members', cloudData.members.map(m => String(m.id) === String(dishCb.dataset.memberId) ? { ...m, canCreateDish: Boolean(dishCb.checked) } : { ...m }));
+        }
+      });
+
+      $('adminMembersManageList')?.addEventListener('click', async e => {
+        const editBtn = e.target.closest('.edit-member-name-btn');
+        if (editBtn) return openEditMemberAliasesModal(editBtn.dataset.memberId);
+        const remBtn = e.target.closest('.remove-member-btn');
+        if (remBtn && hasAdmin()) {
+          selectedDebtIds.delete(remBtn.dataset.memberId);
+          await writeCloudPath('members', cloudData.members.filter(m => String(m.id) !== String(remBtn.dataset.memberId)));
+          showToast('Đã xóa thành viên!');
+        }
+      });
+
+      // Modal Sửa Định Dạng Đăng Nhập (Title Case tự động khi sửa tên & thêm định dạng)
+      $('editMemberNameInput')?.addEventListener('input', e => handleEditNameInput(e.target));
+      $('editMemberNameInput')?.addEventListener('blur', e => handleEditNameInput(e.target));
+      $('editAliasInput')?.addEventListener('input', e => {
+        applyRealtimeTitleCase(e.target);
+        showFieldError('editAliasError', '');
+      });
+      $('editAliasInput')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (editingMemberId !== null) appendCustomAlias('editAliasInput', 'editAliasError', draftEditAliases, editingMemberId, renderEditAliasList);
+        }
+      });
+      $('btnAddAliasInEditModal')?.addEventListener('click', () => {
+        if (editingMemberId !== null) appendCustomAlias('editAliasInput', 'editAliasError', draftEditAliases, editingMemberId, renderEditAliasList);
+      });
+      $('editAliasListContainer')?.addEventListener('click', e => {
+        const btn = e.target.closest('.remove-edit-alias-btn');
+        if (!btn) return;
+        draftEditAliases.splice(Number(btn.dataset.aliasIdx), 1);
+        showFieldError('editAliasError', '');
+        renderEditAliasList();
+      });
+      $('btnSaveMemberAliasesModal')?.addEventListener('click', saveMemberAliasesFromModal);
+
+      // Sub-tab Đổi MK & Tên hiển thị Admin
+      $('adminDisplayNameInput')?.addEventListener('input', e => applyRealtimeTitleCase(e.target));
+      $('btnSaveAdminDisplayName')?.addEventListener('click', () => {
+        if (!hasAdmin()) return;
+        const nextName = toTitleCase(($('adminDisplayNameInput')?.value || '').trim());
+        if (!nextName) return alert('Vui lòng nhập tên hiển thị của Admin!');
+        sessionState.adminDisplayName = nextName;
+        savePersonalSession();
+        renderUI();
+        showToast('Đã cập nhật tên hiển thị Admin!');
       });
 
       $('adminChangePassForm')?.addEventListener('submit', async e => {
@@ -2148,22 +2750,7 @@
         await writeCloudPath('adminConfig', { ...(cloudData.adminConfig || {}), password: newP });
         await saveSecurePaymentConfig();
         savePersonalSession();
-        alert('Đã cập nhật mật khẩu Admin!');
-      });
-
-      $('adminMembersManageList')?.addEventListener('change', async e => {
-        if (!hasAdmin()) return;
-        const loginCb = e.target.closest('.toggle-member-login-cb');
-        if (loginCb) return writeCloudPath('members', cloudData.members.map(m => m.id === loginCb.dataset.memberId ? { ...m, canLogin: Boolean(loginCb.checked) } : { ...m }));
-        const dishCb = e.target.closest('.toggle-member-dish-cb');
-        if (dishCb) return writeCloudPath('members', cloudData.members.map(m => m.id === dishCb.dataset.memberId ? { ...m, canCreateDish: Boolean(dishCb.checked) } : { ...m }));
-      });
-
-      $('adminMembersManageList')?.addEventListener('click', async e => {
-        const editBtn = e.target.closest('.edit-member-name-btn');
-        if (editBtn) return editMemberName(editBtn.dataset.memberId);
-        const remBtn = e.target.closest('.remove-member-btn');
-        if (remBtn && hasAdmin()) { selectedDebtIds.delete(remBtn.dataset.memberId); await writeCloudPath('members', cloudData.members.filter(m => m.id !== remBtn.dataset.memberId)); }
+        showToast('Đã cập nhật mật khẩu Admin!');
       });
 
       $('confirmPaymentModal')?.addEventListener('click', e => { if (e.target.id === 'confirmPaymentModal') { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); } });
@@ -2171,10 +2758,19 @@
       $('btnCancelPayModal')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
       $('confirmPaymentForm')?.addEventListener('submit', submitConfirmPayment);
 
-      ['debtListModal', 'kitchenSummaryModal', 'qrModal', 'zaloImportModal'].forEach(id => $(id)?.addEventListener('click', e => { if (e.target.id === id) closeModal(id); }));
-      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+      ['editMemberAliasesModal', 'debtListModal', 'kitchenSummaryModal', 'qrModal', 'zaloImportModal'].forEach(id => $(id)?.addEventListener('click', e => {
+        if (e.target.id === id) {
+          if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
+          else closeModal(id);
+        }
+      }));
+      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.closeModal;
+        if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
+        else closeModal(id);
+      }));
 
-      $('btnCopyKitchenSummary')?.addEventListener('click', () => lastKitchenSummaryText ? navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => alert('Đã copy danh sách gửi nhà bếp!')) : alert('Chưa có dữ liệu!'));
+      $('btnCopyKitchenSummary')?.addEventListener('click', () => lastKitchenSummaryText ? navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => showToast('Đã copy danh sách gửi nhà bếp!')) : alert('Chưa có dữ liệu!'));
       $('btnSubmitZaloImport')?.addEventListener('click', submitZaloImport);
 
       $('qrTabBtn-bank')?.addEventListener('click', () => switchQrModalTab('bank'));
@@ -2207,7 +2803,7 @@
       $('btnCopyQrAccount')?.addEventListener('click', () => {
         const val = activeQrTab === 'momo' ? ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim() : ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
         if (!val) return alert('Chưa có thông tin để sao chép!');
-        navigator.clipboard?.writeText(val).then(() => alert('Đã sao chép!'));
+        navigator.clipboard?.writeText(val).then(() => showToast('Đã sao chép!'));
       });
 
       const onRouteChange = () => { detectAdminRoute(); if (!hasAnySession()) renderGateScreen(); };
@@ -2222,7 +2818,7 @@
       if (hasAdmin()) await loadSecurePaymentConfig();
       bindEvents();
       initRealtimeDatabase();
-      if (hasAnySession()) switchMainTab(sessionState.currentView || 'menu');
+      if (hasAnySession()) switchMainTab(sessionState.currentView || 'menu', sessionState.adminSubTab);
       renderUI();
     }
 
