@@ -21,9 +21,9 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .debt-auto-panel {
-      width: min(94vw, 460px);
-      height: 92dvh;
-      max-height: 92dvh;
+      width: min(94vw, 480px);
+      height: 94dvh;
+      max-height: 94dvh;
       display: flex;
       flex-direction: column;
     }
@@ -34,10 +34,12 @@
     }
     .debt-auto-table th,
     .debt-auto-table td {
-      font-size: var(--debt-fs, clamp(11px, 1.5vh, 14px));
-      line-height: 1.25;
-      padding: var(--debt-py, clamp(4px, 0.55vh, 8px)) 14px;
+      font-size: var(--debt-fs, clamp(10px, 1.4vh, 14px));
+      line-height: 1.15;
+      padding: var(--debt-py, clamp(2px, 0.45vh, 8px)) 12px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   </style>
 </head>
@@ -227,7 +229,7 @@
                 <h2 class="font-bold text-base sm:text-lg">Thực Đơn Cơm Trưa & Đặt Món</h2>
                 <span id="menuStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15">🟢 Đang mở đặt</span>
               </div>
-              <p class="text-xs text-white/90">Chọn món & tùy chọn Có/Không cơm (mặc định Có cơm) → Bấm <strong>Apply</strong></p>
+              <p class="text-xs text-white/90">Chọn món & tùy chọn Có/Không cơm (mặc định Có cơm) → Bấm <strong>Đặt món</strong></p>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -278,8 +280,8 @@
                   <span id="menuSelectedCount" class="text-xs text-white/80 ml-1">(0 phần)</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" id="btnCancelMenuSel" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">✕ Cancel</button>
-                  <button type="button" id="btnApplyMenuSel" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">✅ Apply</button>
+                  <button type="button" id="btnCancelMenuSel" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">✕ Hủy chọn</button>
+                  <button type="button" id="btnApplyMenuSel" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white cursor-pointer">✅ Đặt món</button>
                 </div>
               </div>
             </div>
@@ -339,12 +341,6 @@
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">💳 Bảng quản lý công nợ</h3>
             <button type="button" id="btnOpenDebtListModal" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 cursor-pointer">📋 Danh sách công nợ</button>
           </div>
-          <div id="debtTableControls" class="flex items-center gap-2">
-            <label class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
-              <input type="checkbox" id="filterOnlyDebt" class="w-4 h-4 rounded border-slate-300 text-blue-600 cursor-pointer" />
-              <span>Chỉ hiện còn nợ</span>
-            </label>
-          </div>
         </div>
 
         <div id="debtTableView" class="w-full overflow-x-auto border border-slate-200 rounded-xl">
@@ -391,7 +387,7 @@
         </div>
       </section>
 
-      <!-- 5. LỊCH SỬ THANH TOÁN (CHỈ LƯU VẾT NHẬT KÝ LOG) -->
+      <!-- 5. LỊCH SỬ THANH TOÁN -->
       <section id="viewPanel-payments" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
@@ -552,7 +548,7 @@
                 <div class="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
                   <div>
                     <label for="adminDisplayNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Tên hiển thị</label>
-                    <input type="text" id="adminDisplayNameInput" placeholder="VD: Văn Hưng *" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-900" />
+                    <input type="text" id="adminDisplayNameInput" placeholder="VD: Văn Hưng" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-900" />
                   </div>
                   <button type="button" id="btnSaveAdminDisplayName" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">Lưu tên</button>
                 </div>
@@ -652,20 +648,20 @@
   </div>
 
   <!-- MODAL DANH SÁCH CÔNG NỢ -->
-  <div id="debtListModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-2 sm:p-4">
-    <div id="debtListModalPanel" class="debt-auto-panel bg-white rounded-xl shadow-2xl border border-slate-300 p-3 sm:p-4 gap-3">
-      <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-2.5 shrink-0">
+  <div id="debtListModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-2 sm:p-3">
+    <div id="debtListModalPanel" class="debt-auto-panel bg-white rounded-xl shadow-2xl border border-slate-300 p-3 sm:p-4 gap-2.5">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-2 shrink-0">
         <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📋 Danh sách công nợ</h3>
         <button type="button" data-close-modal="debtListModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 font-bold cursor-pointer">✕</button>
       </div>
 
-      <div id="debtModalTableWrap" class="flex-1 min-h-0 overflow-auto border border-slate-300 rounded-lg bg-white">
+      <div id="debtModalTableWrap" class="flex-1 min-h-0 overflow-hidden border border-slate-300 rounded-lg bg-white flex flex-col">
         <table class="debt-auto-table text-left">
           <colgroup>
             <col class="w-2/3" />
             <col class="w-1/3" />
           </colgroup>
-          <thead class="sticky top-0 z-10">
+          <thead>
             <tr class="bg-slate-100 border-b border-slate-300 font-bold text-slate-700">
               <th class="text-left">Tên người đặt</th>
               <th class="text-right">Còn nợ</th>
@@ -845,52 +841,63 @@
     </div>
   </div>
 
-  <!-- MODAL IMPORT ZALO -->
+  <!-- MODAL IMPORT ĐƠN TỪ ZALO -->
   <div id="zaloImportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">📥 Import danh sách Zalo (Tự động lọc tên & Hiển thị Người thanh toán)</h3>
-        <button type="button" data-close-modal="zaloImportModal" class="text-slate-400 font-bold cursor-pointer">✕</button>
-      </div>
-      <div>
-        <label for="zaloImportDateInput" class="block text-xs font-bold text-slate-700 mb-1.5">📅 Ngày tháng import danh sách</label>
-        <input type="date" id="zaloImportDateInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-      </div>
-      <div class="space-y-1">
-        <label for="zaloImportTextarea" class="block text-xs font-bold text-slate-700">Dán nội dung từ Zalo (Tự động tìm & lọc tên thành viên hệ thống):</label>
-        <textarea id="zaloImportTextarea" rows="5" placeholder="Ví dụ:&#10;Minh Trang - Cơm sườn - 40000&#10;Tuấn - 80.000đ" class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono"></textarea>
-        <p class="text-[11px] text-slate-500">Hỗ trợ nhiều định dạng: <code class="bg-slate-100 px-1 rounded">Tên - Món - Giá</code> hoặc <code class="bg-slate-100 px-1 rounded">Tên - Giá</code>. Hệ thống tự lọc tên khớp thành viên và hiển thị ngay cột <strong>Người thanh toán</strong> bên dưới.</p>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-teal-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Import đơn từ Zalo</h3>
+            <p class="text-xs text-slate-500">Tự động cập nhật đồng thời vào Công nợ, Chi tiết (Ngày giờ, Tên, Món, Giá) và Tổng hợp</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="zaloImportModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-bold text-slate-700">
-          <span>🔎 Xem trước tự động lọc & cột Người thanh toán</span>
-          <span id="zaloImportMatchedCount" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 hợp lệ</span>
+        <label for="zaloImportDateInput" class="block text-xs sm:text-sm font-bold text-slate-800">Ngày đặt</label>
+        <input
+          type="date"
+          id="zaloImportDateInput"
+          class="w-full sm:w-56 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="zaloImportTextarea" class="block text-xs sm:text-sm font-bold text-slate-800">Paste dữ liệu</label>
+        <textarea
+          id="zaloImportTextarea"
+          rows="6"
+          placeholder="thang&#10;hung 30k&#10;Lâm - Cơm sườn - 40k&#10;Tổng cộng: 110k&#10;&#10;Hoặc: _ | Tên người đặt | Món | SL | Giá"
+          class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        ></textarea>
+        <p class="text-xs text-slate-600">💡 Chỉ trích xuất chuẩn: Ngày giờ, Tên người đặt, Tên món, Loại suất, Số lượng, Giá tiền. Hỗ trợ hàng tổng cuối danh sách.</p>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold text-slate-800">Preview:</span>
+          <span id="zaloImportFooterSummaryBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200"></span>
         </div>
-        <div class="max-h-44 overflow-auto border border-slate-200 rounded-xl bg-slate-50/50">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-extrabold">
-                <th class="py-2 px-3">Người thanh toán</th>
-                <th class="py-2 px-3">Món ăn</th>
-                <th class="py-2 px-3 text-right">Số tiền</th>
-                <th class="py-2 px-3 text-center">Trạng thái lọc</th>
-              </tr>
-            </thead>
-            <tbody id="zaloImportPreviewBody" class="divide-y divide-slate-200">
-              <tr><td colspan="4" class="py-4 text-center text-slate-400">Dán nội dung danh sách để tự động lọc người thanh toán...</td></tr>
-            </tbody>
-          </table>
+        <div id="zaloImportPreviewContainer" class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl bg-slate-50/70 p-3 space-y-2 text-xs sm:text-sm">
+          <div class="text-slate-400 text-center py-4">Dán hoặc nhập dữ liệu phía trên để xem trước...</div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer select-none">
+            <input type="checkbox" id="zaloImportSelectAllCb" checked class="w-4 h-4 rounded border-slate-300 accent-emerald-600 cursor-pointer" />
+            <span><span id="zaloImportSelectedCount">0</span> người hợp lệ thêm món (<strong id="zaloImportTotalMoneyPreview" class="text-rose-600">0đ</strong>).</span>
+          </label>
         </div>
       </div>
 
-      <div id="zaloImportUnknownAlert" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 space-y-1">
-        <div class="font-extrabold text-amber-800">⚠️ Phát hiện tên lạ chưa có trong danh sách thành viên (sẽ bỏ qua khi nhập):</div>
-        <div id="zaloImportUnknownList" class="font-semibold break-words"></div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button type="button" data-close-modal="zaloImportModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">Hủy</button>
-        <button type="button" id="btnSubmitZaloImport" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white cursor-pointer">Nhập dữ liệu</button>
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <button type="button" data-close-modal="zaloImportModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 cursor-pointer">Hủy</button>
+        <button type="button" id="btnSubmitZaloImport" disabled class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white cursor-pointer">Import</button>
       </div>
     </div>
   </div>
@@ -940,6 +947,7 @@
       menuItems: [],
       orders: [],
       paymentLogs: [],
+      importBatches: [],
       adminConfig: {}
     };
 
@@ -955,6 +963,9 @@
     let editingMemberId = null;
     let draftEditAliases = [];
 
+    let zaloImportCheckedMemberIds = new Set();
+    let zaloImportUserTouchedChecks = false;
+
     let currentQrUrl = '';
     let currentMomoQrUrl = '';
     let lastKitchenSummaryText = '';
@@ -963,6 +974,34 @@
     let hasSnapshot = false;
     let unsubscribeRoot = null;
     let connectTimeoutTimer = null;
+    let pendingLocalWritesCount = 0;
+
+    const inFlightLocks = new Set();
+    const recentActionFingerprints = new Map();
+
+    function runGuardedAction(lockKey, ttlMs, fn) {
+      if (inFlightLocks.has(lockKey)) return Promise.resolve(null);
+      inFlightLocks.add(lockKey);
+      return Promise.resolve()
+        .then(fn)
+        .finally(() => {
+          setTimeout(() => {
+            inFlightLocks.delete(lockKey);
+          }, Math.max(80, Number(ttlMs) || 250));
+        });
+    }
+
+    function isDuplicateRecentAction(fingerprint, windowMs = 1500) {
+      if (!fingerprint) return false;
+      const now = Date.now();
+      for (const [k, ts] of recentActionFingerprints.entries()) {
+        if (now - ts > Math.max(windowMs, 5000)) recentActionFingerprints.delete(k);
+      }
+      const prev = recentActionFingerprints.get(fingerprint);
+      if (prev && (now - prev) < windowMs) return true;
+      recentActionFingerprints.set(fingerprint, now);
+      return false;
+    }
 
     const $ = id => document.getElementById(id);
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -970,7 +1009,7 @@
     const setHtml = (id, v) => { const el = $(id); if (el) el.innerHTML = v; };
     const setHidden = (id, h) => { const el = $(id); if (el) el.classList.toggle('hidden', Boolean(h)); };
     const formatVND = n => (Number(n) || 0).toLocaleString('vi-VN') + 'đ';
-    const uid = p => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    const uid = p => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
     const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const maskSecret = s => {
       const str = String(s || '').trim();
@@ -1001,6 +1040,7 @@
     function normalizeText(str) {
       return String(str || '')
         .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
         .trim()
         .replace(/\s+/g, ' ')
         .normalize('NFD')
@@ -1009,7 +1049,18 @@
     }
 
     function toTitleCase(str) {
-      return String(str || '').replace(/(^|\s)\S/g, l => l.toUpperCase());
+      return String(str || '').replace(/(\p{L}+)/gu, word => {
+        const lower = word.toLocaleLowerCase('vi');
+        return lower.charAt(0).toLocaleUpperCase('vi') + lower.slice(1);
+      });
+    }
+
+    function cleanDisplayName(str) {
+      const stripped = String(str || '')
+        .replace(/[*•]+/g, ' ')
+        .trim()
+        .replace(/\s+/g, ' ');
+      return toTitleCase(stripped);
     }
 
     function applyRealtimeTitleCase(inputEl) {
@@ -1028,7 +1079,61 @@
     }
 
     const getTodayVN = () => new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-    const getNowTimeVN = () => new Date().toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
+
+    function formatDateTimeHM_DMY(dateObj = new Date()) {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour12: false
+      }).formatToParts(dateObj);
+      const hh = parts.find(p => p.type === 'hour')?.value || '00';
+      const mm = parts.find(p => p.type === 'minute')?.value || '00';
+      const dd = parts.find(p => p.type === 'day')?.value || '01';
+      const mo = parts.find(p => p.type === 'month')?.value || '01';
+      const yyyy = parts.find(p => p.type === 'year')?.value || '2026';
+      return `${hh}:${mm} ${dd}/${mo}/${yyyy}`;
+    }
+
+    function getCurrentHM_VN() {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(new Date());
+      const hh = parts.find(p => p.type === 'hour')?.value || '00';
+      const mm = parts.find(p => p.type === 'minute')?.value || '00';
+      return `${hh}:${mm}`;
+    }
+
+    function normalizeDetailDateTime(rawStr, fallbackDateIso = '') {
+      const s = String(rawStr || '').trim();
+      const timeMatch = s.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\b/);
+      const currentHM = getCurrentHM_VN().split(':');
+      const hh = timeMatch ? timeMatch[1].padStart(2, '0') : currentHM[0];
+      const mm = timeMatch ? timeMatch[2].padStart(2, '0') : currentHM[1];
+
+      const dmyMatch = s.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+      if (dmyMatch) {
+        const dd = dmyMatch[1].padStart(2, '0');
+        const mo = dmyMatch[2].padStart(2, '0');
+        const yyyy = dmyMatch[3];
+        return `${hh}:${mm} ${dd}/${mo}/${yyyy}`;
+      }
+
+      const isoMatch = String(fallbackDateIso || s).match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+      if (isoMatch) {
+        return `${hh}:${mm} ${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+      }
+
+      return formatDateTimeHM_DMY(new Date());
+    }
+
+    const getNowTimeVN = () => formatDateTimeHM_DMY(new Date());
 
     function getTodayIsoDateVN() {
       const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -1045,8 +1150,8 @@
     const hasAnySession = () => Boolean(hasAdmin() || isMemberLoggedIn());
 
     function getActiveOrdererName() {
-      if (isMemberLoggedIn()) return String(sessionState.currentMember).trim();
-      if (hasAdmin()) return String(sessionState.adminDisplayName || 'Admin').trim() || 'Admin';
+      if (isMemberLoggedIn()) return cleanDisplayName(sessionState.currentMember);
+      if (hasAdmin()) return cleanDisplayName(sessionState.adminDisplayName || 'Admin') || 'Admin';
       return '';
     }
 
@@ -1060,6 +1165,9 @@
       if (!order) return false;
       if (hasAdmin()) return true;
       if (!isMemberLoggedIn()) return false;
+      const activeMember = findMemberByFlexibleName(sessionState.currentMember);
+      const orderMember = findOrderMember(order);
+      if (activeMember && orderMember && String(activeMember.id) === String(orderMember.id)) return true;
       const k1 = getSortedTokensKey(sessionState.currentMember);
       const k2 = getSortedTokensKey(order.memberName);
       return Boolean(k1 && k2 && k1 === k2);
@@ -1095,7 +1203,7 @@
     const getEffectiveUnitPrice = (dish, withRice) => withRice === false ? Number(cloudData.priceRules?.noRice ?? 30000) : (Number(dish?.price) || 0);
     const normalizeForTokenMatch = raw => String(raw || '').toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim();
     const getSortedTokensKey = raw => {
-      const norm = normalizeForTokenMatch(raw);
+      const norm = normalizeText(raw);
       return norm ? norm.split(' ').filter(Boolean).sort().join(' ') : '';
     };
 
@@ -1104,7 +1212,7 @@
       const seen = new Set();
       const result = [];
       list.forEach(item => {
-        const cased = toTitleCase(String(item || '').trim().replace(/\s+/g, ' '));
+        const cased = cleanDisplayName(item);
         const norm = normalizeText(cased);
         if (cased && norm && !seen.has(norm)) {
           seen.add(norm);
@@ -1138,13 +1246,13 @@
     }
 
     function generateAliasesByRule(fullName, excludeMemberId = null) {
-      const clean = toTitleCase(String(fullName || '').trim().replace(/\s+/g, ' '));
+      const clean = cleanDisplayName(fullName);
       if (!clean) return [];
       const parts = clean.split(' ').filter(Boolean);
       const list = [];
 
       const addUnique = (val) => {
-        const formatted = toTitleCase(String(val || '').trim());
+        const formatted = cleanDisplayName(val);
         if (!formatted) return;
         if (!list.some(x => normalizeText(x) === normalizeText(formatted))) {
           list.push(formatted);
@@ -1173,10 +1281,16 @@
       return list;
     }
 
-    function findMemberByFlexibleName(inputName) {
-      const cleaned = String(inputName || '').trim().replace(/\s+/g, ' ');
+    function findMemberByFlexibleName(inputName, memberId = '') {
+      if (memberId) {
+        const byId = (cloudData.members || []).find(m => String(m.id) === String(memberId));
+        if (byId) return byId;
+      }
+      const cleaned = cleanDisplayName(inputName);
       const targetNorm = normalizeText(cleaned);
       if (!targetNorm) return null;
+      const exactNameMatch = (cloudData.members || []).find(m => normalizeText(m.name) === targetNorm);
+      if (exactNameMatch) return exactNameMatch;
       const aliasMatch = (cloudData.members || []).find(m => getMemberAliases(m).some(a => normalizeText(a) === targetNorm));
       if (aliasMatch) return aliasMatch;
       const targetKey = getSortedTokensKey(cleaned);
@@ -1186,6 +1300,106 @@
         || null;
     }
 
+    function matchZaloMemberStrictly(inputName) {
+      const raw = String(inputName || '').trim().replace(/\s+/g, ' ');
+      const targetNorm = normalizeText(raw);
+      if (!targetNorm) return { matched: null, ambiguous: false, candidates: [] };
+
+      const getMemberMatchKeys = (m) => {
+        const keys = new Set();
+        const fullNorm = normalizeText(m.name);
+        if (fullNorm) keys.add(fullNorm);
+        if (m.username) {
+          const uNorm = normalizeText(m.username);
+          if (uNorm) keys.add(uNorm);
+        }
+        getMemberAliases(m).forEach(a => {
+          const aNorm = normalizeText(a);
+          if (aNorm) keys.add(aNorm);
+        });
+        return keys;
+      };
+
+      const exactMatches = (cloudData.members || []).filter(m => getMemberMatchKeys(m).has(targetNorm));
+      if (exactMatches.length === 1) {
+        return { matched: exactMatches[0], ambiguous: false, candidates: exactMatches };
+      }
+      if (exactMatches.length > 1) {
+        return { matched: null, ambiguous: true, candidates: exactMatches };
+      }
+
+      const targetKey = getSortedTokensKey(targetNorm);
+      if (targetKey && targetKey.includes(' ')) {
+        const tokenMatches = (cloudData.members || []).filter(m => {
+          for (const k of getMemberMatchKeys(m)) {
+            if (getSortedTokensKey(k) === targetKey) return true;
+          }
+          return false;
+        });
+        if (tokenMatches.length === 1) {
+          return { matched: tokenMatches[0], ambiguous: false, candidates: tokenMatches };
+        }
+        if (tokenMatches.length > 1) {
+          return { matched: null, ambiguous: true, candidates: tokenMatches };
+        }
+      }
+
+      if (!targetNorm.includes(' ')) {
+        const lastWordMatches = (cloudData.members || []).filter(m => {
+          const nameTokens = normalizeText(m.name).split(' ').filter(Boolean);
+          const givenName = nameTokens.length ? nameTokens[nameTokens.length - 1] : '';
+          if (givenName === targetNorm) return true;
+          for (const k of getMemberMatchKeys(m)) {
+            const parts = k.split(' ').filter(Boolean);
+            if (parts.length === 1 && parts[0] === targetNorm) return true;
+          }
+          return false;
+        });
+        if (lastWordMatches.length === 1) {
+          return { matched: lastWordMatches[0], ambiguous: false, candidates: lastWordMatches };
+        }
+        if (lastWordMatches.length > 1) {
+          return { matched: null, ambiguous: true, candidates: lastWordMatches };
+        }
+      }
+
+      return { matched: null, ambiguous: false, candidates: [] };
+    }
+
+    function findOrderMember(order, membersSource = cloudData.members) {
+      if (!order) return null;
+      if (order.memberId) {
+        const byId = (membersSource || []).find(m => String(m.id) === String(order.memberId));
+        if (byId) return byId;
+      }
+      const cleaned = cleanDisplayName(order.memberName);
+      const norm = normalizeText(cleaned);
+      if (norm) {
+        const direct = (membersSource || []).find(m => normalizeText(m.name) === norm || getMemberAliases(m).some(a => normalizeText(a) === norm));
+        if (direct) return direct;
+      }
+      const tokenKey = getSortedTokensKey(cleaned);
+      if (!tokenKey) return null;
+      return (membersSource || []).find(m => getSortedTokensKey(m.name) === tokenKey || getMemberAliases(m).some(a => getSortedTokensKey(a) === tokenKey)) || null;
+    }
+
+    function getOrderIdentityKey(order, membersSource = cloudData.members) {
+      const matched = findOrderMember(order, membersSource);
+      if (matched) return `id:${String(matched.id)}`;
+      const tokenKey = getSortedTokensKey(order?.memberName);
+      if (tokenKey) return `tok:${tokenKey}`;
+      const norm = normalizeText(order?.memberName);
+      return norm ? `txt:${norm}` : '';
+    }
+
+    function getMemberIdentityKey(member) {
+      if (member?.id !== undefined && member?.id !== null && String(member.id).trim() !== '') {
+        return `id:${String(member.id)}`;
+      }
+      const tokenKey = getSortedTokensKey(member?.name);
+      return tokenKey ? `tok:${tokenKey}` : `txt:${normalizeText(member?.name)}`;
+    }
+
     function extractOrderDishMeta(order) {
       const raw = String(order?.dishName || '').trim();
       const noRiceMatch = raw.match(/\((không cơm|ko cơm)\)/i);
@@ -1193,22 +1407,36 @@
       const riceType = withRice ? 'Có cơm' : 'Không cơm';
       const baseName = (order?.baseDishName || raw.replace(/\((có cơm|không cơm|ko cơm)\)/gi, '')).trim() || raw || 'Món ăn';
       const createdAtStr = String(order?.createdAt || '').trim();
-      const datePart = order?.importDate ? formatIsoDateToVN(order.importDate) : (createdAtStr ? createdAtStr.split(',')[0].trim() : getTodayVN().split(',').slice(-1)[0].trim());
+      const datePart = order?.importDate ? formatIsoDateToVN(order.importDate) : (createdAtStr ? createdAtStr.split(' ').slice(-1)[0].trim() : getTodayVN().split(',').slice(-1)[0].trim());
       return { baseName, riceType, withRice, createdAtStr, datePart };
     }
 
-    // TÁCH BIỆT CÔNG NỢ VỚI LỊCH SỬ THANH TOÁN:
-    // [Tổng tiền đặt] = [Nợ đầu kỳ importedDebt] + [Tổng tiền đơn hiện tại trong orders]
-    // [Tổng đã thanh toán totalPaid] = lưu trực tiếp trên thành viên, chỉ tăng khi bấm Thanh toán, KHÔNG trừ/cộng ngược khi xóa Log lịch sử
-    // [Còn nợ debt] = Math.max(0, [Tổng tiền đặt] - [totalPaid])
+    function getOrderLineTotal(order) {
+      const qty = Math.max(1, Number(order?.qty) || 1);
+      const price = Math.max(0, Number(order?.price) || 0);
+      if (order?.total !== undefined && order?.total !== null && Number.isFinite(Number(order.total))) {
+        return Math.max(0, Number(order.total));
+      }
+      return qty * price;
+    }
+
     function getMemberOrderStats(member) {
-      const key = getSortedTokensKey(member?.name);
+      const targetIdKey = getMemberIdentityKey(member);
+      const targetTokenKey = getSortedTokensKey(member?.name);
+      const targetNorm = normalizeText(member?.name);
       const impDebt = Math.max(0, Number(member?.importedDebt) || 0);
-      const webOrdered = key
-        ? (cloudData.orders || [])
-            .filter(o => getSortedTokensKey(o.memberName) === key)
-            .reduce((s, o) => s + (Number(o.total) || ((Number(o.price) || 0) * (Number(o.qty) || 1))), 0)
-        : 0;
+
+      const webOrdered = (cloudData.orders || []).reduce((sum, o) => {
+        const matchedMember = findOrderMember(o, cloudData.members);
+        if (matchedMember) {
+          return getMemberIdentityKey(matchedMember) === targetIdKey ? sum + getOrderLineTotal(o) : sum;
+        }
+        const orderNorm = normalizeText(o.memberName);
+        const orderTok = getSortedTokensKey(o.memberName);
+        const isSame = (targetNorm && orderNorm === targetNorm) || (targetTokenKey && orderTok === targetTokenKey);
+        return isSame ? sum + getOrderLineTotal(o) : sum;
+      }, 0);
+
       const paidTotal = Math.max(0, Number(member?.totalPaid) || 0);
       const totalOrdered = impDebt + webOrdered;
       const remainingDebt = Math.max(0, totalOrdered - paidTotal);
@@ -1216,42 +1444,9 @@
     }
 
     function syncMembersAndDebtsLogically(membersList, ordersList, options = {}) {
-      const { ensureOrderersExist = false, extraMemberNames = [] } = options;
-      const webOrderedByKey = new Map();
-      const displayNameByKey = new Map();
-
-      (membersList || []).forEach(m => {
-        const cleanName = toTitleCase(String(m?.name || '').replace(/\s+/g, ' ').trim());
-        const key = getSortedTokensKey(cleanName);
-        if (!key) return;
-        if (!displayNameByKey.has(key)) displayNameByKey.set(key, cleanName);
-      });
-
-      (extraMemberNames || []).forEach(n => {
-        const c = toTitleCase(String(n || '').replace(/\s+/g, ' ').trim());
-        const k = getSortedTokensKey(c);
-        if (k && !displayNameByKey.has(k)) displayNameByKey.set(k, c);
-      });
-
-      (ordersList || []).forEach(o => {
-        const c = toTitleCase(String(o?.memberName || '').replace(/\s+/g, ' ').trim());
-        const k = getSortedTokensKey(c);
-        if (!k) return;
-        if (!displayNameByKey.has(k)) displayNameByKey.set(k, c);
-        const lineTotal = Number(o?.total) || ((Number(o?.price) || 0) * (Number(o?.qty) || 1));
-        webOrderedByKey.set(k, (webOrderedByKey.get(k) || 0) + lineTotal);
-      });
-
-      const seenKeys = new Set();
-      const updatedMembers = (membersList || []).map(m => {
-        const cleanName = toTitleCase(String(m?.name || '').replace(/\s+/g, ' ').trim());
-        const key = getSortedTokensKey(cleanName);
-        if (key) seenKeys.add(key);
-        const impDebt = Math.max(0, Number(m?.importedDebt) || 0);
-        const webOrdered = key ? (webOrderedByKey.get(key) || 0) : 0;
-        const totalPaid = Math.max(0, Number(m?.totalPaid) || 0);
-        const totalOrdered = impDebt + webOrdered;
-        const remainingDebt = Math.max(0, totalOrdered - totalPaid);
+      const { ensureOrderersExist = true, extraMemberEntries = [] } = options;
+      const baseMembers = (membersList || []).map(m => {
+        const cleanName = cleanDisplayName(m?.name);
         const formats = getMemberAliases({ ...m, name: cleanName });
         return {
           ...m,
@@ -1259,39 +1454,88 @@
           name: cleanName,
           loginAliases: formats,
           loginFormats: formats,
-          importedDebt: impDebt,
-          totalPaid,
-          totalAmount: totalOrdered,
-          paidAmount: totalPaid,
-          debt: remainingDebt,
+          importedDebt: Math.max(0, Number(m?.importedDebt) || 0),
+          totalPaid: Math.max(0, Number(m?.totalPaid ?? m?.paidAmount) || 0),
           canLogin: m?.canLogin !== false,
           canCreateDish: Boolean(m?.canCreateDish)
         };
       }).filter(m => m.name);
 
-      if (ensureOrderersExist) {
-        displayNameByKey.forEach((fullName, key) => {
-          if (!seenKeys.has(key)) {
-            seenKeys.add(key);
-            const webOrdered = webOrderedByKey.get(key) || 0;
-            const formats = generateAliasesByRule(fullName, null);
-            updatedMembers.push({
-              id: uid('u'),
-              name: fullName,
-              loginAliases: formats,
-              loginFormats: formats,
-              importedDebt: 0,
-              totalPaid: 0,
-              totalAmount: webOrdered,
-              paidAmount: 0,
-              debt: webOrdered,
-              canLogin: true,
-              canCreateDish: false
-            });
-          }
-        });
-      }
-      return updatedMembers;
+      const workingMembers = [...baseMembers];
+
+      const ensureMemberRecord = (rawName, rawId = '') => {
+        const cleaned = cleanDisplayName(rawName);
+        if (!cleaned) return null;
+        if (rawId) {
+          const existingById = workingMembers.find(m => String(m.id) === String(rawId));
+          if (existingById) return existingById;
+        }
+        const norm = normalizeText(cleaned);
+        const existingByName = workingMembers.find(m =>
+          normalizeText(m.name) === norm || getMemberAliases(m).some(a => normalizeText(a) === norm)
+        );
+        if (existingByName) return existingByName;
+
+        const tokenKey = getSortedTokensKey(cleaned);
+        const existingByTokens = tokenKey
+          ? workingMembers.find(m =>
+            getSortedTokensKey(m.name) === tokenKey || getMemberAliases(m).some(a => getSortedTokensKey(a) === tokenKey)
+          )
+          : null;
+        if (existingByTokens) return existingByTokens;
+
+        if (!ensureOrderersExist) return null;
+
+        const newId = rawId ? String(rawId) : uid('u');
+        const formats = generateAliasesByRule(cleaned, newId);
+        const created = {
+          id: newId,
+          name: cleaned,
+          loginAliases: formats,
+          loginFormats: formats,
+          importedDebt: 0,
+          totalPaid: 0,
+          debt: 0,
+          canLogin: true,
+          canCreateDish: false
+        };
+        workingMembers.push(created);
+        return created;
+      };
+
+      (extraMemberEntries || []).forEach(entry => {
+        if (!entry) return;
+        if (typeof entry === 'string') ensureMemberRecord(entry, '');
+        else ensureMemberRecord(entry.name || entry.memberName || '', entry.id || entry.memberId || '');
+      });
+
+      const webOrderedByMemberId = new Map();
+      (ordersList || []).forEach(o => {
+        const matched = ensureMemberRecord(o?.memberName, o?.memberId || '');
+        if (!matched) return;
+        const lineTotal = getOrderLineTotal(o);
+        webOrderedByMemberId.set(String(matched.id), (webOrderedByMemberId.get(String(matched.id)) || 0) + lineTotal);
+      });
+
+      return workingMembers.map(m => {
+        const impDebt = Math.max(0, Number(m.importedDebt) || 0);
+        const webOrdered = webOrderedByMemberId.get(String(m.id)) || 0;
+        const totalPaid = Math.max(0, Number(m.totalPaid) || 0);
+        const totalOrdered = impDebt + webOrdered;
+        const remainingDebt = Math.max(0, totalOrdered - totalPaid);
+        const formats = getMemberAliases(m);
+        return {
+          ...m,
+          name: cleanDisplayName(m.name),
+          loginAliases: formats,
+          loginFormats: formats,
+          importedDebt: impDebt,
+          totalPaid,
+          paidAmount: totalPaid,
+          totalAmount: totalOrdered,
+          debt: remainingDebt
+        };
+      });
     }
 
     function saveLocalBackupSnapshot() {
@@ -1306,6 +1550,7 @@
           menuItems: cloudData.menuItems,
           orders: cloudData.orders,
           paymentLogs: cloudData.paymentLogs,
+          importBatches: cloudData.importBatches,
           adminConfig: cloudData.adminConfig
         }));
       } catch (e) {}
@@ -1325,7 +1570,7 @@
       const upper = `${code} ${message}`.toUpperCase();
       if (upper.includes('PERMISSION_DENIED')) return `Bị chặn quyền PERMISSION_DENIED tại "${CLOUD_ROOT_PATH}". Vào Firebase Console → Realtime Database → Rules → đặt quyền ".read" / ".write" rồi Publish.`;
       if (upper.includes('TIMEOUT') || upper.includes('NO_RESPONSE')) return `Kết nối tới "${FIREBASE_CONFIG.databaseURL}" chưa phản hồi. Kiểm tra mạng/VPN hoặc bấm "Thử kết nối lại".`;
-      return `Kiểm tra kết nối mạng, URL Realtime Database ("${FIREBASE_CONFIG.databaseURL}") và tab Rules trên Firebase Console.`;
+      return `Ki tra kết nối mạng, URL Realtime Database ("${FIREBASE_CONFIG.databaseURL}") và tab Rules trên Firebase Console.`;
     }
 
     function updateFirebaseStatusUI(status, label, code = '', message = '') {
@@ -1420,49 +1665,63 @@
         : { id: String(d.id || uid('sd')), name: String(d.name || '').trim(), price: Number(d.price) || defaultNormalPrice }
       ).filter(d => d.name);
 
-      const orders = normalizeArrayNode(root.orders).map(o => ({
-        ...o,
-        id: String(o.id || uid('ord')),
-        qty: Number(o.qty) || 1,
-        price: Number(o.price) || 0,
-        total: Number(o.total) || ((Number(o.price) || 0) * (Number(o.qty) || 1)),
-        received: Boolean(o.received)
-      }));
+      const orders = normalizeArrayNode(root.orders).map(o => {
+        const qty = Math.max(1, Number(o.qty) || 1);
+        const price = Math.max(0, Number(o.price) || 0);
+        const total = (o.total !== undefined && o.total !== null && Number.isFinite(Number(o.total)))
+          ? Math.max(0, Number(o.total))
+          : (qty * price);
+        const cleanMemberName = cleanDisplayName(o.memberName);
+        return {
+          ...o,
+          id: String(o.id || uid('ord')),
+          memberId: o.memberId ? String(o.memberId) : '',
+          memberName: cleanMemberName,
+          qty,
+          price,
+          total,
+          received: Boolean(o.received)
+        };
+      }).filter(o => o.memberName);
 
-      // Lịch sử thanh toán chỉ là nhật ký lưu vết giao dịch
       const paymentLogs = normalizeArrayNode(root.paymentLogs)
         .filter(l => l && !l._deleted)
         .map(l => ({ ...l, id: String(l.id || uid('pay')), amount: Number(l.amount) || 0 }));
 
+      const importBatches = normalizeArrayNode(root.importBatches).map(b => ({
+        ...b,
+        id: String(b.id || uid('imp')),
+        fingerprint: String(b.fingerprint || '')
+      }));
+
       const rawMembers = normalizeArrayNode(root.members).map(m => {
-        const cleanName = toTitleCase(String(m.name || '').replace(/\s+/g, ' ').trim());
-        const key = getSortedTokensKey(cleanName);
-        const webOrdered = orders.filter(o => getSortedTokensKey(o.memberName) === key).reduce((s, o) => s + (Number(o.total) || 0), 0);
-        const rawDebt = m.debt !== undefined ? Math.max(0, Number(m.debt) || 0) : null;
+        const cleanName = cleanDisplayName(m.name);
+        const memberId = String(m.id || uid('u'));
         const explicitImp = m.importedDebt !== undefined ? Math.max(0, Number(m.importedDebt) || 0) : 0;
-        // Lưu trực tiếp totalPaid trên thành viên; nếu dữ liệu cũ chưa có totalPaid thì suy ra từ (importedDebt + webOrdered - debt) nhưng KHÔNG gắn ngược vào log
         const totalPaid = m.totalPaid !== undefined
           ? Math.max(0, Number(m.totalPaid) || 0)
-          : (m.paidAmount !== undefined
-            ? Math.max(0, Number(m.paidAmount) || 0)
-            : (rawDebt !== null ? Math.max(0, explicitImp + webOrdered - rawDebt) : 0));
+          : (m.paidAmount !== undefined ? Math.max(0, Number(m.paidAmount) || 0) : 0);
         const aliases = getMemberAliases({ ...m, name: cleanName });
-        const totalOrdered = explicitImp + webOrdered;
-        const remainingDebt = rawDebt !== null && m.totalPaid === undefined && m.paidAmount === undefined
-          ? rawDebt
-          : Math.max(0, totalOrdered - totalPaid);
         return {
-          id: String(m.id || uid('u')),
+          id: memberId,
           name: cleanName,
+          username: m.username || '',
           loginAliases: aliases,
           loginFormats: aliases,
           importedDebt: explicitImp,
           totalPaid,
-          debt: remainingDebt,
+          debt: 0,
           canLogin: m.canLogin !== false,
           canCreateDish: Boolean(m.canCreateDish)
         };
       }).filter(m => m.name);
+
+      const syncedMembers = syncMembersAndDebtsLogically(rawMembers, orders, { ensureOrderersExist: true });
+
+      const enrichedOrders = orders.map(o => {
+        const matched = findOrderMember(o, syncedMembers);
+        return matched ? { ...o, memberId: String(matched.id), memberName: matched.name } : o;
+      });
 
       cloudData = {
         isLocked: Boolean(root.isLocked),
@@ -1470,10 +1729,11 @@
         kitchenStatus: root.kitchenStatus || 'pending',
         priceRules: { normal: 40000, noRice: 30000, special: 42000, ...(root.priceRules || {}) },
         sampleDishes: parsedSampleDishes,
-        members: syncMembersAndDebtsLogically(rawMembers, orders, { ensureOrderersExist: false }),
+        members: syncedMembers,
         menuItems: normalizeArrayNode(root.menuItems).map(item => ({ id: String(item.id || uid('m')), name: String(item.name || '').trim(), price: Number(item.price) || 0 })).filter(item => item.name),
-        orders,
+        orders: enrichedOrders,
         paymentLogs,
+        importBatches,
         adminConfig
       };
       saveLocalBackupSnapshot();
@@ -1485,6 +1745,7 @@
         updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', 'DB_NOT_READY', `Firebase chưa sẵn sàng khi ghi "${CLOUD_ROOT_PATH}/${subPath}" (đã lưu dự phòng LocalStorage).`);
         return false;
       }
+      pendingLocalWritesCount++;
       try {
         await set(ref(db, `${CLOUD_ROOT_PATH}/${subPath}`), value);
         updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
@@ -1492,7 +1753,53 @@
       } catch (err) {
         updateFirebaseStatusUI('error', '🔴 Lỗi kết nối', String(err?.code || 'WRITE_ERROR').toUpperCase(), `Không thể ghi "${CLOUD_ROOT_PATH}/${subPath}": ${err?.message || err}`);
         return false;
+      } finally {
+        pendingLocalWritesCount = Math.max(0, pendingLocalWritesCount - 1);
       }
+    }
+
+    async function persistOrdersAndDebts(nextOrders, rawMembersBase = cloudData.members, extraMemberEntries = [], extraPaths = {}) {
+      const normalizedOrders = (nextOrders || []).map(o => {
+        const qty = Math.max(1, Number(o.qty) || 1);
+        const price = Math.max(0, Number(o.price) || 0);
+        const total = qty * price;
+        const cleanName = cleanDisplayName(o.memberName);
+        return {
+          ...o,
+          id: String(o.id || uid('ord')),
+          memberName: cleanName,
+          qty,
+          price,
+          total
+        };
+      });
+
+      const nextMembers = syncMembersAndDebtsLogically(rawMembersBase, normalizedOrders, {
+        ensureOrderersExist: true,
+        extraMemberEntries
+      });
+
+      const syncedOrders = normalizedOrders.map(o => {
+        const matched = findOrderMember(o, nextMembers);
+        return matched ? { ...o, memberId: String(matched.id), memberName: matched.name } : o;
+      });
+
+      cloudData.orders = syncedOrders;
+      cloudData.members = nextMembers;
+      if (extraPaths.importBatches) cloudData.importBatches = extraPaths.importBatches;
+      if (extraPaths.paymentLogs) cloudData.paymentLogs = extraPaths.paymentLogs;
+
+      saveLocalBackupSnapshot();
+      renderUI();
+
+      const tasks = [
+        writeCloudPath('orders', syncedOrders),
+        writeCloudPath('members', nextMembers)
+      ];
+      if (extraPaths.importBatches) tasks.push(writeCloudPath('importBatches', extraPaths.importBatches));
+      if (extraPaths.paymentLogs) tasks.push(writeCloudPath('paymentLogs', extraPaths.paymentLogs));
+
+      await Promise.all(tasks);
     }
 
     function initRealtimeDatabase() {
@@ -1525,7 +1832,7 @@
             const seedRoot = localBackup || {
               isLocked: false, menuPublished: true, kitchenStatus: 'pending',
               priceRules: { normal: 40000, noRice: 30000, special: 42000 },
-              sampleDishes: [], members: [], menuItems: [], orders: [], paymentLogs: [],
+              sampleDishes: [], members: [], menuItems: [], orders: [], paymentLogs: [], importBatches: [],
               adminConfig: { password: DEFAULT_ADMIN_PASS }
             };
             ingestCloudSnapshot(seedRoot);
@@ -1534,6 +1841,7 @@
             try { await set(rootRef, seedRoot); } catch (e) {}
             return;
           }
+          if (pendingLocalWritesCount > 0) return;
           hasSnapshot = true;
           ingestCloudSnapshot(snapshot.val());
           updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
@@ -1801,7 +2109,8 @@
       setHidden('btnResetKitchen', !sent);
       setText('btnKitchenLabel', sent ? 'Cập nhật bếp' : 'Gửi bếp');
 
-      setText('kpiPeopleToday', new Set(cloudData.orders.map(o => o.memberName)).size);
+      const ordererKeys = new Set(cloudData.orders.map(o => getOrderIdentityKey(o, cloudData.members)).filter(Boolean));
+      setText('kpiPeopleToday', ordererKeys.size);
       setText('kpiMealsToday', cloudData.orders.reduce((s, o) => s + (Number(o.qty) || 0), 0));
       setText('kpiUnpaidMoney', formatVND(cloudData.members.reduce((s, m) => s + Math.max(0, getMemberOrderStats(m).remainingDebt), 0)));
       setText('kpiUnpaidUsers', cloudData.members.filter(m => getMemberOrderStats(m).remainingDebt > 0).length);
@@ -1813,7 +2122,6 @@
       return typeof cur === 'number' ? { qty: cur, withRice: true } : { qty: Number(cur.qty) || 0, withRice: cur.withRice !== false };
     }
 
-    // Danh sách gợi ý món ăn luôn lấy trực tiếp từ dữ liệu món của Admin (sampleDishes)
     function getAdminSuggestionCatalog() {
       const map = new Map();
       const defaultPrice = Number(cloudData.priceRules?.normal) || 40000;
@@ -1909,54 +2217,66 @@
         : list.map(o => `<div class="bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(o.memberName)} <span class="text-emerald-700">×${o.qty}</span></div>
-              <div class="text-xs text-slate-600 truncate">${escapeHtml(o.dishName)} · <span class="font-semibold text-rose-600">${formatVND(o.total)}</span></div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(o.createdAt || '')}</div>
+              <div class="text-xs text-slate-600 truncate">${escapeHtml(o.dishName)} · <span class="font-semibold text-rose-600">${formatVND(getOrderLineTotal(o))}</span></div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(normalizeDetailDateTime(o.createdAt, o.importDate))}</div>
             </div>
             ${canDeleteOrderItem(o) ? `<button type="button" data-order-id="${o.id}" class="delete-ordered-item-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shrink-0 cursor-pointer">Xóa</button>` : ''}
           </div>`).join(''));
     }
 
     async function applyMenuSelection() {
-      if (!validateCurrentMemberAccess()) return renderUI();
-      if (cloudData.isLocked && !hasAdmin()) return alert('Sổ đặt cơm hôm nay đã khóa!');
-      const memberName = getActiveOrdererName();
-      if (!memberName) return alert('Vui lòng đăng nhập User hoặc Admin trước khi đặt món!');
-      const picks = Object.entries(draftSelection).filter(([id]) => getDraftEntry(id).qty > 0);
-      if (!picks.length) return alert('Vui lòng chọn ít nhất 1 món!');
+      return runGuardedAction('applyMenuSelection', 500, async () => {
+        if (!validateCurrentMemberAccess()) return renderUI();
+        if (cloudData.isLocked && !hasAdmin()) return alert('Sổ đặt cơm hôm nay đã khóa!');
+        const rawOrdererName = getActiveOrdererName();
+        if (!rawOrdererName) return alert('Vui lòng đăng nhập User hoặc Admin trước khi đặt món!');
 
-      const nowStr = getNowTimeVN();
-      const isoToday = getTodayIsoDateVN();
-      const nextOrders = [...cloudData.orders];
-      let addedAmount = 0;
+        const matchedMember = findMemberByFlexibleName(rawOrdererName);
+        const canonicalOrdererName = cleanDisplayName(matchedMember ? matchedMember.name : rawOrdererName);
+        const canonicalMemberId = matchedMember ? String(matchedMember.id) : '';
 
-      picks.forEach(([id]) => {
-        const d = cloudData.menuItems.find(m => m.id === id);
-        const e = getDraftEntry(id);
-        if (!d || e.qty <= 0) return;
-        const withRice = e.withRice !== false;
-        const unitPrice = getEffectiveUnitPrice(d, withRice);
-        const lineTotal = unitPrice * e.qty;
-        addedAmount += lineTotal;
-        nextOrders.push({
-          id: uid('ord'), memberName, baseDishName: d.name,
-          dishName: `${d.name} (${withRice ? 'Có cơm' : 'Không cơm'})`,
-          withRice, qty: e.qty, price: unitPrice, total: lineTotal,
-          importDate: isoToday, createdAt: nowStr, received: false
+        const picks = Object.entries(draftSelection).filter(([id]) => getDraftEntry(id).qty > 0);
+        if (!picks.length) return alert('Vui lòng chọn ít nhất 1 món!');
+
+        const selectionFingerprint = `order:${canonicalMemberId || canonicalOrdererName}:${picks.map(([id]) => {
+          const e = getDraftEntry(id);
+          return `${id}:${e.qty}:${e.withRice ? 1 : 0}`;
+        }).sort().join(',')}`;
+        if (isDuplicateRecentAction(selectionFingerprint, 1500)) return;
+
+        const nowStr = getNowTimeVN();
+        const isoToday = getTodayIsoDateVN();
+        const nextOrders = [...cloudData.orders];
+        let addedAmount = 0;
+
+        picks.forEach(([id]) => {
+          const d = cloudData.menuItems.find(m => m.id === id);
+          const e = getDraftEntry(id);
+          if (!d || e.qty <= 0) return;
+          const withRice = e.withRice !== false;
+          const unitPrice = getEffectiveUnitPrice(d, withRice);
+          const lineTotal = unitPrice * e.qty;
+          addedAmount += lineTotal;
+          nextOrders.push({
+            id: uid('ord'),
+            memberId: canonicalMemberId,
+            memberName: canonicalOrdererName,
+            baseDishName: d.name,
+            dishName: `${d.name} (${withRice ? 'Có cơm' : 'Không cơm'})`,
+            withRice,
+            qty: e.qty,
+            price: unitPrice,
+            total: lineTotal,
+            importDate: isoToday,
+            createdAt: nowStr,
+            received: false
+          });
         });
+
+        draftSelection = {};
+        await persistOrdersAndDebts(nextOrders, cloudData.members, [{ id: canonicalMemberId, name: canonicalOrdererName }]);
+        showToast(`Đã đặt ${formatVND(addedAmount)} cho ${canonicalOrdererName} & đồng bộ Công nợ!`);
       });
-
-      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, { ensureOrderersExist: true, extraMemberNames: [memberName] });
-      draftSelection = {};
-      cloudData.orders = nextOrders;
-      cloudData.members = nextMembers;
-      saveLocalBackupSnapshot();
-      renderUI();
-
-      await Promise.all([
-        writeCloudPath('orders', nextOrders),
-        writeCloudPath('members', nextMembers)
-      ]);
-      showToast(`Đã thêm ${formatVND(addedAmount)} của ${memberName} vào Các món đã đặt, Công nợ, Chi tiết & Tổng hợp!`);
     }
 
     function openKitchenSummaryModal() {
@@ -1987,46 +2307,40 @@
     }
 
     async function deleteOrderedItem(orderId) {
-      if (cloudData.isLocked && !hasAdmin()) return alert('Sổ đã khóa, không thể xóa!');
-      const ord = cloudData.orders.find(o => o.id === orderId);
-      if (!ord || !canDeleteOrderItem(ord)) return alert('Bạn chỉ có quyền xóa món do chính mình đặt!');
-      const nextOrders = cloudData.orders.filter(o => o.id !== orderId);
-      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, { ensureOrderersExist: false });
-      cloudData.orders = nextOrders;
-      cloudData.members = nextMembers;
-      saveLocalBackupSnapshot();
-      renderUI();
-      await Promise.all([
-        writeCloudPath('orders', nextOrders),
-        writeCloudPath('members', nextMembers)
-      ]);
-      showToast('Đã xóa món & đồng bộ lại Công nợ, Chi tiết, Tổng hợp!');
+      return runGuardedAction(`delOrd:${orderId}`, 400, async () => {
+        if (cloudData.isLocked && !hasAdmin()) return alert('Sổ đã khóa, không thể xóa!');
+        const ord = cloudData.orders.find(o => o.id === orderId);
+        if (!ord || !canDeleteOrderItem(ord)) return alert('Bạn chỉ có quyền xóa món do chính mình đặt!');
+        const nextOrders = cloudData.orders.filter(o => o.id !== orderId);
+        await persistOrdersAndDebts(nextOrders, cloudData.members, [{ id: ord.memberId, name: ord.memberName }]);
+        showToast('Đã xóa món & tự động cập nhật Công nợ, Chi tiết, Tổng hợp!');
+      });
     }
 
     function fitDebtListModalToViewport() {
       const wrap = $('debtModalTableWrap');
       const panel = $('debtListModalPanel');
       if (!wrap || !panel) return;
-      const count = Math.max(1, (cloudData.members || []).length);
-      const availH = Math.max(220, wrap.clientHeight - 34);
-      const rowH = availH / count;
-      const py = Math.max(2, Math.min(9, Math.floor((rowH - 16) / 2)));
-      const fs = Math.max(10, Math.min(14, Math.floor(rowH - py * 2 - 2)));
+      const rows = Array.from((cloudData.members || []).filter(m => getMemberOrderStats(m).remainingDebt > 0));
+      const count = Math.max(1, rows.length);
+      const availH = Math.max(180, wrap.clientHeight - 30);
+      const rawRowH = availH / count;
+      const py = Math.max(1, Math.min(8, Math.floor((rawRowH - 12) / 2)));
+      const fs = Math.max(9, Math.min(14, Math.floor(rawRowH - py * 2 - 2)));
       panel.style.setProperty('--debt-py', `${py}px`);
       panel.style.setProperty('--debt-fs', `${fs}px`);
     }
 
     function openDebtListModal() {
-      const members = Array.isArray(cloudData.members) ? cloudData.members : [];
-      setHtml('debtModalTableBody', !members.length
-        ? '<tr><td colspan="2" class="py-6 text-center text-slate-400">Chưa có thành viên nào.</td></tr>'
-        : members.map((m, idx) => {
-          const stats = getMemberOrderStats(m);
-          const debt = stats.remainingDebt;
-          const rowBg = debt > 0 ? 'bg-rose-50/60 hover:bg-rose-50' : (idx % 2 === 1 ? 'bg-slate-50/70 hover:bg-slate-100/70' : 'bg-white hover:bg-slate-50');
+      const rows = (cloudData.members || []).filter(m => getMemberOrderStats(m).remainingDebt > 0);
+      setHtml('debtModalTableBody', !rows.length
+        ? '<tr><td colspan="2" class="py-6 text-center text-slate-400">Không có thành viên nào đang nợ.</td></tr>'
+        : rows.map((m, idx) => {
+          const debt = getMemberOrderStats(m).remainingDebt;
+          const rowBg = idx % 2 === 1 ? 'bg-rose-50/40 hover:bg-rose-50' : 'bg-white hover:bg-rose-50/50';
           return `<tr class="${rowBg}">
-            <td class="text-left font-semibold text-slate-800 truncate">${escapeHtml(m.name)}</td>
-            <td class="text-right font-bold ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${debt > 0 ? formatVND(debt) : '0đ (Đã thanh toán)'}</td>
+            <td class="text-left font-semibold text-slate-800">${escapeHtml(m.name)}</td>
+            <td class="text-right font-bold text-rose-600">${formatVND(debt)}</td>
           </tr>`;
         }).join(''));
       openModal('debtListModal');
@@ -2034,24 +2348,20 @@
     }
 
     function renderDebtTable() {
-      const onlyDebt = Boolean($('filterOnlyDebt')?.checked);
       setHtml('debtTableHead', `<tr class="bg-blue-50/90 border-b-2 border-blue-100 text-sm sm:text-base font-extrabold text-slate-900">
         <th class="py-3 px-4 w-[32%]">Tên người đặt</th>
-        <th class="py-3 px-4 w-[24%] text-center">Còn nợ</th>
-        <th class="py-3 px-4 w-[24%] text-center">Tổng tiền</th>
-        <th class="py-3 px-4 w-[20%] text-center">Thanh toán</th>
+        <th class="py-3 px-4 w-[22%] text-center">Còn nợ</th>
+        <th class="py-3 px-4 w-[22%] text-center">Tổng tiền</th>
+        <th class="py-3 px-4 w-[24%] text-center">Thanh toán</th>
       </tr>`);
 
-      const rows = cloudData.members.filter(m => !onlyDebt || getMemberOrderStats(m).remainingDebt > 0);
+      const rows = (cloudData.members || []).filter(m => getMemberOrderStats(m).remainingDebt > 0);
       setHtml('debtTableBody', !rows.length
-        ? '<tr><td colspan="4" class="py-7 text-center text-sm text-slate-400">Không có dữ liệu công nợ phù hợp.</td></tr>'
+        ? '<tr><td colspan="4" class="py-7 text-center text-sm text-slate-400">Không có công nợ nào đang chờ thanh toán.</td></tr>'
         : rows.map(m => {
           const stats = getMemberOrderStats(m);
           const debt = stats.remainingDebt;
           const totalOrdered = stats.totalOrdered;
-          const statusBadge = debt > 0
-            ? `<span class="font-extrabold text-[#DC2626]">${formatVND(debt)}</span>`
-            : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">0đ · Đã thanh toán</span>`;
           return `<tr class="hover:bg-slate-50/80">
             <td class="py-3 px-4 font-semibold text-slate-900">
               <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
@@ -2059,9 +2369,14 @@
                 <span class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(m.name)}</span>
               </label>
             </td>
-            <td class="py-3 px-4 text-center text-sm sm:text-base">${statusBadge}</td>
-            <td class="py-3 px-4 text-center font-extrabold text-sm sm:text-base text-blue-700" title="Đã thanh toán: ${formatVND(stats.paidTotal)}">${formatVND(totalOrdered)}</td>
-            <td class="py-3 px-4 text-center"><button type="button" data-member-id="${m.id}" class="debt-receive-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Thanh toán</button></td>
+            <td class="py-3 px-4 text-center text-sm sm:text-base font-extrabold text-[#DC2626]">${formatVND(debt)}</td>
+            <td class="py-3 px-4 text-center font-extrabold text-sm sm:text-base text-blue-700">${formatVND(totalOrdered)}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center justify-center gap-1.5">
+                <button type="button" data-member-id="${m.id}" class="debt-receive-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Nhận</button>
+                <button type="button" data-member-id="${m.id}" class="debt-delete-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
+              </div>
+            </td>
           </tr>`;
         }).join(''));
     }
@@ -2079,25 +2394,59 @@
       setTimeout(() => $('payModalAmountInput')?.focus(), 50);
     }
 
-    // Trừ trực tiếp vào nợ / cộng vào totalPaid của thành viên ngay tại thời điểm bấm Thanh toán
-    // và ghi thêm bản ghi nhật ký vào paymentLogs
     async function recordPaymentTransaction(memberName, amount, noteText) {
-      const cleanName = toTitleCase(String(memberName || '').trim());
+      const cleanName = cleanDisplayName(memberName);
       const matched = findMemberByFlexibleName(cleanName);
       const finalName = matched ? matched.name : cleanName;
       const receivedAmount = Math.max(0, Number(amount) || 0);
       if (!finalName || receivedAmount <= 0) return false;
 
+      const payFingerprint = `pay:${matched?.id || normalizeText(finalName)}:${receivedAmount}:${String(noteText || '').trim()}`;
+      if (isDuplicateRecentAction(payFingerprint, 1500)) return false;
+
       const targetKey = getSortedTokensKey(finalName);
-      let nextMembers = syncMembersAndDebtsLogically(cloudData.members, cloudData.orders, { ensureOrderersExist: true, extraMemberNames: [finalName] });
+      const isTargetOrder = o => {
+        const m = findOrderMember(o, cloudData.members);
+        if (matched && m) return String(m.id) === String(matched.id);
+        return getSortedTokensKey(o.memberName) === targetKey;
+      };
+
+      const memberOrders = cloudData.orders.filter(isTargetOrder);
+      const dishSummaryList = memberOrders.map(o => `${o.dishName}${Number(o.qty) > 1 ? ` ×${o.qty}` : ''} (${formatVND(getOrderLineTotal(o))})`);
+
+      let nextOrders = [...cloudData.orders];
+      let nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, { ensureOrderersExist: true, extraMemberEntries: [finalName] });
+      let paidOffCompletely = false;
+
       nextMembers = nextMembers.map(m => {
-        if (getSortedTokensKey(m.name) !== targetKey) return m;
+        const isTargetMember = matched ? String(m.id) === String(matched.id) : getSortedTokensKey(m.name) === targetKey;
+        if (!isTargetMember) return m;
         const prevPaid = Math.max(0, Number(m.totalPaid) || 0);
         const nextPaid = prevPaid + receivedAmount;
-        const totalOrdered = Math.max(0, Number(m.importedDebt) || 0) + cloudData.orders
-          .filter(o => getSortedTokensKey(o.memberName) === targetKey)
-          .reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const totalOrdered = Math.max(0, Number(m.importedDebt) || 0) + nextOrders
+          .filter(o => {
+            const om = findOrderMember(o, nextMembers);
+            return om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name);
+          })
+          .reduce((s, o) => s + getOrderLineTotal(o), 0);
         const nextDebt = Math.max(0, totalOrdered - nextPaid);
+
+        if (nextDebt === 0) {
+          paidOffCompletely = true;
+          nextOrders = nextOrders.filter(o => {
+            const om = findOrderMember(o, nextMembers);
+            return !(om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name));
+          });
+          return {
+            ...m,
+            importedDebt: 0,
+            totalPaid: 0,
+            paidAmount: 0,
+            totalAmount: 0,
+            debt: 0
+          };
+        }
+
         return {
           ...m,
           totalPaid: nextPaid,
@@ -2106,36 +2455,83 @@
         };
       });
 
+      if (paidOffCompletely) {
+        selectedDebtIds.delete(matched?.id || pendingPaymentMemberId);
+      }
+
+      const settledDetail = dishSummaryList.length ? `Đã thanh toán đủ: ${dishSummaryList.join(', ')}` : 'Đã thanh toán đủ công nợ';
+      const finalNote = paidOffCompletely
+        ? [String(noteText || '').trim(), settledDetail].filter(Boolean).join(' · ')
+        : String(noteText || '').trim();
+
       const nextLogs = [
-        { id: uid('pay'), memberName: finalName, amount: receivedAmount, note: String(noteText || '').trim(), time: getNowTimeVN() },
+        {
+          id: uid('pay'),
+          memberId: matched ? String(matched.id) : '',
+          memberName: finalName,
+          amount: receivedAmount,
+          note: finalNote,
+          confirmedBy: hasAdmin() ? (sessionState.adminDisplayName || 'Admin') : finalName,
+          status: 'confirmed',
+          time: getNowTimeVN()
+        },
         ...cloudData.paymentLogs
       ];
 
+      cloudData.orders = nextOrders;
       cloudData.members = nextMembers;
       cloudData.paymentLogs = nextLogs;
       saveLocalBackupSnapshot();
       renderUI();
 
       await Promise.all([
+        writeCloudPath('orders', nextOrders),
         writeCloudPath('members', nextMembers),
         writeCloudPath('paymentLogs', nextLogs)
       ]);
       return true;
     }
 
+    async function deleteDebtRowDirectly(memberId) {
+      return runGuardedAction(`delDebt:${memberId}`, 400, async () => {
+        if (!hasAdmin()) return alert('Chỉ Admin mới có quyền xóa dòng công nợ!');
+        const mem = cloudData.members.find(m => String(m.id) === String(memberId));
+        if (!mem) return;
+        const nextOrders = cloudData.orders.filter(o => {
+          const om = findOrderMember(o, cloudData.members);
+          return om ? String(om.id) !== String(memberId) : getSortedTokensKey(o.memberName) !== getSortedTokensKey(mem.name);
+        });
+        const rawMembers = cloudData.members.map(m => String(m.id) === String(memberId)
+          ? { ...m, importedDebt: 0, totalPaid: 0, paidAmount: 0, totalAmount: 0, debt: 0 }
+          : { ...m });
+        selectedDebtIds.delete(memberId);
+        await persistOrdersAndDebts(nextOrders, rawMembers);
+        showToast(`Đã xóa dòng công nợ của ${mem.name}!`);
+      });
+    }
+
     async function submitConfirmPayment(e) {
       e.preventDefault();
-      if (!pendingPaymentMemberId) return;
-      const mem = cloudData.members.find(m => m.id === pendingPaymentMemberId);
-      if (!mem) return;
-      const receivedAmount = Math.max(0, Number($('payModalAmountInput')?.value) || 0);
-      if (receivedAmount <= 0) return alert('Vui lòng nhập số tiền thanh toán lớn hơn 0đ!');
-      const noteText = ($('payModalNoteInput')?.value || '').trim();
-      selectedDebtIds.delete(pendingPaymentMemberId);
-      pendingPaymentMemberId = null;
-      closeModal('confirmPaymentModal');
-      await recordPaymentTransaction(mem.name, receivedAmount, noteText);
-      showToast(`Đã thanh toán ${formatVND(receivedAmount)} cho ${mem.name} & cập nhật Công nợ!`);
+      return runGuardedAction('submitConfirmPayment', 500, async () => {
+        if (!pendingPaymentMemberId) return;
+        const mem = cloudData.members.find(m => m.id === pendingPaymentMemberId);
+        if (!mem) return;
+        const receivedAmount = Math.max(0, Number($('payModalAmountInput')?.value) || 0);
+        if (receivedAmount <= 0) return alert('Vui lòng nhập số tiền thanh toán lớn hơn 0đ!');
+        const noteText = ($('payModalNoteInput')?.value || '').trim();
+        const targetId = pendingPaymentMemberId;
+        pendingPaymentMemberId = null;
+        closeModal('confirmPaymentModal');
+        const ok = await recordPaymentTransaction(mem.name, receivedAmount, noteText);
+        if (!ok) return;
+        const updatedMem = cloudData.members.find(m => m.id === targetId);
+        const rem = updatedMem ? getMemberOrderStats(updatedMem).remainingDebt : 0;
+        if (rem === 0) {
+          showToast(`${mem.name} đã thanh toán hết nợ và được chuyển sang Lịch sử thanh toán!`);
+        } else {
+          showToast(`Đã nhận ${formatVND(receivedAmount)} của ${mem.name} (Còn nợ ${formatVND(rem)})!`);
+        }
+      });
     }
 
     function renderMembersDirectory() {
@@ -2165,7 +2561,7 @@
     function renderSummaryView() {
       const orders = cloudData.orders || [];
       const totalQty = orders.reduce((s, o) => s + (Number(o.qty) || 1), 0);
-      const totalAmount = orders.reduce((s, o) => s + (Number(o.total) || ((Number(o.price) || 0) * (Number(o.qty) || 1))), 0);
+      const totalAmount = orders.reduce((s, o) => s + getOrderLineTotal(o), 0);
       setText('summaryTotalText', `${totalQty} phần · ${formatVND(totalAmount)}`);
 
       if (!orders.length) {
@@ -2177,7 +2573,7 @@
       setHtml('summaryOrdersTableBody', orders.map(o => {
         const meta = extractOrderDishMeta(o);
         const qty = Number(o.qty) || 1;
-        const amount = Number(o.total) || ((Number(o.price) || 0) * qty);
+        const amount = getOrderLineTotal(o);
         return `<tr class="hover:bg-slate-50/80">
           <td class="py-2.5 px-3.5 align-top"><div class="font-bold text-slate-900">${escapeHtml(o.memberName || '')}</div><div class="text-[11px] text-slate-400 font-medium">${escapeHtml(meta.datePart)}</div></td>
           <td class="py-2.5 px-3.5 font-semibold text-slate-800 align-middle">${escapeHtml(meta.baseName)}</td>
@@ -2196,28 +2592,78 @@
 
     async function handleQuickAddOrder(e) {
       e.preventDefault();
-      if (!hasAdmin()) return;
-      const rawName = toTitleCase(($('qdName')?.value || '').trim());
-      const matchedMember = findMemberByFlexibleName(rawName);
-      const memberName = matchedMember ? matchedMember.name : rawName;
-      const dishName = ($('qdDish')?.value || '').trim();
-      const qty = Math.max(1, Number($('qdQty')?.value) || 1);
-      const price = Math.max(0, Number($('qdPrice')?.value) || 0);
-      if (!memberName || !dishName) return;
-      const nextOrders = [...cloudData.orders, { id: uid('ord'), memberName, dishName, qty, price, total: qty * price, importDate: getTodayIsoDateVN(), createdAt: getNowTimeVN(), received: false }];
-      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, { ensureOrderersExist: true, extraMemberNames: [memberName] });
-      e.target.reset();
-      setVal('qdQty', 1);
-      setVal('qdPrice', cloudData.priceRules.normal || 40000);
-      cloudData.orders = nextOrders;
-      cloudData.members = nextMembers;
-      saveLocalBackupSnapshot();
-      renderUI();
-      await Promise.all([
-        writeCloudPath('orders', nextOrders),
-        writeCloudPath('members', nextMembers)
-      ]);
-      showToast('Đã thêm suất cơm & tự động cập nhật Công nợ, Tổng hợp!');
+      return runGuardedAction('quickAddOrder', 400, async () => {
+        if (!hasAdmin()) return;
+        const rawName = cleanDisplayName($('qdName')?.value);
+        const matchedMember = findMemberByFlexibleName(rawName);
+        const memberName = cleanDisplayName(matchedMember ? matchedMember.name : rawName);
+        const memberId = matchedMember ? String(matchedMember.id) : '';
+        const rawDish = ($('qdDish')?.value || '').trim();
+        const qty = Math.max(1, Number($('qdQty')?.value) || 1);
+        const price = Math.max(0, Number($('qdPrice')?.value) || 0);
+        if (!memberName || !rawDish) return;
+
+        const isNoRice = /\((không cơm|ko cơm)\)/i.test(rawDish);
+        const baseDishName = rawDish.replace(/\((có cơm|không cơm|ko cơm)\)/gi, '').trim() || rawDish;
+        const dishName = `${baseDishName} (${isNoRice ? 'Không cơm' : 'Có cơm'})`;
+
+        const nextOrders = [
+          ...cloudData.orders,
+          {
+            id: uid('ord'),
+            memberId,
+            memberName,
+            baseDishName,
+            dishName,
+            withRice: !isNoRice,
+            qty,
+            price,
+            total: qty * price,
+            importDate: getTodayIsoDateVN(),
+            createdAt: getNowTimeVN(),
+            received: false
+          }
+        ];
+
+        e.target.reset();
+        setVal('qdQty', 1);
+        setVal('qdPrice', cloudData.priceRules.normal || 40000);
+
+        await persistOrdersAndDebts(nextOrders, cloudData.members, [{ id: memberId, name: memberName }]);
+        showToast('Đã thêm suất cơm & tự động cập nhật Công nợ, Tổng hợp!');
+      });
+    }
+
+    async function handleEditDetailOrder(orderId) {
+      return runGuardedAction(`editOrd:${orderId}`, 400, async () => {
+        if (!hasAdmin()) return;
+        const ord = cloudData.orders.find(o => String(o.id) === String(orderId));
+        if (!ord) return;
+
+        const currentQty = Math.max(1, Number(ord.qty) || 1);
+        const currentUnitPrice = Math.max(0, Number(ord.price) || Math.round(getOrderLineTotal(ord) / currentQty));
+
+        const rawPriceInput = prompt(`Sửa đơn giá (VNĐ) cho "${ord.dishName}" của ${ord.memberName}:`, String(currentUnitPrice));
+        if (rawPriceInput === null) return;
+        const parsedPrice = parseFlexiblePriceToken(rawPriceInput, null);
+        if (parsedPrice === null || parsedPrice < 0) {
+          return alert('Đơn giá không hợp lệ! Vui lòng nhập số tiền hợp lệ (VD: 40000 hoặc 40k).');
+        }
+
+        const rawQtyInput = prompt(`Sửa số lượng suất cho "${ord.dishName}":`, String(currentQty));
+        if (rawQtyInput === null) return;
+        const parsedQty = parseInt(String(rawQtyInput).trim(), 10);
+        if (!Number.isFinite(parsedQty) || parsedQty <= 0) {
+          return alert('Số lượng phải là số nguyên lớn hơn 0!');
+        }
+
+        const nextOrders = cloudData.orders.map(o => String(o.id) === String(orderId)
+          ? { ...o, qty: parsedQty, price: parsedPrice, total: parsedQty * parsedPrice }
+          : { ...o });
+
+        await persistOrdersAndDebts(nextOrders, cloudData.members, [{ id: ord.memberId, name: ord.memberName }]);
+        showToast(`Đã cập nhật đơn của ${ord.memberName} (${formatVND(parsedQty * parsedPrice)}) & đồng bộ Công nợ!`);
+      });
     }
 
     function renderDetailView() {
@@ -2233,13 +2679,19 @@
         ? '<tr><td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">Chưa có suất đặt nào.</td></tr>'
         : orders.map(o => {
           const qty = Number(o.qty) || 1;
-          const amount = Number(o.total) || ((Number(o.price) || 0) * qty);
+          const amount = getOrderLineTotal(o);
+          const formattedDateTime = normalizeDetailDateTime(o.createdAt, o.importDate);
           return `<tr class="hover:bg-slate-50/80">
-            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(o.createdAt || '')}</td>
+            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(formattedDateTime)}</td>
             <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(o.memberName || '')}</td>
             <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(qty > 1 ? `${o.dishName} (×${qty})` : o.dishName)}</td>
             <td class="py-2.5 px-3 text-center font-extrabold text-rose-600 whitespace-nowrap">${formatVND(amount)}</td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap"><button type="button" data-order-id="${o.id}" class="delete-detail-order-btn px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button></td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center justify-center gap-1.5">
+                <button type="button" data-order-id="${o.id}" class="edit-detail-order-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer">Sửa</button>
+                <button type="button" data-order-id="${o.id}" class="delete-detail-order-btn px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
+              </div>
+            </td>
           </tr>`;
         }).join(''));
     }
@@ -2251,14 +2703,18 @@
       setHtml('paymentHistoryHead', `<tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
         <th class="py-2.5 px-2.5 w-[22%]">Người thanh toán</th>
         <th class="py-2.5 px-2.5 w-[16%] text-center">Số tiền</th>
-        <th class="py-2.5 px-2.5 w-[22%]">Ghi chú</th>
-        <th class="py-2.5 px-2.5 w-[20%]">Thời gian</th>
-        ${canAdmin ? '<th class="py-2.5 px-2.5 w-[20%] text-center">Thao tác</th>' : ''}
+        <th class="py-2.5 px-2.5 w-[26%]">Ghi chú</th>
+        <th class="py-2.5 px-2.5 w-[18%]">Thời gian</th>
+        ${canAdmin ? '<th class="py-2.5 px-2.5 w-[18%] text-center">Thao tác</th>' : ''}
       </tr>`);
 
       const cur = canAdmin ? ($('paymentFilterMemberSelect')?.value || 'ALL') : 'ALL';
       if (canAdmin) {
-        setHtml('paymentFilterMemberSelect', '<option value="ALL">-- Tất cả thành viên --</option>' + cloudData.members.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === cur ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join(''));
+        const logNames = Array.from(new Set([
+          ...cloudData.members.map(m => m.name),
+          ...cloudData.paymentLogs.map(l => l.memberName).filter(Boolean)
+        ]));
+        setHtml('paymentFilterMemberSelect', '<option value="ALL">-- Tất cả thành viên --</option>' + logNames.map(name => `<option value="${escapeHtml(name)}" ${name === cur ? 'selected' : ''}>${escapeHtml(name)}</option>`).join(''));
       }
       const logs = (canAdmin && cur && cur !== 'ALL') ? cloudData.paymentLogs.filter(l => l.memberName === cur) : cloudData.paymentLogs;
       setHtml('paymentHistoryBody', !logs.length
@@ -2267,22 +2723,23 @@
             <td class="py-2.5 px-2.5 font-bold text-slate-900">${escapeHtml(l.memberName)}</td>
             <td class="py-2.5 px-2.5 text-center font-extrabold text-emerald-700">${formatVND(l.amount)}</td>
             <td class="py-2.5 px-2.5 text-slate-700">${escapeHtml(String(l.note || '').trim() || '-')}</td>
-            <td class="py-2.5 px-2.5 text-slate-600 text-xs sm:text-sm">${escapeHtml(l.time || '')}</td>
+            <td class="py-2.5 px-2.5 text-slate-600 text-xs sm:text-sm">${escapeHtml(normalizeDetailDateTime(l.time))}</td>
             ${canAdmin ? `<td class="py-2.5 px-2.5 text-center"><div class="inline-flex items-center justify-center gap-1.5">
               <button type="button" data-log-id="${l.id}" class="delete-payment-log-btn px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa log</button>
             </div></td>` : ''}
           </tr>`).join(''));
     }
 
-    // Xóa bản ghi nhật ký ở tab Lịch sử thanh toán: CHỈ xóa paymentLogs, TUYỆT ĐỐI KHÔNG động chạm đến debt / totalPaid / orders
     async function deletePaymentLogsOnly(nextLogs) {
-      if (!hasAdmin()) return;
-      const cleanLogs = Array.isArray(nextLogs) ? nextLogs.filter(Boolean) : [];
-      cloudData.paymentLogs = cleanLogs;
-      saveLocalBackupSnapshot();
-      renderUI();
-      await writeCloudPath('paymentLogs', cleanLogs);
-      showToast('Đã xóa nhật ký thanh toán (Công nợ giữ nguyên không thay đổi)!');
+      return runGuardedAction('deletePaymentLogsOnly', 400, async () => {
+        if (!hasAdmin()) return;
+        const cleanLogs = Array.isArray(nextLogs) ? nextLogs.filter(Boolean) : [];
+        cloudData.paymentLogs = cleanLogs;
+        saveLocalBackupSnapshot();
+        renderUI();
+        await writeCloudPath('paymentLogs', cleanLogs);
+        showToast('Đã xóa nhật ký thanh toán (Công nợ giữ nguyên không thay đổi)!');
+      });
     }
 
     function renderAliasChips(containerId, aliasArray, excludeMemberId, removeClassName) {
@@ -2327,7 +2784,7 @@
 
     function appendCustomAlias(inputId, errorId, targetList, excludeMemberId, onSuccessRender) {
       const inp = $(inputId);
-      const val = toTitleCase(applyRealtimeTitleCase(inp).replace(/\s+/g, ' '));
+      const val = cleanDisplayName(applyRealtimeTitleCase(inp));
       if (!val) {
         showFieldError(errorId, 'Vui lòng nhập định dạng tùy chỉnh trước khi thêm.');
         return;
@@ -2351,7 +2808,7 @@
       const valid = [];
       const seen = new Set();
       (rawList || []).forEach(a => {
-        const cased = toTitleCase(String(a || '').trim().replace(/\s+/g, ' '));
+        const cased = cleanDisplayName(a);
         const norm = normalizeText(cased);
         if (!cased || !norm || seen.has(norm) || isAliasTakenByOthers(cased, excludeMemberId)) return;
         seen.add(norm);
@@ -2362,47 +2819,49 @@
 
     async function addMemberFromAdmin(e) {
       e.preventDefault();
-      if (!hasAdmin()) return;
-      const nameInp = $('newMemberName');
-      const fullName = toTitleCase(applyRealtimeTitleCase(nameInp).replace(/\s+/g, ' '));
-      if (!fullName) {
-        showToast('Vui lòng nhập họ tên thành viên!');
-        return;
-      }
+      return runGuardedAction('addMemberFromAdmin', 400, async () => {
+        if (!hasAdmin()) return;
+        const nameInp = $('newMemberName');
+        const fullName = cleanDisplayName(applyRealtimeTitleCase(nameInp));
+        if (!fullName) {
+          showToast('Vui lòng nhập họ tên thành viên!');
+          return;
+        }
 
-      const sourceAliases = draftNewAliases.length ? draftNewAliases : generateAliasesByRule(fullName, null);
-      const validAliases = filterValidAliases(sourceAliases, null);
-      if (!validAliases.length) {
-        showFieldError('newMemberCustomAliasError', 'Cần ít nhất 1 định dạng đăng nhập không bị trùng!');
-        return;
-      }
+        const sourceAliases = draftNewAliases.length ? draftNewAliases : generateAliasesByRule(fullName, null);
+        const validAliases = filterValidAliases(sourceAliases, null);
+        if (!validAliases.length) {
+          showFieldError('newMemberCustomAliasError', 'Cần ít nhất 1 định dạng đăng nhập không bị trùng!');
+          return;
+        }
 
-      const nextList = [
-        {
-          id: uid('u'),
-          name: fullName,
-          loginAliases: validAliases,
-          loginFormats: validAliases,
-          importedDebt: 0,
-          totalPaid: 0,
-          debt: 0,
-          canLogin: true,
-          canCreateDish: false
-        },
-        ...cloudData.members
-      ];
-      const nextMembers = syncMembersAndDebtsLogically(nextList, cloudData.orders, { ensureOrderersExist: false });
+        const nextList = [
+          {
+            id: uid('u'),
+            name: fullName,
+            loginAliases: validAliases,
+            loginFormats: validAliases,
+            importedDebt: 0,
+            totalPaid: 0,
+            debt: 0,
+            canLogin: true,
+            canCreateDish: false
+          },
+          ...cloudData.members
+        ];
+        const nextMembers = syncMembersAndDebtsLogically(nextList, cloudData.orders, { ensureOrderersExist: false });
 
-      if (nameInp) nameInp.value = '';
-      if ($('newCustomAlias')) $('newCustomAlias').value = '';
-      draftNewAliases = [];
-      showFieldError('newMemberCustomAliasError', '');
-      setHidden('newPreviewSection', true);
+        if (nameInp) nameInp.value = '';
+        if ($('newCustomAlias')) $('newCustomAlias').value = '';
+        draftNewAliases = [];
+        showFieldError('newMemberCustomAliasError', '');
+        setHidden('newPreviewSection', true);
 
-      cloudData.members = nextMembers;
-      saveLocalBackupSnapshot();
-      await writeCloudPath('members', nextMembers);
-      showToast(`Đã thêm thành viên "${fullName}"!`);
+        cloudData.members = nextMembers;
+        saveLocalBackupSnapshot();
+        await writeCloudPath('members', nextMembers);
+        showToast(`Đã thêm thành viên "${fullName}"!`);
+      });
     }
 
     function openEditMemberAliasesModal(memberId) {
@@ -2436,54 +2895,55 @@
     }
 
     async function saveMemberAliasesFromModal() {
-      if (!hasAdmin() || editingMemberId === null) return;
-      const mem = cloudData.members.find(m => String(m.id) === String(editingMemberId));
-      if (!mem) return;
+      return runGuardedAction('saveMemberAliasesFromModal', 400, async () => {
+        if (!hasAdmin() || editingMemberId === null) return;
+        const mem = cloudData.members.find(m => String(m.id) === String(editingMemberId));
+        if (!mem) return;
 
-      const oldName = mem.name;
-      const newName = toTitleCase(applyRealtimeTitleCase($('editMemberNameInput')).replace(/\s+/g, ' '));
-      if (!newName) {
-        showFieldError('editAliasError', 'Tên thành viên không được để trống!');
-        return;
-      }
+        const oldName = mem.name;
+        const newName = cleanDisplayName(applyRealtimeTitleCase($('editMemberNameInput')));
+        if (!newName) {
+          showFieldError('editAliasError', 'Tên thành viên không được để trống!');
+          return;
+        }
 
-      const validAliases = filterValidAliases(draftEditAliases, mem.id);
-      if (!validAliases.length) {
-        showFieldError('editAliasError', 'Cần ít nhất 1 định dạng đăng nhập hợp lệ không bị trùng!');
-        return;
-      }
+        const validAliases = filterValidAliases(draftEditAliases, mem.id);
+        if (!validAliases.length) {
+          showFieldError('editAliasError', 'Cần ít nhất 1 định dạng đăng nhập hợp lệ không bị trùng!');
+          return;
+        }
 
-      const targetId = mem.id;
-      const nameChanged = normalizeText(oldName) !== normalizeText(newName);
-      const nextOrders = nameChanged
-        ? cloudData.orders.map(o => normalizeText(o.memberName) === normalizeText(oldName) ? { ...o, memberName: newName } : { ...o })
-        : cloudData.orders;
-      const nextLogs = nameChanged
-        ? cloudData.paymentLogs.map(l => normalizeText(l.memberName) === normalizeText(oldName) ? { ...l, memberName: newName } : { ...l })
-        : cloudData.paymentLogs;
+        const targetId = mem.id;
+        const isSameMemberOrder = o => (o.memberId && String(o.memberId) === String(targetId)) || normalizeText(o.memberName) === normalizeText(oldName);
+        const nameChanged = normalizeText(oldName) !== normalizeText(newName);
+        const nextOrders = cloudData.orders.map(o => isSameMemberOrder(o) ? { ...o, memberId: String(targetId), memberName: newName } : { ...o });
+        const nextLogs = nameChanged
+          ? cloudData.paymentLogs.map(l => normalizeText(l.memberName) === normalizeText(oldName) ? { ...l, memberName: newName } : { ...l })
+          : cloudData.paymentLogs;
 
-      const rawMembers = cloudData.members.map(m => String(m.id) === String(targetId)
-        ? { ...m, name: newName, loginAliases: validAliases, loginFormats: validAliases }
-        : { ...m });
-      const nextMembers = syncMembersAndDebtsLogically(rawMembers, nextOrders, { ensureOrderersExist: false });
+        const rawMembers = cloudData.members.map(m => String(m.id) === String(targetId)
+          ? { ...m, name: newName, loginAliases: validAliases, loginFormats: validAliases }
+          : { ...m });
+        const nextMembers = syncMembersAndDebtsLogically(rawMembers, nextOrders, { ensureOrderersExist: false });
 
-      if (normalizeText(sessionState.currentMember) === normalizeText(oldName)) {
-        sessionState.currentMember = newName;
-        savePersonalSession();
-      }
+        if (normalizeText(sessionState.currentMember) === normalizeText(oldName)) {
+          sessionState.currentMember = newName;
+          savePersonalSession();
+        }
 
-      cloudData.members = nextMembers;
-      cloudData.orders = nextOrders;
-      cloudData.paymentLogs = nextLogs;
-      saveLocalBackupSnapshot();
+        cloudData.members = nextMembers;
+        cloudData.orders = nextOrders;
+        cloudData.paymentLogs = nextLogs;
+        saveLocalBackupSnapshot();
 
-      closeEditMemberAliasesModal();
-      const updates = [writeCloudPath('members', nextMembers)];
-      if (nameChanged) {
-        updates.push(writeCloudPath('orders', nextOrders), writeCloudPath('paymentLogs', nextLogs));
-      }
-      await Promise.all(updates);
-      showToast('Đã lưu cập nhật thành viên!');
+        closeEditMemberAliasesModal();
+        const updates = [writeCloudPath('members', nextMembers), writeCloudPath('orders', nextOrders)];
+        if (nameChanged) {
+          updates.push(writeCloudPath('paymentLogs', nextLogs));
+        }
+        await Promise.all(updates);
+        showToast('Đã lưu cập nhật thành viên!');
+      });
     }
 
     function renderCenteredSwitch(checked, dataAttr, memberId, onText, offText) {
@@ -2571,163 +3031,518 @@
       showToast('Đã lưu quy tắc giá!');
     }
 
-    // Import danh sách: tự động tìm tên lọc & hiển thị ngay cột Người thanh toán
-    function parseZaloImportLine(line, defaultDishName, fallbackAmount) {
+    function parseFlexiblePriceToken(rawPrice, fallbackAmount = null) {
+      const cleaned = String(rawPrice ?? '').trim();
+      if (!cleaned) return fallbackAmount;
+
+      const kMatch = cleaned.match(/^\s*([0-9]+(?:[.,][0-9]+)?)\s*k(?:\s*(?:đ|vnđ|vnd))?\s*$/i);
+      if (kMatch) {
+        const kVal = parseFloat(kMatch[1].replace(',', '.'));
+        if (Number.isFinite(kVal) && kVal >= 0) {
+          return Math.round(kVal * 1000);
+        }
+        return fallbackAmount;
+      }
+
+      const numMatch = cleaned.match(/^\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]+)(?:\s*(?:đ|vnđ|vnd))?\s*$/i);
+      if (numMatch) {
+        const digitsOnly = numMatch[1].replace(/[.,]/g, '');
+        const parsed = parseInt(digitsOnly, 10);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+          return parsed;
+        }
+      }
+
+      const embeddedMatch = cleaned.match(/([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{1,3}\s*k|[0-9]{3,})(?:\s*(?:đ|vnđ|vnd))?/i);
+      if (embeddedMatch) {
+        const token = embeddedMatch[1].trim();
+        if (/k$/i.test(token)) {
+          const kVal = parseFloat(token.replace(/k$/i, '').replace(',', '.'));
+          if (Number.isFinite(kVal) && kVal >= 0) return Math.round(kVal * 1000);
+        } else {
+          const digitsOnly = token.replace(/[.,\s]/g, '');
+          const parsed = parseInt(digitsOnly, 10);
+          if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+        }
+      }
+
+      return fallbackAmount;
+    }
+
+    function parseQtyToken(rawQty, defaultQty = 1) {
+      const str = String(rawQty ?? '').trim();
+      if (!str) return defaultQty;
+      const m = str.match(/^(?:x|×)?\s*(\d{1,3})\s*(?:phần|suất|hộp|món|x|×)?$/i);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (Number.isFinite(n) && n > 0 && n <= 200) return n;
+      }
+      return null;
+    }
+
+    function cleanDishNameForDisplay(rawDish) {
+      const stripped = String(rawDish || '')
+        .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, '')
+        .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, '')
+        .replace(/\b\d{4}-\d{2}-\d{2}\b/g, '')
+        .replace(/\b(?:đã thanh toán|chưa thanh toán|ghi chú|note|ck|tiền mặt)\b.*$/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const cased = toTitleCase(stripped);
+      return cased
+        .replace(/\(\s*ko\s+cơm\s*\)/gi, '(Không cơm)')
+        .replace(/\(\s*không\s+cơm\s*\)/gi, '(Không cơm)')
+        .replace(/\(\s*có\s+cơm\s*\)/gi, '(Có cơm)')
+        .trim();
+    }
+
+    function normalizeImportedDishSpec(rawDish, unitPrice) {
+      const noRicePrice = Number(cloudData.priceRules?.noRice ?? 30000);
+      const cleaned = cleanDishNameForDisplay(rawDish) || 'Cơm trưa';
+      const hasNoRiceTag = /\((không cơm|ko cơm)\)/i.test(cleaned) || /\b(không cơm|ko cơm)\b/i.test(cleaned);
+      const hasWithRiceTag = /\(có cơm\)/i.test(cleaned) || /\bcó cơm\b/i.test(cleaned);
+
+      let withRice = true;
+      if (hasNoRiceTag) withRice = false;
+      else if (hasWithRiceTag) withRice = true;
+      else if (unitPrice > 0 && unitPrice <= noRicePrice) withRice = false;
+
+      const baseDishName = cleaned
+        .replace(/\((có cơm|không cơm|ko cơm)\)/gi, '')
+        .replace(/\b(có cơm|không cơm|ko cơm)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim() || 'Cơm trưa';
+
+      const riceType = withRice ? 'Có cơm' : 'Không cơm';
+      const fullDishName = `${baseDishName} (${riceType})`;
+      return { baseDishName, riceType, withRice, fullDishName };
+    }
+
+    function isNoiseOrSttToken(tok) {
+      const s = String(tok || '').trim();
+      if (!s) return true;
+      if (/^[_.\-*•]+$/.test(s)) return true;
+      if (/^(?:stt|#)?\s*\d{1,3}[.)]?$/i.test(s)) return true;
+      return false;
+    }
+
+    function isHeaderOrSummaryRow(line) {
+      const norm = normalizeText(line);
+      if (!norm) return { isHeader: false, isTotal: false, totalAmount: null };
+      if (/^(?:stt\s+)?(?:ngay|thoi gian|ten|nguoi dat|mon|so luong|gia|thanh tien)/.test(norm)) {
+        return { isHeader: true, isTotal: false, totalAmount: null };
+      }
+      if (/^(?:tong|tong cong|tong tien|tong thanh toan|cong|total)\b/.test(norm)) {
+        const parts = String(line).split('|').map(x => x.trim()).filter(Boolean);
+        let parsedTotal = null;
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const val = parseFlexiblePriceToken(parts[i], null);
+          if (val !== null && val > 0) {
+            parsedTotal = val;
+            break;
+          }
+        }
+        return { isHeader: false, isTotal: true, totalAmount: parsedTotal };
+      }
+      return { isHeader: false, isTotal: false, totalAmount: null };
+    }
+
+    function extractInlineDateTimeFromLine(line) {
+      const s = String(line || '');
+      const fullMatch = s.match(/\b(\d{1,2}:\d{2}(?::\d{2})?\s+\d{1,2}\/\d{1,2}\/\d{4}|\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?)\b/);
+      if (fullMatch) return fullMatch[1];
+      const dateOnly = s.match(/\b(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})\b/);
+      if (dateOnly) return dateOnly[1];
+      return '';
+    }
+
+    function parseZaloImportLine(line, defaultUnitPrice = 40000) {
       const cleanLine = String(line || '').trim();
       if (!cleanLine) return null;
 
-      let amount = 0;
-      let restPart = cleanLine;
+      const metaCheck = isHeaderOrSummaryRow(cleanLine);
+      if (metaCheck.isHeader) return { skipHeader: true };
+      if (metaCheck.isTotal) return { isTotalRow: true, totalAmount: metaCheck.totalAmount };
 
-      const numMatches = [...cleanLine.matchAll(/(?:^|[\s\-:|–—])(\d{1,3}(?:[.,]\d{3})+|\d{4,}|\d{1,3}k)(?:\s*(?:đ|vnđ|vnd))?\s*$/gi)];
-      if (numMatches.length > 0) {
-        const lastMatch = numMatches[numMatches.length - 1];
-        const rawNum = String(lastMatch[1] || '').toLowerCase();
-        amount = rawNum.endsWith('k')
-          ? Math.max(0, (parseInt(rawNum.replace(/[^0-9]/g, ''), 10) || 0) * 1000)
-          : Math.max(0, parseInt(rawNum.replace(/[.,]/g, ''), 10) || 0);
-        restPart = cleanLine.slice(0, lastMatch.index).trim();
-      } else {
-        const anyNum = cleanLine.match(/(\d{1,3}(?:[.,]\d{3})+|\d{4,}|\d{1,3}k)/i);
-        if (anyNum) {
-          const rawNum = anyNum[1].toLowerCase();
-          amount = rawNum.endsWith('k')
-            ? Math.max(0, (parseInt(rawNum.replace(/[^0-9]/g, ''), 10) || 0) * 1000)
-            : Math.max(0, parseInt(rawNum.replace(/[.,]/g, ''), 10) || 0);
-          restPart = cleanLine.replace(anyNum[0], '').trim();
-        } else {
-          amount = Math.max(0, Number(fallbackAmount) || 40000);
+      const inlineDateTime = extractInlineDateTimeFromLine(cleanLine);
+
+      // Kiểu 1: Dấu "|" -> chỉ trích xuất: Ngày giờ (nếu có), Tên người đặt, Tên món, SL, Giá tiền (bỏ qua cột ghi chú/trạng thái thừa)
+      if (cleanLine.includes('|')) {
+        const rawCols = cleanLine.split('|').map(c => c.trim());
+        let cols = [...rawCols];
+        while (cols.length > 0 && isNoiseOrSttToken(cols[0])) {
+          cols.shift();
+        }
+        while (cols.length > 0 && cols[cols.length - 1] === '') {
+          cols.pop();
+        }
+        if (!cols.length) return null;
+
+        let extractedDateTime = inlineDateTime;
+        if (cols.length >= 2 && (/^\d{1,2}:\d{2}/.test(cols[0]) || /^\d{1,2}\/\d{1,2}\/\d{4}/.test(cols[0]) || /^\d{4}-\d{2}-\d{2}/.test(cols[0]))) {
+          extractedDateTime = cols.shift();
+        }
+
+        const rawName = cols[0] || '';
+        const rawDish = cols.length >= 2 && cols[1] ? cleanDishNameForDisplay(cols[1]) : 'Cơm trưa';
+        let qty = 1;
+        let unitPrice = defaultUnitPrice;
+
+        if (cols.length >= 4) {
+          const parsedQty = parseQtyToken(cols[2], null);
+          const parsedPrice = parseFlexiblePriceToken(cols[3], null);
+          qty = parsedQty !== null ? parsedQty : 1;
+          unitPrice = parsedPrice !== null ? parsedPrice : defaultUnitPrice;
+        } else if (cols.length === 3) {
+          const p2Price = parseFlexiblePriceToken(cols[2], null);
+          const p2Qty = parseQtyToken(cols[2], null);
+          if (p2Price !== null) {
+            unitPrice = p2Price;
+          } else if (p2Qty !== null) {
+            qty = p2Qty;
+          }
+        }
+
+        const spec = normalizeImportedDishSpec(rawDish, unitPrice);
+        return {
+          rawName,
+          inlineDateTime: extractedDateTime,
+          baseDishName: spec.baseDishName,
+          riceType: spec.riceType,
+          withRice: spec.withRice,
+          dishName: spec.fullDishName,
+          qty: Math.max(1, qty),
+          unitPrice: Math.max(0, unitPrice)
+        };
+      }
+
+      // Kiểu 2: Dấu "-" -> Tên người đặt - Tên món - Giá
+      if (/\s+[-–—]\s+|\s*[-–—]+\s*/.test(cleanLine) && cleanLine.includes('-')) {
+        const parts = cleanLine.split(/\s*[-–—]+\s*/).map(p => p.trim()).filter(Boolean);
+        while (parts.length > 0 && isNoiseOrSttToken(parts[0])) {
+          parts.shift();
+        }
+        if (!parts.length) return null;
+
+        const rawName = parts[0] || '';
+        let dishRaw = 'Cơm trưa';
+        let qty = 1;
+        let unitPrice = defaultUnitPrice;
+
+        if (parts.length >= 4) {
+          const lastPrice = parseFlexiblePriceToken(parts[parts.length - 1], null);
+          const prevQty = parseQtyToken(parts[parts.length - 2], null);
+          unitPrice = lastPrice !== null ? lastPrice : defaultUnitPrice;
+          qty = prevQty !== null ? prevQty : 1;
+          const midEnd = prevQty !== null ? parts.length - 2 : parts.length - 1;
+          dishRaw = cleanDishNameForDisplay(parts.slice(1, midEnd).join(' - ')) || 'Cơm trưa';
+        } else if (parts.length === 3) {
+          const lastPrice = parseFlexiblePriceToken(parts[2], null);
+          const midQty = parseQtyToken(parts[1], null);
+          if (lastPrice !== null) {
+            unitPrice = lastPrice;
+            if (midQty !== null && parseFlexiblePriceToken(parts[1], null) === null) {
+              qty = midQty;
+              dishRaw = 'Cơm trưa';
+            } else {
+              dishRaw = cleanDishNameForDisplay(parts[1]) || 'Cơm trưa';
+            }
+          } else {
+            dishRaw = cleanDishNameForDisplay(parts.slice(1).join(' - ')) || 'Cơm trưa';
+          }
+        } else if (parts.length === 2) {
+          const secondPrice = parseFlexiblePriceToken(parts[1], null);
+          if (secondPrice !== null) {
+            unitPrice = secondPrice;
+            dishRaw = 'Cơm trưa';
+          } else {
+            dishRaw = cleanDishNameForDisplay(parts[1]) || 'Cơm trưa';
+          }
+        }
+
+        const spec = normalizeImportedDishSpec(dishRaw, unitPrice);
+        return {
+          rawName,
+          inlineDateTime,
+          baseDishName: spec.baseDishName,
+          riceType: spec.riceType,
+          withRice: spec.withRice,
+          dishName: spec.fullDishName,
+          qty: Math.max(1, qty),
+          unitPrice: Math.max(0, unitPrice)
+        };
+      }
+
+      // Kiểu 3: Rút gọn tự do
+      let cleanedFree = cleanLine
+        .replace(/^\s*(?:stt|#)?\s*\d{1,3}[.)]\s+/i, '')
+        .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, '')
+        .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, '')
+        .trim();
+      if (!cleanedFree) return null;
+
+      let unitPrice = defaultUnitPrice;
+      const tailPriceMatch = cleanedFree.match(/^(.*?)\s+([0-9]+(?:[.,][0-9]+)?\s*k(?:\s*(?:đ|vnđ|vnd))?|[0-9]{1,3}(?:[.,][0-9]{3})+(?:\s*(?:đ|vnđ|vnd))?|[0-9]{4,}(?:\s*(?:đ|vnđ|vnd))?)\s*$/i);
+      if (tailPriceMatch && tailPriceMatch[1].trim()) {
+        const parsedTail = parseFlexiblePriceToken(tailPriceMatch[2], null);
+        if (parsedTail !== null) {
+          unitPrice = parsedTail;
+          cleanedFree = tailPriceMatch[1].trim();
         }
       }
 
-      restPart = restPart.replace(/[-–—:|]+$/g, '').trim();
-      const segments = restPart.split(/\s*[-–—:|]\s*/).map(s => s.trim()).filter(Boolean);
-      const rawName = (segments[0] || restPart || '').trim();
-      const rawDish = segments.length > 1 ? segments.slice(1).join(' - ').trim() : defaultDishName;
-
+      if (!cleanedFree) return null;
+      const spec = normalizeImportedDishSpec('Cơm trưa', unitPrice);
       return {
-        rawName,
-        dishName: rawDish || defaultDishName,
-        amount
+        rawName: cleanedFree,
+        inlineDateTime,
+        baseDishName: spec.baseDishName,
+        riceType: spec.riceType,
+        withRice: spec.withRice,
+        dishName: spec.fullDishName,
+        qty: 1,
+        unitPrice: Math.max(0, unitPrice)
       };
     }
 
+    function formatShortPriceK(amount) {
+      const val = Math.max(0, Number(amount) || 0);
+      if (val % 1000 === 0) return `${val / 1000}k`;
+      return `${(val / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+    }
+
     function analyzeZaloImportText() {
-      const lines = ($('zaloImportTextarea')?.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const isoDate = ($('zaloImportDateInput')?.value || getTodayIsoDateVN()).trim();
-      const dateLabel = formatIsoDateToVN(isoDate);
-      const fallbackPrice = Number(cloudData.priceRules?.normal) || 40000;
-      const defaultDishLabel = `Cơm trưa Zalo (${dateLabel})`;
+      const rawLines = ($('zaloImportTextarea')?.value || '').split(/\r?\n/);
+      const defaultUnitPrice = Number(cloudData.priceRules?.normal) || 40000;
 
-      const validEntries = [];
-      const unknownNames = [];
-      const previewRows = [];
+      const groupedValidMap = new Map();
+      const errorRows = [];
+      let footerDeclaredTotal = null;
 
-      lines.forEach(line => {
-        const parsed = parseZaloImportLine(line, defaultDishLabel, fallbackPrice);
-        if (!parsed || !parsed.rawName) return;
-        const matchedMember = findMemberByFlexibleName(parsed.rawName);
-        if (!matchedMember) {
-          if (!unknownNames.some(u => normalizeText(u) === normalizeText(parsed.rawName))) {
-            unknownNames.push(parsed.rawName);
+      rawLines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        const lineNo = idx + 1;
+        const parsed = parseZaloImportLine(trimmed, defaultUnitPrice);
+        if (!parsed || parsed.skipHeader) return;
+
+        if (parsed.isTotalRow) {
+          if (parsed.totalAmount !== null && parsed.totalAmount > 0) {
+            footerDeclaredTotal = parsed.totalAmount;
           }
-          previewRows.push({
-            payerName: `${parsed.rawName} (Chưa khớp TV)`,
-            dishName: parsed.dishName,
-            amount: Math.max(0, Number(parsed.amount) || 0),
-            matched: false
+          return;
+        }
+
+        if (!parsed.rawName) {
+          errorRows.push({
+            lineNo,
+            message: `⚠️ Dòng ${lineNo}: Không tìm thấy thành viên "${trimmed}"`
           });
           return;
         }
-        const entry = {
-          member: matchedMember,
-          payerName: matchedMember.name,
+
+        const matchRes = matchZaloMemberStrictly(parsed.rawName);
+        if (!matchRes.matched) {
+          errorRows.push({
+            lineNo,
+            message: `⚠️ Dòng ${lineNo}: Không tìm thấy thành viên "${parsed.rawName}"`
+          });
+          return;
+        }
+
+        const member = matchRes.matched;
+        const memberId = String(member.id);
+        const fullName = cleanDisplayName(member.name);
+
+        if (!groupedValidMap.has(memberId)) {
+          groupedValidMap.set(memberId, {
+            memberId,
+            member: { ...member, name: fullName },
+            fullName,
+            items: [],
+            totalQty: 0,
+            totalAmount: 0
+          });
+        }
+
+        const group = groupedValidMap.get(memberId);
+        const qty = Math.max(1, Number(parsed.qty) || 1);
+        const unitPrice = Math.max(0, Number(parsed.unitPrice) || 0);
+        const lineAmount = qty * unitPrice;
+
+        group.items.push({
+          inlineDateTime: parsed.inlineDateTime || '',
+          baseDishName: parsed.baseDishName,
+          riceType: parsed.riceType,
+          withRice: parsed.withRice,
           dishName: parsed.dishName,
-          amount: Math.max(0, Number(parsed.amount) || 0)
-        };
-        validEntries.push(entry);
-        previewRows.push({
-          payerName: matchedMember.name,
-          dishName: parsed.dishName,
-          amount: entry.amount,
-          matched: true
+          qty,
+          unitPrice,
+          lineAmount
         });
+        group.totalQty += qty;
+        group.totalAmount += lineAmount;
       });
 
-      setText('zaloImportMatchedCount', `${validEntries.length} hợp lệ`);
-      if (!previewRows.length) {
-        setHtml('zaloImportPreviewBody', '<tr><td colspan="4" class="py-4 text-center text-slate-400">Dán nội dung danh sách để tự động lọc người thanh toán...</td></tr>');
+      const groupedValidList = Array.from(groupedValidMap.values());
+      const activeIds = new Set(groupedValidList.map(g => g.memberId));
+
+      if (!zaloImportUserTouchedChecks) {
+        zaloImportCheckedMemberIds = new Set(activeIds);
       } else {
-        setHtml('zaloImportPreviewBody', previewRows.map(r => `<tr class="${r.matched ? 'bg-white' : 'bg-rose-50/60'}">
-          <td class="py-2 px-3 font-extrabold ${r.matched ? 'text-emerald-800' : 'text-rose-700'}">${escapeHtml(r.payerName)}</td>
-          <td class="py-2 px-3 text-slate-800">${escapeHtml(r.dishName)}</td>
-          <td class="py-2 px-3 text-right font-bold text-rose-600">${formatVND(r.amount)}</td>
-          <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.matched ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.matched ? 'Khớp TV' : 'Tên lạ'}</span></td>
-        </tr>`).join(''));
+        Array.from(zaloImportCheckedMemberIds).forEach(id => {
+          if (!activeIds.has(id)) zaloImportCheckedMemberIds.delete(id);
+        });
       }
 
-      if (unknownNames.length > 0) {
-        setText('zaloImportUnknownList', unknownNames.join(', '));
-        setHidden('zaloImportUnknownAlert', false);
-      } else {
-        setHidden('zaloImportUnknownAlert', true);
+      const checkedValidList = groupedValidList.filter(g => zaloImportCheckedMemberIds.has(g.memberId));
+      const calculatedSelectedTotal = checkedValidList.reduce((s, g) => s + g.totalAmount, 0);
+
+      setText('zaloImportSelectedCount', checkedValidList.length);
+      setText('zaloImportTotalMoneyPreview', formatVND(calculatedSelectedTotal));
+
+      const footerBadge = $('zaloImportFooterSummaryBadge');
+      if (footerBadge) {
+        if (footerDeclaredTotal !== null) {
+          footerBadge.textContent = `Tổng hàng cuối: ${formatVND(footerDeclaredTotal)}`;
+          footerBadge.classList.remove('hidden');
+        } else {
+          footerBadge.classList.add('hidden');
+        }
       }
 
-      return { validEntries, unknownNames, isoDate, dateLabel };
+      if ($('zaloImportSelectAllCb')) {
+        $('zaloImportSelectAllCb').disabled = groupedValidList.length === 0;
+        $('zaloImportSelectAllCb').checked = groupedValidList.length > 0 && checkedValidList.length === groupedValidList.length;
+      }
+
+      if ($('btnSubmitZaloImport')) {
+        $('btnSubmitZaloImport').disabled = checkedValidList.length === 0;
+      }
+
+      const previewHtmlParts = [];
+
+      groupedValidList.forEach(group => {
+        const isChecked = zaloImportCheckedMemberIds.has(group.memberId);
+        const dishSummaryStr = group.items.map(it => {
+          const qtyPrefix = it.qty > 1 ? `${it.qty}× ` : '';
+          return `${qtyPrefix}${it.dishName} (${formatShortPriceK(it.unitPrice)})`;
+        }).join(', ');
+
+        previewHtmlParts.push(`
+          <label class="flex items-start gap-2.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-300 cursor-pointer select-none">
+            <input type="checkbox" data-import-member-id="${escapeHtml(group.memberId)}" ${isChecked ? 'checked' : ''} class="zalo-import-member-cb mt-0.5 w-4 h-4 rounded border-slate-300 accent-emerald-600 cursor-pointer shrink-0" />
+            <span class="text-slate-800 leading-snug">
+              <strong class="font-extrabold text-slate-900">${escapeHtml(group.fullName)}</strong> - ${escapeHtml(dishSummaryStr)} · <strong class="text-rose-600">${formatVND(group.totalAmount)}</strong>
+            </span>
+          </label>
+        `);
+      });
+
+      errorRows.forEach(err => {
+        previewHtmlParts.push(`
+          <div class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 font-semibold leading-snug">
+            ${escapeHtml(err.message)}
+          </div>
+        `);
+      });
+
+      if (!previewHtmlParts.length) {
+        setHtml('zaloImportPreviewContainer', '<div class="text-slate-400 text-center py-4">Dán hoặc nhập dữ liệu phía trên để xem trước...</div>');
+      } else {
+        setHtml('zaloImportPreviewContainer', previewHtmlParts.join(''));
+      }
+
+      return { groupedValidList, checkedValidList, errorRows, footerDeclaredTotal, calculatedSelectedTotal };
     }
 
     async function submitZaloImport() {
-      if (!hasAdmin()) return;
-      const lines = ($('zaloImportTextarea')?.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (!lines.length) {
-        closeModal('zaloImportModal');
-        return;
-      }
+      return runGuardedAction('submitZaloImport', 500, async () => {
+        if (!hasAdmin()) return;
+        const { checkedValidList, footerDeclaredTotal, calculatedSelectedTotal } = analyzeZaloImportText();
+        if (!checkedValidList.length) return;
 
-      const { validEntries, unknownNames, isoDate, dateLabel } = analyzeZaloImportText();
+        const selectedDateIso = ($('zaloImportDateInput')?.value || '').trim() || getTodayIsoDateVN();
+        const defaultCreatedAt = normalizeDetailDateTime(`${getCurrentHM_VN()} ${formatIsoDateToVN(selectedDateIso)}`, selectedDateIso);
 
-      if (!validEntries.length) {
-        alert(`Không tìm thấy tên thành viên nào khớp với danh sách hệ thống!\nTên lạ phát hiện: ${unknownNames.join(', ') || 'Không xác định'}`);
-        return;
-      }
+        const nextOrders = [...cloudData.orders];
+        const batchItems = [];
+        const extraMemberEntries = [];
 
-      const nowStr = getNowTimeVN();
-      const nextOrders = [...cloudData.orders];
+        // Nếu hàng cuối có khai báo tổng tiền khác với tổng tính tự động trên 1 dòng duy nhất, cân chỉnh phần chênh lệch vào dòng cuối
+        const totalDiff = (footerDeclaredTotal !== null && footerDeclaredTotal > 0 && footerDeclaredTotal !== calculatedSelectedTotal)
+          ? (footerDeclaredTotal - calculatedSelectedTotal)
+          : 0;
 
-      validEntries.forEach(item => {
-        const meta = extractOrderDishMeta({ dishName: item.dishName });
-        nextOrders.push({
-          id: uid('ord'),
-          memberName: item.member.name,
-          baseDishName: meta.baseName,
-          dishName: item.dishName,
-          withRice: meta.withRice,
-          qty: 1,
-          price: item.amount,
-          total: item.amount,
-          importDate: isoDate,
-          createdAt: `${dateLabel} (Import ${nowStr.split(',')[1]?.trim() || ''})`.trim(),
-          received: false
+        let lastInsertedOrderIndex = -1;
+
+        checkedValidList.forEach(group => {
+          extraMemberEntries.push({ id: group.memberId, name: group.fullName });
+          group.items.forEach(it => {
+            const qty = Math.max(1, Number(it.qty) || 1);
+            const unitPrice = Math.max(0, Number(it.unitPrice) || 0);
+            const lineTotal = qty * unitPrice;
+            const itemCreatedAt = it.inlineDateTime
+              ? normalizeDetailDateTime(it.inlineDateTime, selectedDateIso)
+              : defaultCreatedAt;
+
+            // Chỉ lưu chuẩn các trường quy cách: Ngày giờ, Tên người đặt, Tên món (Loại suất), Số lượng, Giá tiền, Thành tiền
+            nextOrders.push({
+              id: uid('ord'),
+              memberId: group.memberId,
+              memberName: group.fullName,
+              baseDishName: it.baseDishName,
+              dishName: it.dishName,
+              withRice: it.withRice,
+              qty,
+              price: unitPrice,
+              total: lineTotal,
+              importDate: selectedDateIso,
+              createdAt: itemCreatedAt,
+              received: false
+            });
+            lastInsertedOrderIndex = nextOrders.length - 1;
+          });
+
+          batchItems.push({
+            memberId: group.memberId,
+            memberName: group.fullName,
+            totalQty: group.totalQty,
+            amount: group.totalAmount
+          });
         });
-      });
 
-      const nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, { ensureOrderersExist: false });
-      cloudData.orders = nextOrders;
-      cloudData.members = nextMembers;
-      saveLocalBackupSnapshot();
-      renderUI();
+        if (totalDiff !== 0 && lastInsertedOrderIndex >= 0) {
+          const targetOrd = nextOrders[lastInsertedOrderIndex];
+          const adjustedTotal = Math.max(0, targetOrd.total + totalDiff);
+          targetOrd.total = adjustedTotal;
+          if (targetOrd.qty === 1) targetOrd.price = adjustedTotal;
+        }
 
-      await Promise.all([
-        writeCloudPath('orders', nextOrders),
-        writeCloudPath('members', nextMembers)
-      ]);
+        const finalBatchAmount = footerDeclaredTotal !== null && footerDeclaredTotal > 0
+          ? footerDeclaredTotal
+          : calculatedSelectedTotal;
 
-      if (!unknownNames.length) {
+        const nextBatches = [
+          {
+            id: uid('imp'),
+            createdAt: defaultCreatedAt,
+            importDate: selectedDateIso,
+            count: batchItems.length,
+            totalAmount: finalBatchAmount,
+            items: batchItems
+          },
+          ...(cloudData.importBatches || [])
+        ];
+
+        await persistOrdersAndDebts(nextOrders, cloudData.members, extraMemberEntries, {
+          importBatches: nextBatches
+        });
+
         closeModal('zaloImportModal');
-        showToast(`Đã import ${validEntries.length} suất hợp lệ & cộng dồn công nợ!`);
-      } else {
-        showToast(`Đã import ${validEntries.length} suất hợp lệ. Bỏ qua ${unknownNames.length} tên lạ!`);
-      }
+        showToast(`Đã import ${checkedValidList.length} người (${formatVND(finalBatchAmount)}) vào Công nợ, Chi tiết & Tổng hợp!`);
+      });
     }
 
     function switchQrModalTab(tab) {
@@ -2824,12 +3639,13 @@
 
     function openZaloImportModalFresh() {
       if (!hasAdmin()) return;
+      zaloImportCheckedMemberIds = new Set();
+      zaloImportUserTouchedChecks = false;
       setVal('zaloImportDateInput', getTodayIsoDateVN());
       setVal('zaloImportTextarea', '');
-      setHidden('zaloImportUnknownAlert', true);
-      setText('zaloImportUnknownList', '');
       analyzeZaloImportText();
       openModal('zaloImportModal');
+      setTimeout(() => $('zaloImportTextarea')?.focus(), 40);
     }
 
     function bindEvents() {
@@ -2965,17 +3781,26 @@
         const matched = typed ? getAdminSuggestionCatalog().find(d => normalizeForTokenMatch(d.name) === typed) : null;
         if (matched && Number(matched.price) >= 0) setVal('qdPrice', Number(matched.price));
       });
-      $('detailOrdersTableBody')?.addEventListener('click', e => { const btn = e.target.closest('.delete-detail-order-btn'); if (btn) deleteOrderedItem(btn.dataset.orderId); });
+      $('detailOrdersTableBody')?.addEventListener('click', e => {
+        const editBtn = e.target.closest('.edit-detail-order-btn');
+        if (editBtn) return handleEditDetailOrder(editBtn.dataset.orderId);
+        const delBtn = e.target.closest('.delete-detail-order-btn');
+        if (delBtn) return deleteOrderedItem(delBtn.dataset.orderId);
+      });
 
       $('btnOpenDebtListModal')?.addEventListener('click', openDebtListModal);
       $('btnCopyDebtModalList')?.addEventListener('click', () => {
-        const members = Array.isArray(cloudData.members) ? cloudData.members : [];
-        if (!members.length) return alert('Chưa có danh sách công nợ để copy!');
-        navigator.clipboard?.writeText(members.map(m => `${m.name} - ${formatVND(getMemberOrderStats(m).remainingDebt)}`).join('\n')).then(() => showToast('Đã copy danh sách công nợ!'));
+        const rows = (cloudData.members || []).filter(m => getMemberOrderStats(m).remainingDebt > 0);
+        if (!rows.length) return alert('Chưa có danh sách công nợ để copy!');
+        navigator.clipboard?.writeText(rows.map(m => `${m.name} - ${formatVND(getMemberOrderStats(m).remainingDebt)}`).join('\n')).then(() => showToast('Đã copy danh sách công nợ!'));
       });
-      $('filterOnlyDebt')?.addEventListener('change', renderDebtTable);
       $('debtTableBody')?.addEventListener('change', e => { const cb = e.target.closest('.debt-row-checkbox'); if (cb) cb.checked ? selectedDebtIds.add(cb.dataset.memberId) : selectedDebtIds.delete(cb.dataset.memberId); });
-      $('debtTableBody')?.addEventListener('click', e => { const btn = e.target.closest('.debt-receive-btn'); if (btn) openPaymentConfirmModal(btn.dataset.memberId); });
+      $('debtTableBody')?.addEventListener('click', e => {
+        const recBtn = e.target.closest('.debt-receive-btn');
+        if (recBtn) return openPaymentConfirmModal(recBtn.dataset.memberId);
+        const delBtn = e.target.closest('.debt-delete-btn');
+        if (delBtn) return deleteDebtRowDirectly(delBtn.dataset.memberId);
+      });
 
       $('paymentFilterMemberSelect')?.addEventListener('change', renderPaymentsTab);
       $('btnDeleteMemberLogs')?.addEventListener('click', () => { const name = $('paymentFilterMemberSelect')?.value; if (name && name !== 'ALL') deletePaymentLogsOnly(cloudData.paymentLogs.filter(l => l.memberName !== name)); });
@@ -3124,20 +3949,16 @@
         const btn = e.target.closest('.remove-edit-alias-btn');
         if (!btn) return;
         draftEditAliases.splice(Number(btn.dataset.aliasIdx), 1);
-        showFieldError('editAliasError', '');
         renderEditAliasList();
       });
       $('btnSaveMemberAliasesModal')?.addEventListener('click', saveMemberAliasesFromModal);
 
-      $('adminDisplayNameInput')?.addEventListener('input', e => applyRealtimeTitleCase(e.target));
       $('btnSaveAdminDisplayName')?.addEventListener('click', () => {
         if (!hasAdmin()) return;
-        const nextName = toTitleCase(($('adminDisplayNameInput')?.value || '').trim());
-        if (!nextName) return alert('Vui lòng nhập tên hiển thị của Admin!');
-        sessionState.adminDisplayName = nextName;
+        sessionState.adminDisplayName = cleanDisplayName($('adminDisplayNameInput')?.value) || 'Admin';
         savePersonalSession();
         renderUI();
-        showToast('Đã cập nhật tên hiển thị Admin!');
+        showToast('Đã lưu tên hiển thị Admin!');
       });
 
       $('adminChangePassForm')?.addEventListener('submit', async e => {
@@ -3145,95 +3966,94 @@
         if (!hasAdmin()) return;
         const oldP = ($('oldAdminPass')?.value || '').trim();
         const newP = ($('newAdminPass')?.value || '').trim();
-        const confP = ($('confirmAdminPass')?.value || '').trim();
-        const validPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
-        if (oldP !== validPass) return alert('Mật khẩu hiện tại không đúng!');
-        if (newP.length < 4 || newP !== confP) return alert('Mật khẩu mới tối thiểu 4 ký tự và phải khớp!');
+        const cfmP = ($('confirmAdminPass')?.value || '').trim();
+        const valid = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
+        if (oldP !== valid) return alert('Mật khẩu hiện tại không đúng!');
+        if (newP.length < 4) return alert('Mật khẩu mới tối thiểu 4 ký tự!');
+        if (newP !== cfmP) return alert('Xác nhận mật khẩu mới không khớp!');
         sessionState.adminPass = newP;
-        cloudData.adminConfig = { ...(cloudData.adminConfig || {}), password: newP };
-        e.target.reset();
-        saveLocalBackupSnapshot();
-        await writeCloudPath('adminConfig', cloudData.adminConfig);
-        await saveSecurePaymentConfig();
         savePersonalSession();
+        e.target.reset();
+        await writeCloudPath('adminConfig', { ...(cloudData.adminConfig || {}), password: newP });
         showToast('Đã cập nhật mật khẩu Admin!');
       });
 
-      $('confirmPaymentModal')?.addEventListener('click', e => { if (e.target.id === 'confirmPaymentModal') { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); } });
       $('btnClosePayModalTop')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
       $('btnCancelPayModal')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
       $('confirmPaymentForm')?.addEventListener('submit', submitConfirmPayment);
 
-      ['editMemberAliasesModal', 'debtListModal', 'kitchenSummaryModal', 'qrModal', 'zaloImportModal'].forEach(id => $(id)?.addEventListener('click', e => {
-        if (e.target.id === id) {
-          if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
-          else closeModal(id);
-        }
-      }));
-      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => {
-        const id = btn.dataset.closeModal;
-        if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
-        else closeModal(id);
-      }));
+      $('btnCopyKitchenSummary')?.addEventListener('click', () => {
+        if (!lastKitchenSummaryText) return alert('Chưa có món để copy!');
+        navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => showToast('Đã copy danh sách gửi nhà bếp!'));
+      });
 
-      $('btnCopyKitchenSummary')?.addEventListener('click', () => lastKitchenSummaryText ? navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => showToast('Đã copy danh sách gửi nhà bếp!')) : alert('Chưa có dữ liệu!'));
-      $('zaloImportTextarea')?.addEventListener('input', analyzeZaloImportText);
-      $('zaloImportDateInput')?.addEventListener('change', analyzeZaloImportText);
-      $('btnSubmitZaloImport')?.addEventListener('click', submitZaloImport);
-
-      $('qrTabBtn-bank')?.addEventListener('click', () => switchQrModalTab('bank'));
-      $('qrTabBtn-momo')?.addEventListener('click', () => switchQrModalTab('momo'));
+      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => $(id)?.addEventListener('input', updateVietQrPreview));
       $('qrMomoFileInput')?.addEventListener('change', e => {
-        const file = e.target?.files?.[0];
-        if (!hasAdmin() || !file) return;
+        const file = e.target.files?.[0];
+        if (!file || !hasAdmin()) return;
         const reader = new FileReader();
-        reader.onload = () => { if (typeof reader.result === 'string') { setVal('qrMomoImageInput', reader.result); updateVietQrPreview(); } };
+        reader.onload = ev => { setVal('qrMomoImageInput', String(ev.target?.result || '')); switchQrModalTab('momo'); updateVietQrPreview(); };
         reader.readAsDataURL(file);
       });
-      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => $(id)?.addEventListener(id === 'qrBankSelect' ? 'change' : 'input', updateVietQrPreview));
+      $('qrTabBtn-bank')?.addEventListener('click', () => switchQrModalTab('bank'));
+      $('qrTabBtn-momo')?.addEventListener('click', () => switchQrModalTab('momo'));
       $('btnSaveSecureVietQr')?.addEventListener('click', saveSecurePaymentConfig);
       $('btnSaveSecureMomo')?.addEventListener('click', saveSecurePaymentConfig);
-      $('btnConfirmQrMomoPayment')?.addEventListener('click', async () => {
-        const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
-        if (amount <= 0) return alert('Vui lòng nhập số tiền thanh toán lớn hơn 0đ!');
-        const noteText = ($('qrNoteInput')?.value || '').trim();
-        const rawPayer = isMemberLoggedIn()
-          ? sessionState.currentMember
-          : (noteText.replace(/^COM TRUA\s*/i, '').trim() || getActiveOrdererName() || cloudData.members[0]?.name || '');
-        const matched = findMemberByFlexibleName(rawPayer);
-        const payerName = matched ? matched.name : rawPayer;
-        if (!payerName) return alert('Không xác định được tên người thanh toán!');
-        const methodLabel = activeQrTab === 'momo' ? 'QR Ví MoMo' : 'VietQR Ngân hàng';
-        const fullNote = [methodLabel, noteText].filter(Boolean).join(' - ');
-        closeModal('qrModal');
-        await recordPaymentTransaction(payerName, amount, fullNote);
-        showToast(`Đã ghi nhận ${formatVND(amount)} (${methodLabel}) vào Lịch sử thanh toán & trừ nợ!`);
-      });
-      $('btnToggleRevealAccount')?.addEventListener('click', () => {
-        if (!hasAdmin()) return;
-        if ($('qrAccountInput')) $('qrAccountInput').type = $('qrAccountInput').type === 'password' ? 'text' : 'password';
-        if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = $('qrMomoPhoneInput').type === 'password' ? 'text' : 'password';
-      });
-      $('btnDownloadQrImage')?.addEventListener('click', async () => {
-        const url = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl;
-        if (!url) return alert('Chưa có mã QR để tải xuống!');
-        try {
-          const blob = await (await fetch(url)).blob();
-          const objUrl = URL.createObjectURL(blob);
-          const a = Object.assign(document.createElement('a'), { href: objUrl, download: `${activeQrTab === 'momo' ? 'MoMo_QR' : 'VietQR'}_${Date.now()}.png` });
-          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(objUrl);
-        } catch (e) { window.open(url, '_blank'); }
-      });
+      $('btnToggleRevealAccount')?.addEventListener('click', () => { if (hasAdmin() && $('qrAccountInput')) $('qrAccountInput').type = $('qrAccountInput').type === 'password' ? 'text' : 'password'; });
+      $('btnDownloadQrImage')?.addEventListener('click', () => { const url = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl; if (url) window.open(url, '_blank'); else alert('Chưa có mã QR!'); });
       $('btnCopyQrAccount')?.addEventListener('click', () => {
-        const val = activeQrTab === 'momo' ? ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim() : ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
-        if (!val) return alert('Chưa có thông tin để sao chép!');
-        navigator.clipboard?.writeText(val).then(() => showToast('Đã sao chép!'));
+        const txt = activeQrTab === 'momo' ? ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone) : ($('qrAccountInput')?.value || securePaymentVault.accountNo);
+        if (txt) navigator.clipboard?.writeText(txt).then(() => showToast('Đã sao chép!'));
       });
 
-      const onRouteChange = () => { detectAdminRoute(); if (!hasAnySession()) renderGateScreen(); };
-      window.addEventListener('hashchange', onRouteChange);
-      window.addEventListener('popstate', onRouteChange);
-      window.addEventListener('resize', () => { if (!$('debtListModal')?.classList.contains('hidden')) fitDebtListModalToViewport(); });
+      $('btnConfirmQrMomoPayment')?.addEventListener('click', async () => {
+        return runGuardedAction('confirmQrMomoPayment', 500, async () => {
+          const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
+          if (amount <= 0) return alert('Số tiền phải lớn hơn 0đ!');
+          const noteText = ($('qrNoteInput')?.value || '').trim();
+          const matchedMember = cloudData.members.find(m => normalizeText(noteText).includes(normalizeText(m.name)));
+          const payerName = matchedMember ? matchedMember.name : (getActiveOrdererName() || 'Khách');
+          const ok = await recordPaymentTransaction(payerName, amount, noteText || (activeQrTab === 'momo' ? 'Thanh toán qua MoMo' : 'Thanh toán qua VietQR'));
+          if (!ok) return;
+          closeModal('qrModal');
+          showToast(`Đã xác nhận thanh toán ${formatVND(amount)} cho ${payerName}!`);
+        });
+      });
+
+      $('zaloImportTextarea')?.addEventListener('input', () => analyzeZaloImportText());
+
+      $('zaloImportPreviewContainer')?.addEventListener('change', e => {
+        const cb = e.target.closest('.zalo-import-member-cb');
+        if (!cb) return;
+        zaloImportUserTouchedChecks = true;
+        const memberId = String(cb.dataset.importMemberId || '');
+        if (cb.checked) zaloImportCheckedMemberIds.add(memberId);
+        else zaloImportCheckedMemberIds.delete(memberId);
+        analyzeZaloImportText();
+      });
+
+      $('zaloImportSelectAllCb')?.addEventListener('change', e => {
+        zaloImportUserTouchedChecks = true;
+        const { groupedValidList } = analyzeZaloImportText();
+        if (e.target.checked) {
+          zaloImportCheckedMemberIds = new Set(groupedValidList.map(g => g.memberId));
+        } else {
+          zaloImportCheckedMemberIds = new Set();
+        }
+        analyzeZaloImportText();
+      });
+
+      $('btnSubmitZaloImport')?.addEventListener('click', submitZaloImport);
+
+      window.addEventListener('resize', () => {
+        if (!$('debtListModal')?.classList.contains('hidden')) fitDebtListModalToViewport();
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => {
+        const modalId = btn.dataset.closeModal;
+        if (modalId === 'editMemberAliasesModal') closeEditMemberAliasesModal();
+        else closeModal(modalId);
+      }));
     }
 
     async function bootApp() {
@@ -3241,12 +4061,11 @@
       loadPersonalSession();
       if (hasAdmin()) await loadSecurePaymentConfig();
       bindEvents();
-      initRealtimeDatabase();
-      if (hasAnySession()) switchMainTab(sessionState.currentView || 'menu', sessionState.adminSubTab);
       renderUI();
+      initRealtimeDatabase();
     }
 
-    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', bootApp) : bootApp();
+    bootApp();
   </script>
 </body>
 </html>
