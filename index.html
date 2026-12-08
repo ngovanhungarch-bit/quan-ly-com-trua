@@ -291,7 +291,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm sm:text-base font-bold text-slate-900">2. 🛒 Các món đã đặt</h3>
-                <p id="menuCol2FilterLabel" class="text-xs text-slate-500">Đang hiển thị tất cả món đã đặt hôm nay</p>
+                <p id="menuCol2FilterLabel" class="text-xs text-slate-500">Chỉ hiển thị các món đặt trực tiếp trên web</p>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" id="btnOpenKitchenModal" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs cursor-pointer">🍳 Tổng hợp gửi nhà bếp</button>
@@ -392,7 +392,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">✅ Lịch sử thanh toán</h3>
-            <p class="text-xs text-slate-500">Nhật ký lưu vết giao dịch. Xóa log chỉ xóa dòng hiển thị tại đây, không hoàn ngược vào Công nợ.</p>
+            <p class="text-xs text-slate-500">Nhật ký lưu vết giao dịch. Xóa chỉ xóa dòng hiển thị tại đây; Hoàn tác sẽ khôi phục lại công nợ tương ứng.</p>
             <p id="paymentReadonlyNotice" class="hidden text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1 inline-block mt-1">👁️ Chế độ chỉ xem (Read-only)</p>
           </div>
           <div id="paymentAdminControls" class="hidden flex flex-wrap items-center gap-2">
@@ -853,7 +853,7 @@
           </div>
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Import đơn từ Zalo</h3>
-            <p class="text-xs text-slate-500">Tự động cập nhật đồng thời vào Công nợ, Chi tiết (Ngày giờ, Tên, Món, Giá) và Tổng hợp</p>
+            <p class="text-xs text-slate-500">Cập nhật đồng thời vào Công nợ, Chi tiết & Tổng hợp (không hiển thị vào mục Các món đã đặt)</p>
           </div>
         </div>
         <button type="button" data-close-modal="zaloImportModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
@@ -1570,7 +1570,7 @@
       const upper = `${code} ${message}`.toUpperCase();
       if (upper.includes('PERMISSION_DENIED')) return `Bị chặn quyền PERMISSION_DENIED tại "${CLOUD_ROOT_PATH}". Vào Firebase Console → Realtime Database → Rules → đặt quyền ".read" / ".write" rồi Publish.`;
       if (upper.includes('TIMEOUT') || upper.includes('NO_RESPONSE')) return `Kết nối tới "${FIREBASE_CONFIG.databaseURL}" chưa phản hồi. Kiểm tra mạng/VPN hoặc bấm "Thử kết nối lại".`;
-      return `Ki tra kết nối mạng, URL Realtime Database ("${FIREBASE_CONFIG.databaseURL}") và tab Rules trên Firebase Console.`;
+      return `Kiểm tra kết nối mạng, URL Realtime Database ("${FIREBASE_CONFIG.databaseURL}") và tab Rules trên Firebase Console.`;
     }
 
     function updateFirebaseStatusUI(status, label, code = '', message = '') {
@@ -1677,6 +1677,7 @@
           id: String(o.id || uid('ord')),
           memberId: o.memberId ? String(o.memberId) : '',
           memberName: cleanMemberName,
+          source: o.source === 'zalo' ? 'zalo' : 'web',
           qty,
           price,
           total,
@@ -1768,6 +1769,7 @@
           ...o,
           id: String(o.id || uid('ord')),
           memberName: cleanName,
+          source: o.source === 'zalo' ? 'zalo' : 'web',
           qty,
           price,
           total
@@ -2210,10 +2212,11 @@
       setText('menuSelectedTotal', formatVND(amt));
       setText('menuSelectedCount', `(${qty} phần)`);
 
-      const list = cloudData.orders;
+      // Chỉ hiển thị các món đặt trực tiếp trên web (không hiển thị đơn import từ Zalo)
+      const list = (cloudData.orders || []).filter(o => o.source !== 'zalo');
       setText('menuCol2CountBadge', `${list.reduce((s, o) => s + (Number(o.qty) || 0), 0)} suất`);
       setHtml('menuCol2OrderedList', !list.length
-        ? '<div class="py-12 text-center text-xs sm:text-sm text-slate-500 bg-white rounded-xl border border-emerald-100">Chưa có món nào được đặt.</div>'
+        ? '<div class="py-12 text-center text-xs sm:text-sm text-slate-500 bg-white rounded-xl border border-emerald-100">Chưa có món nào được đặt trực tiếp trên web.</div>'
         : list.map(o => `<div class="bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(o.memberName)} <span class="text-emerald-700">×${o.qty}</span></div>
@@ -2261,6 +2264,7 @@
             id: uid('ord'),
             memberId: canonicalMemberId,
             memberName: canonicalOrdererName,
+            source: 'web',
             baseDishName: d.name,
             dishName: `${d.name} (${withRice ? 'Có cơm' : 'Không cơm'})`,
             withRice,
@@ -2350,9 +2354,9 @@
     function renderDebtTable() {
       setHtml('debtTableHead', `<tr class="bg-blue-50/90 border-b-2 border-blue-100 text-sm sm:text-base font-extrabold text-slate-900">
         <th class="py-3 px-4 w-[32%]">Tên người đặt</th>
-        <th class="py-3 px-4 w-[22%] text-center">Còn nợ</th>
-        <th class="py-3 px-4 w-[22%] text-center">Tổng tiền</th>
-        <th class="py-3 px-4 w-[24%] text-center">Thanh toán</th>
+        <th class="py-3 px-4 w-[20%] text-center">Còn nợ</th>
+        <th class="py-3 px-4 w-[20%] text-center">Tổng tiền</th>
+        <th class="py-3 px-4 w-[28%] text-center">Thanh toán</th>
       </tr>`);
 
       const rows = (cloudData.members || []).filter(m => getMemberOrderStats(m).remainingDebt > 0);
@@ -2374,6 +2378,7 @@
             <td class="py-3 px-4 text-center whitespace-nowrap">
               <div class="inline-flex items-center justify-center gap-1.5">
                 <button type="button" data-member-id="${m.id}" class="debt-receive-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Nhận</button>
+                <button type="button" data-member-id="${m.id}" class="debt-qr-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-pink-600 hover:bg-pink-700 text-white cursor-pointer">QR</button>
                 <button type="button" data-member-id="${m.id}" class="debt-delete-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
               </div>
             </td>
@@ -2417,13 +2422,17 @@
       let nextOrders = [...cloudData.orders];
       let nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, { ensureOrderersExist: true, extraMemberEntries: [finalName] });
       let paidOffCompletely = false;
+      let prevTotalPaid = 0;
+      let prevImportedDebt = 0;
+      let clearedOrdersSnapshot = [];
 
       nextMembers = nextMembers.map(m => {
         const isTargetMember = matched ? String(m.id) === String(matched.id) : getSortedTokensKey(m.name) === targetKey;
         if (!isTargetMember) return m;
-        const prevPaid = Math.max(0, Number(m.totalPaid) || 0);
-        const nextPaid = prevPaid + receivedAmount;
-        const totalOrdered = Math.max(0, Number(m.importedDebt) || 0) + nextOrders
+        prevTotalPaid = Math.max(0, Number(m.totalPaid) || 0);
+        prevImportedDebt = Math.max(0, Number(m.importedDebt) || 0);
+        const nextPaid = prevTotalPaid + receivedAmount;
+        const totalOrdered = prevImportedDebt + nextOrders
           .filter(o => {
             const om = findOrderMember(o, nextMembers);
             return om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name);
@@ -2433,6 +2442,12 @@
 
         if (nextDebt === 0) {
           paidOffCompletely = true;
+          clearedOrdersSnapshot = nextOrders
+            .filter(o => {
+              const om = findOrderMember(o, nextMembers);
+              return om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name);
+            })
+            .map(o => ({ ...o }));
           nextOrders = nextOrders.filter(o => {
             const om = findOrderMember(o, nextMembers);
             return !(om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name));
@@ -2455,8 +2470,10 @@
         };
       });
 
-      if (paidOffCompletely) {
-        selectedDebtIds.delete(matched?.id || pendingPaymentMemberId);
+      const targetMemberId = matched ? String(matched.id) : (pendingPaymentMemberId ? String(pendingPaymentMemberId) : '');
+      const wasSelectedInDebt = targetMemberId ? selectedDebtIds.has(targetMemberId) : false;
+      if (paidOffCompletely && targetMemberId) {
+        selectedDebtIds.delete(targetMemberId);
       }
 
       const settledDetail = dishSummaryList.length ? `Đã thanh toán đủ: ${dishSummaryList.join(', ')}` : 'Đã thanh toán đủ công nợ';
@@ -2467,13 +2484,20 @@
       const nextLogs = [
         {
           id: uid('pay'),
-          memberId: matched ? String(matched.id) : '',
+          memberId: targetMemberId,
           memberName: finalName,
           amount: receivedAmount,
           note: finalNote,
           confirmedBy: hasAdmin() ? (sessionState.adminDisplayName || 'Admin') : finalName,
           status: 'confirmed',
-          time: getNowTimeVN()
+          time: getNowTimeVN(),
+          undoMeta: {
+            paidOffCompletely,
+            prevTotalPaid,
+            prevImportedDebt,
+            clearedOrders: clearedOrdersSnapshot,
+            wasSelectedInDebt
+          }
         },
         ...cloudData.paymentLogs
       ];
@@ -2490,6 +2514,72 @@
         writeCloudPath('paymentLogs', nextLogs)
       ]);
       return true;
+    }
+
+    async function undoPaymentLog(logId) {
+      return runGuardedAction(`undoPay:${logId}`, 400, async () => {
+        if (!hasAdmin()) return;
+        const logEntry = cloudData.paymentLogs.find(l => String(l.id) === String(logId));
+        if (!logEntry) return;
+
+        const paidAmt = Math.max(0, Number(logEntry.amount) || 0);
+        const undoMeta = logEntry.undoMeta && typeof logEntry.undoMeta === 'object' ? logEntry.undoMeta : null;
+        const matched = findMemberByFlexibleName(logEntry.memberName, logEntry.memberId || '');
+        const targetName = cleanDisplayName(matched ? matched.name : logEntry.memberName);
+        const targetId = matched ? String(matched.id) : String(logEntry.memberId || '');
+        const targetKey = getSortedTokensKey(targetName);
+
+        let nextOrders = [...cloudData.orders];
+        if (undoMeta?.paidOffCompletely && Array.isArray(undoMeta.clearedOrders) && undoMeta.clearedOrders.length) {
+          const existingIds = new Set(nextOrders.map(o => String(o.id)));
+          undoMeta.clearedOrders.forEach(co => {
+            if (!co || !co.id || existingIds.has(String(co.id))) return;
+            nextOrders.push({ ...co });
+          });
+        }
+
+        let nextMembers = syncMembersAndDebtsLogically(cloudData.members, nextOrders, {
+          ensureOrderersExist: true,
+          extraMemberEntries: [{ id: targetId, name: targetName }]
+        });
+
+        nextMembers = nextMembers.map(m => {
+          const isTarget = (targetId && String(m.id) === targetId) || getSortedTokensKey(m.name) === targetKey;
+          if (!isTarget) return m;
+          if (undoMeta?.paidOffCompletely) {
+            return {
+              ...m,
+              importedDebt: Math.max(0, Number(undoMeta.prevImportedDebt) || 0),
+              totalPaid: Math.max(0, Number(undoMeta.prevTotalPaid) || 0)
+            };
+          }
+          const curPaid = Math.max(0, Number(m.totalPaid) || 0);
+          return {
+            ...m,
+            totalPaid: Math.max(0, curPaid - paidAmt)
+          };
+        });
+
+        nextMembers = syncMembersAndDebtsLogically(nextMembers, nextOrders, { ensureOrderersExist: false });
+        if (undoMeta?.wasSelectedInDebt && targetId) {
+          selectedDebtIds.add(targetId);
+        }
+
+        const nextLogs = cloudData.paymentLogs.filter(l => String(l.id) !== String(logId));
+
+        cloudData.orders = nextOrders;
+        cloudData.members = nextMembers;
+        cloudData.paymentLogs = nextLogs;
+        saveLocalBackupSnapshot();
+        renderUI();
+
+        await Promise.all([
+          writeCloudPath('orders', nextOrders),
+          writeCloudPath('members', nextMembers),
+          writeCloudPath('paymentLogs', nextLogs)
+        ]);
+        showToast(`Đã hoàn tác thanh toán ${formatVND(paidAmt)} của ${targetName}!`);
+      });
     }
 
     async function deleteDebtRowDirectly(memberId) {
@@ -2613,6 +2703,7 @@
             id: uid('ord'),
             memberId,
             memberName,
+            source: 'web',
             baseDishName,
             dishName,
             withRice: !isNoRice,
@@ -2703,9 +2794,9 @@
       setHtml('paymentHistoryHead', `<tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
         <th class="py-2.5 px-2.5 w-[22%]">Người thanh toán</th>
         <th class="py-2.5 px-2.5 w-[16%] text-center">Số tiền</th>
-        <th class="py-2.5 px-2.5 w-[26%]">Ghi chú</th>
+        <th class="py-2.5 px-2.5 w-[24%]">Ghi chú</th>
         <th class="py-2.5 px-2.5 w-[18%]">Thời gian</th>
-        ${canAdmin ? '<th class="py-2.5 px-2.5 w-[18%] text-center">Thao tác</th>' : ''}
+        ${canAdmin ? '<th class="py-2.5 px-2.5 w-[20%] text-center">Thao tác</th>' : ''}
       </tr>`);
 
       const cur = canAdmin ? ($('paymentFilterMemberSelect')?.value || 'ALL') : 'ALL';
@@ -2724,8 +2815,9 @@
             <td class="py-2.5 px-2.5 text-center font-extrabold text-emerald-700">${formatVND(l.amount)}</td>
             <td class="py-2.5 px-2.5 text-slate-700">${escapeHtml(String(l.note || '').trim() || '-')}</td>
             <td class="py-2.5 px-2.5 text-slate-600 text-xs sm:text-sm">${escapeHtml(normalizeDetailDateTime(l.time))}</td>
-            ${canAdmin ? `<td class="py-2.5 px-2.5 text-center"><div class="inline-flex items-center justify-center gap-1.5">
-              <button type="button" data-log-id="${l.id}" class="delete-payment-log-btn px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa log</button>
+            ${canAdmin ? `<td class="py-2.5 px-2.5 text-center whitespace-nowrap"><div class="inline-flex items-center justify-center gap-1.5">
+              <button type="button" data-log-id="${l.id}" class="delete-payment-log-btn px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
+              <button type="button" data-log-id="${l.id}" class="undo-payment-log-btn px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 cursor-pointer">Hoàn tác</button>
             </div></td>` : ''}
           </tr>`).join(''));
     }
@@ -3166,7 +3258,6 @@
 
       const inlineDateTime = extractInlineDateTimeFromLine(cleanLine);
 
-      // Kiểu 1: Dấu "|" -> chỉ trích xuất: Ngày giờ (nếu có), Tên người đặt, Tên món, SL, Giá tiền (bỏ qua cột ghi chú/trạng thái thừa)
       if (cleanLine.includes('|')) {
         const rawCols = cleanLine.split('|').map(c => c.trim());
         let cols = [...rawCols];
@@ -3216,7 +3307,6 @@
         };
       }
 
-      // Kiểu 2: Dấu "-" -> Tên người đặt - Tên món - Giá
       if (/\s+[-–—]\s+|\s*[-–—]+\s*/.test(cleanLine) && cleanLine.includes('-')) {
         const parts = cleanLine.split(/\s*[-–—]+\s*/).map(p => p.trim()).filter(Boolean);
         while (parts.length > 0 && isNoiseOrSttToken(parts[0])) {
@@ -3273,7 +3363,6 @@
         };
       }
 
-      // Kiểu 3: Rút gọn tự do
       let cleanedFree = cleanLine
         .replace(/^\s*(?:stt|#)?\s*\d{1,3}[.)]\s+/i, '')
         .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, '')
@@ -3470,7 +3559,6 @@
         const batchItems = [];
         const extraMemberEntries = [];
 
-        // Nếu hàng cuối có khai báo tổng tiền khác với tổng tính tự động trên 1 dòng duy nhất, cân chỉnh phần chênh lệch vào dòng cuối
         const totalDiff = (footerDeclaredTotal !== null && footerDeclaredTotal > 0 && footerDeclaredTotal !== calculatedSelectedTotal)
           ? (footerDeclaredTotal - calculatedSelectedTotal)
           : 0;
@@ -3487,11 +3575,11 @@
               ? normalizeDetailDateTime(it.inlineDateTime, selectedDateIso)
               : defaultCreatedAt;
 
-            // Chỉ lưu chuẩn các trường quy cách: Ngày giờ, Tên người đặt, Tên món (Loại suất), Số lượng, Giá tiền, Thành tiền
             nextOrders.push({
               id: uid('ord'),
               memberId: group.memberId,
               memberName: group.fullName,
+              source: 'zalo',
               baseDishName: it.baseDishName,
               dishName: it.dishName,
               withRice: it.withRice,
@@ -3798,6 +3886,11 @@
       $('debtTableBody')?.addEventListener('click', e => {
         const recBtn = e.target.closest('.debt-receive-btn');
         if (recBtn) return openPaymentConfirmModal(recBtn.dataset.memberId);
+        const qrBtn = e.target.closest('.debt-qr-btn');
+        if (qrBtn) {
+          const mem = cloudData.members.find(m => String(m.id) === String(qrBtn.dataset.memberId));
+          return openQrModal(mem ? mem.name : null);
+        }
         const delBtn = e.target.closest('.debt-delete-btn');
         if (delBtn) return deleteDebtRowDirectly(delBtn.dataset.memberId);
       });
@@ -3806,8 +3899,10 @@
       $('btnDeleteMemberLogs')?.addEventListener('click', () => { const name = $('paymentFilterMemberSelect')?.value; if (name && name !== 'ALL') deletePaymentLogsOnly(cloudData.paymentLogs.filter(l => l.memberName !== name)); });
       $('btnClearAllLogs')?.addEventListener('click', () => deletePaymentLogsOnly([]));
       $('paymentHistoryBody')?.addEventListener('click', e => {
-        const btn = e.target.closest('.delete-payment-log-btn');
-        if (btn) deletePaymentLogsOnly(cloudData.paymentLogs.filter(l => l.id !== btn.dataset.logId));
+        const undoBtn = e.target.closest('.undo-payment-log-btn');
+        if (undoBtn) return undoPaymentLog(undoBtn.dataset.logId);
+        const delBtn = e.target.closest('.delete-payment-log-btn');
+        if (delBtn) return deletePaymentLogsOnly(cloudData.paymentLogs.filter(l => l.id !== delBtn.dataset.logId));
       });
 
       $('viewPanel-admin')?.addEventListener('click', e => {
@@ -3852,33 +3947,31 @@
         const editBtn = e.target.closest('.edit-sample-dish-btn');
         if (editBtn) {
           const targetId = String(editBtn.dataset.sampleId);
-          const currentList = getAdminSuggestionCatalog();
-          const item = currentList.find(d => String(d.id) === targetId);
+          const item = getAdminSuggestionCatalog().find(d => String(d.id) === targetId);
           if (!item) return;
-          const newName = prompt('Sửa tên món ăn:', item.name);
-          if (newName === null) return;
-          const cleanName = newName.trim();
-          if (!cleanName) return alert('Tên món không được để trống!');
-          if (currentList.some(d => String(d.id) !== targetId && normalizeForTokenMatch(d.name) === normalizeForTokenMatch(cleanName))) {
-            return alert('Tên món mới bị trùng với món khác trong danh sách!');
-          }
-          const newPriceStr = prompt(`Sửa đơn giá (VNĐ) cho "${cleanName}":`, String(item.price));
-          if (newPriceStr === null) return;
-          const cleanPrice = Math.max(0, Number(String(newPriceStr).replace(/[.,]/g, '')) || 0);
-          const nextSamples = currentList.map(d => String(d.id) === targetId ? { ...d, name: cleanName, price: cleanPrice } : d);
+          const nextName = prompt('Sửa tên món gợi ý:', item.name);
+          if (nextName === null) return;
+          const cleanN = nextName.trim();
+          if (!cleanN) return alert('Tên món không được để trống!');
+          const nextPriceStr = prompt('Sửa đơn giá (VNĐ):', String(item.price));
+          if (nextPriceStr === null) return;
+          const nextPrice = Math.max(0, Number(nextPriceStr) || 0);
+          const nextSamples = getAdminSuggestionCatalog().map(d => String(d.id) === targetId ? { ...d, name: cleanN, price: nextPrice } : d);
           cloudData.sampleDishes = nextSamples;
           saveLocalBackupSnapshot();
           renderUI();
           await writeCloudPath('sampleDishes', nextSamples);
-          showToast(`Đã cập nhật "${cleanName}" (${formatVND(cleanPrice)})!`);
+          showToast('Đã cập nhật món gợi ý!');
         }
       });
 
       $('newMemberName')?.addEventListener('input', e => handleNewNameInput(e.target));
-      $('newMemberName')?.addEventListener('blur', e => handleNewNameInput(e.target));
       $('newCustomAlias')?.addEventListener('input', e => {
         applyRealtimeTitleCase(e.target);
         showFieldError('newMemberCustomAliasError', '');
+      });
+      $('btnAddCustomNewAlias')?.addEventListener('click', () => {
+        appendCustomAlias('newCustomAlias', 'newMemberCustomAliasError', draftNewAliases, null, renderNewChips);
       });
       $('newCustomAlias')?.addEventListener('keydown', e => {
         if (e.key === 'Enter') {
@@ -3886,42 +3979,77 @@
           appendCustomAlias('newCustomAlias', 'newMemberCustomAliasError', draftNewAliases, null, renderNewChips);
         }
       });
-      $('btnAddCustomNewAlias')?.addEventListener('click', () => appendCustomAlias('newCustomAlias', 'newMemberCustomAliasError', draftNewAliases, null, renderNewChips));
       $('newAliasChips')?.addEventListener('click', e => {
         const btn = e.target.closest('.remove-new-alias-btn');
         if (!btn) return;
-        draftNewAliases.splice(Number(btn.dataset.aliasIdx), 1);
-        renderNewChips();
+        const idx = Number(btn.dataset.aliasIdx);
+        if (Number.isInteger(idx) && idx >= 0 && idx < draftNewAliases.length) {
+          draftNewAliases.splice(idx, 1);
+          showFieldError('newMemberCustomAliasError', '');
+          renderNewChips();
+        }
       });
       $('adminAddMemberForm')?.addEventListener('submit', addMemberFromAdmin);
+
+      $('editMemberNameInput')?.addEventListener('input', e => handleEditNameInput(e.target));
+      $('editAliasInput')?.addEventListener('input', e => {
+        applyRealtimeTitleCase(e.target);
+        showFieldError('editAliasError', '');
+      });
+      $('btnAddAliasInEditModal')?.addEventListener('click', () => {
+        appendCustomAlias('editAliasInput', 'editAliasError', draftEditAliases, editingMemberId, renderEditAliasList);
+      });
+      $('editAliasInput')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          appendCustomAlias('editAliasInput', 'editAliasError', draftEditAliases, editingMemberId, renderEditAliasList);
+        }
+      });
+      $('editAliasListContainer')?.addEventListener('click', e => {
+        const btn = e.target.closest('.remove-edit-alias-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.aliasIdx);
+        if (Number.isInteger(idx) && idx >= 0 && idx < draftEditAliases.length) {
+          draftEditAliases.splice(idx, 1);
+          showFieldError('editAliasError', '');
+          renderEditAliasList();
+        }
+      });
+      $('btnSaveMemberAliasesModal')?.addEventListener('click', saveMemberAliasesFromModal);
 
       $('adminMembersManageList')?.addEventListener('change', async e => {
         if (!hasAdmin()) return;
         const loginCb = e.target.closest('.toggle-member-login-cb');
         if (loginCb) {
-          const nextMembers = cloudData.members.map(m => String(m.id) === String(loginCb.dataset.memberId) ? { ...m, canLogin: Boolean(loginCb.checked) } : { ...m });
+          const memberId = String(loginCb.dataset.memberId);
+          const nextMembers = cloudData.members.map(m => String(m.id) === memberId ? { ...m, canLogin: Boolean(loginCb.checked) } : m);
           cloudData.members = nextMembers;
           saveLocalBackupSnapshot();
           renderUI();
-          return writeCloudPath('members', nextMembers);
+          await writeCloudPath('members', nextMembers);
+          showToast('Đã cập nhật quyền đăng nhập!');
+          return;
         }
         const dishCb = e.target.closest('.toggle-member-dish-cb');
         if (dishCb) {
-          const nextMembers = cloudData.members.map(m => String(m.id) === String(dishCb.dataset.memberId) ? { ...m, canCreateDish: Boolean(dishCb.checked) } : { ...m });
+          const memberId = String(dishCb.dataset.memberId);
+          const nextMembers = cloudData.members.map(m => String(m.id) === memberId ? { ...m, canCreateDish: Boolean(dishCb.checked) } : m);
           cloudData.members = nextMembers;
           saveLocalBackupSnapshot();
           renderUI();
-          return writeCloudPath('members', nextMembers);
+          await writeCloudPath('members', nextMembers);
+          showToast('Đã cập nhật quyền tạo món!');
         }
       });
 
       $('adminMembersManageList')?.addEventListener('click', async e => {
+        if (!hasAdmin()) return;
         const editBtn = e.target.closest('.edit-member-name-btn');
         if (editBtn) return openEditMemberAliasesModal(editBtn.dataset.memberId);
         const remBtn = e.target.closest('.remove-member-btn');
-        if (remBtn && hasAdmin()) {
-          selectedDebtIds.delete(remBtn.dataset.memberId);
-          const nextMembers = cloudData.members.filter(m => String(m.id) !== String(remBtn.dataset.memberId));
+        if (remBtn) {
+          const targetId = String(remBtn.dataset.memberId);
+          const nextMembers = cloudData.members.filter(m => String(m.id) !== targetId);
           cloudData.members = nextMembers;
           saveLocalBackupSnapshot();
           renderUI();
@@ -3930,35 +4058,15 @@
         }
       });
 
-      $('editMemberNameInput')?.addEventListener('input', e => handleEditNameInput(e.target));
-      $('editMemberNameInput')?.addEventListener('blur', e => handleEditNameInput(e.target));
-      $('editAliasInput')?.addEventListener('input', e => {
-        applyRealtimeTitleCase(e.target);
-        showFieldError('editAliasError', '');
-      });
-      $('editAliasInput')?.addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          if (editingMemberId !== null) appendCustomAlias('editAliasInput', 'editAliasError', draftEditAliases, editingMemberId, renderEditAliasList);
-        }
-      });
-      $('btnAddAliasInEditModal')?.addEventListener('click', () => {
-        if (editingMemberId !== null) appendCustomAlias('editAliasInput', 'editAliasError', draftEditAliases, editingMemberId, renderEditAliasList);
-      });
-      $('editAliasListContainer')?.addEventListener('click', e => {
-        const btn = e.target.closest('.remove-edit-alias-btn');
-        if (!btn) return;
-        draftEditAliases.splice(Number(btn.dataset.aliasIdx), 1);
-        renderEditAliasList();
-      });
-      $('btnSaveMemberAliasesModal')?.addEventListener('click', saveMemberAliasesFromModal);
-
       $('btnSaveAdminDisplayName')?.addEventListener('click', () => {
         if (!hasAdmin()) return;
-        sessionState.adminDisplayName = cleanDisplayName($('adminDisplayNameInput')?.value) || 'Admin';
+        const cleanName = cleanDisplayName($('adminDisplayNameInput')?.value || 'Admin') || 'Admin';
+        sessionState.adminDisplayName = cleanName;
+        setVal('adminDisplayNameInput', cleanName);
         savePersonalSession();
-        renderUI();
-        showToast('Đã lưu tên hiển thị Admin!');
+        renderHeaderAndChrome();
+        renderMenuView();
+        showToast('Đã lưu tên hiển thị của Admin!');
       });
 
       $('adminChangePassForm')?.addEventListener('submit', async e => {
@@ -3966,67 +4074,84 @@
         if (!hasAdmin()) return;
         const oldP = ($('oldAdminPass')?.value || '').trim();
         const newP = ($('newAdminPass')?.value || '').trim();
-        const cfmP = ($('confirmAdminPass')?.value || '').trim();
-        const valid = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
-        if (oldP !== valid) return alert('Mật khẩu hiện tại không đúng!');
-        if (newP.length < 4) return alert('Mật khẩu mới tối thiểu 4 ký tự!');
-        if (newP !== cfmP) return alert('Xác nhận mật khẩu mới không khớp!');
+        const confP = ($('confirmAdminPass')?.value || '').trim();
+        const curP = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
+        if (oldP !== curP) return alert('Mật khẩu hiện tại không đúng!');
+        if (newP.length < 4) return alert('Mật khẩu mới phải từ 4 ký tự!');
+        if (newP !== confP) return alert('Xác nhận mật khẩu không khớp!');
         sessionState.adminPass = newP;
-        savePersonalSession();
+        cloudData.adminConfig = { ...(cloudData.adminConfig || {}), password: newP };
         e.target.reset();
-        await writeCloudPath('adminConfig', { ...(cloudData.adminConfig || {}), password: newP });
-        showToast('Đã cập nhật mật khẩu Admin!');
+        savePersonalSession();
+        saveLocalBackupSnapshot();
+        await writeCloudPath('adminConfig', cloudData.adminConfig);
+        showToast('Đã cập nhật mật khẩu Admin lên Firebase!');
       });
 
+      $('confirmPaymentForm')?.addEventListener('submit', submitConfirmPayment);
       $('btnClosePayModalTop')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
       $('btnCancelPayModal')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
-      $('confirmPaymentForm')?.addEventListener('submit', submitConfirmPayment);
+      $('btnCopyKitchenSummary')?.addEventListener('click', () => !lastKitchenSummaryText ? alert('Chưa có món nào để copy!') : navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => showToast('Đã copy danh sách gửi nhà bếp!')));
 
-      $('btnCopyKitchenSummary')?.addEventListener('click', () => {
-        if (!lastKitchenSummaryText) return alert('Chưa có món để copy!');
-        navigator.clipboard?.writeText(lastKitchenSummaryText).then(() => showToast('Đã copy danh sách gửi nhà bếp!'));
-      });
-
+      $('qrTabBtn-bank')?.addEventListener('click', () => { switchQrModalTab('bank'); updateVietQrPreview(); });
+      $('qrTabBtn-momo')?.addEventListener('click', () => { switchQrModalTab('momo'); updateVietQrPreview(); });
       ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => $(id)?.addEventListener('input', updateVietQrPreview));
       $('qrMomoFileInput')?.addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (!file || !hasAdmin()) return;
+        const f = e.target.files?.[0];
+        if (!f) return;
         const reader = new FileReader();
-        reader.onload = ev => { setVal('qrMomoImageInput', String(ev.target?.result || '')); switchQrModalTab('momo'); updateVietQrPreview(); };
-        reader.readAsDataURL(file);
+        reader.onload = ev => {
+          const dataUrl = String(ev.target?.result || '');
+          setVal('qrMomoImageInput', dataUrl);
+          securePaymentVault.momoQrImage = dataUrl;
+          updateVietQrPreview();
+        };
+        reader.readAsDataURL(f);
       });
-      $('qrTabBtn-bank')?.addEventListener('click', () => switchQrModalTab('bank'));
-      $('qrTabBtn-momo')?.addEventListener('click', () => switchQrModalTab('momo'));
       $('btnSaveSecureVietQr')?.addEventListener('click', saveSecurePaymentConfig);
       $('btnSaveSecureMomo')?.addEventListener('click', saveSecurePaymentConfig);
-      $('btnToggleRevealAccount')?.addEventListener('click', () => { if (hasAdmin() && $('qrAccountInput')) $('qrAccountInput').type = $('qrAccountInput').type === 'password' ? 'text' : 'password'; });
-      $('btnDownloadQrImage')?.addEventListener('click', () => { const url = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl; if (url) window.open(url, '_blank'); else alert('Chưa có mã QR!'); });
+      $('btnToggleRevealAccount')?.addEventListener('click', () => {
+        if ($('qrAccountInput')) $('qrAccountInput').type = $('qrAccountInput').type === 'password' ? 'text' : 'password';
+        if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = $('qrMomoPhoneInput').type === 'password' ? 'text' : 'password';
+      });
       $('btnCopyQrAccount')?.addEventListener('click', () => {
-        const txt = activeQrTab === 'momo' ? ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone) : ($('qrAccountInput')?.value || securePaymentVault.accountNo);
-        if (txt) navigator.clipboard?.writeText(txt).then(() => showToast('Đã sao chép!'));
+        const v = activeQrTab === 'momo' ? (($('qrMomoPhoneInput')?.value || '').trim() || securePaymentVault.momoPhone) : (($('qrAccountInput')?.value || '').trim() || securePaymentVault.accountNo);
+        if (!v) return alert(activeQrTab === 'momo' ? 'Chưa có SĐT MoMo!' : 'Chưa có số tài khoản!');
+        navigator.clipboard?.writeText(v).then(() => showToast(activeQrTab === 'momo' ? 'Đã sao chép SĐT MoMo!' : 'Đã sao chép số tài khoản!'));
       });
-
+      $('btnDownloadQrImage')?.addEventListener('click', () => {
+        const url = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl;
+        if (!url) return alert(activeQrTab === 'momo' ? 'Chưa có hình QR MoMo để tải!' : 'Chưa có mã QR ngân hàng để tải!');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = activeQrTab === 'momo' ? `QR-MoMo-${Date.now()}.png` : `VietQR-${($('qrBankSelect')?.value || 'MB')}.png`;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
       $('btnConfirmQrMomoPayment')?.addEventListener('click', async () => {
-        return runGuardedAction('confirmQrMomoPayment', 500, async () => {
-          const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
-          if (amount <= 0) return alert('Số tiền phải lớn hơn 0đ!');
-          const noteText = ($('qrNoteInput')?.value || '').trim();
-          const matchedMember = cloudData.members.find(m => normalizeText(noteText).includes(normalizeText(m.name)));
-          const payerName = matchedMember ? matchedMember.name : (getActiveOrdererName() || 'Khách');
-          const ok = await recordPaymentTransaction(payerName, amount, noteText || (activeQrTab === 'momo' ? 'Thanh toán qua MoMo' : 'Thanh toán qua VietQR'));
-          if (!ok) return;
+        const amt = Math.max(0, Number($('qrAmountInput')?.value) || 0);
+        const note = ($('qrNoteInput')?.value || '').trim();
+        const name = cleanDisplayName((note.replace(/^COM\s*TRUA\s*/i, '').trim()) || getActiveOrdererName() || (cloudData.members[0]?.name || 'Thành viên'));
+        if (amt <= 0) return alert('Số tiền thanh toán phải lớn hơn 0đ!');
+        const ok = await recordPaymentTransaction(name, amt, note || (activeQrTab === 'momo' ? 'Thanh toán QR Ví MoMo' : 'Thanh toán VietQR'));
+        if (ok) {
           closeModal('qrModal');
-          showToast(`Đã xác nhận thanh toán ${formatVND(amount)} cho ${payerName}!`);
-        });
+          showToast(`Đã ghi nhận thanh toán ${formatVND(amt)} của ${name} vào Lịch sử thanh toán!`);
+        }
       });
 
-      $('zaloImportTextarea')?.addEventListener('input', () => analyzeZaloImportText());
+      $('zaloImportTextarea')?.addEventListener('input', () => {
+        zaloImportUserTouchedChecks = false;
+        analyzeZaloImportText();
+      });
 
       $('zaloImportPreviewContainer')?.addEventListener('change', e => {
         const cb = e.target.closest('.zalo-import-member-cb');
         if (!cb) return;
         zaloImportUserTouchedChecks = true;
-        const memberId = String(cb.dataset.importMemberId || '');
+        const memberId = String(cb.dataset.importMemberId);
         if (cb.checked) zaloImportCheckedMemberIds.add(memberId);
         else zaloImportCheckedMemberIds.delete(memberId);
         analyzeZaloImportText();
@@ -4038,22 +4163,29 @@
         if (e.target.checked) {
           zaloImportCheckedMemberIds = new Set(groupedValidList.map(g => g.memberId));
         } else {
-          zaloImportCheckedMemberIds = new Set();
+          zaloImportCheckedMemberIds.clear();
         }
         analyzeZaloImportText();
       });
 
       $('btnSubmitZaloImport')?.addEventListener('click', submitZaloImport);
 
-      window.addEventListener('resize', () => {
-        if (!$('debtListModal')?.classList.contains('hidden')) fitDebtListModalToViewport();
-      });
-
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => {
         const modalId = btn.dataset.closeModal;
         if (modalId === 'editMemberAliasesModal') closeEditMemberAliasesModal();
         else closeModal(modalId);
       }));
+      ['editMemberAliasesModal', 'confirmPaymentModal', 'debtListModal', 'kitchenSummaryModal', 'qrModal', 'zaloImportModal'].forEach(id => $(id)?.addEventListener('click', e => {
+        if (e.target === $(id)) {
+          if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
+          else closeModal(id);
+        }
+      }));
+      window.addEventListener('resize', () => {
+        if ($('debtListModal') && !$('debtListModal').classList.contains('hidden')) {
+          fitDebtListModalToViewport();
+        }
+      });
     }
 
     async function bootApp() {
@@ -4062,6 +4194,7 @@
       if (hasAdmin()) await loadSecurePaymentConfig();
       bindEvents();
       renderUI();
+      switchMainTab(sessionState.currentView, sessionState.adminSubTab);
       initRealtimeDatabase();
     }
 
