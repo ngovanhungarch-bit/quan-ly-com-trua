@@ -1019,6 +1019,14 @@
     </div>
   </div>
 
+    <!-- KHUNG THÔNG BÁO NỔI "LƯU CẤU HÌNH" -->
+  <div id="saveConfigBanner" role="button" tabindex="0" title="Nhấn để tắt thông báo" class="hidden fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-slate-950/35 select-none cursor-pointer">
+    <div id="saveConfigBannerCard" class="px-8 py-5 rounded-2xl bg-emerald-800 text-white border-2 border-emerald-300 shadow-2xl text-center transform transition">
+      <div class="text-2xl sm:text-3xl font-extrabold tracking-wide">Lưu cấu hình</div>
+      <div class="mt-1 text-xs text-emerald-100/90 font-medium">Nhấn vào khung này để đóng thông báo</div>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[10000] bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-xl"></div>
 
   <script type="module">
@@ -2226,7 +2234,7 @@
       saveLocalBackupSnapshot();
       updateVietQrPreview();
       await writeCloudPath('paymentConfig', cloudData.paymentConfig);
-      closeModal('qrModal');
+      showSaveConfigBanner();
       showToast(`Đã lưu & đồng bộ ${channelLabel}!`);
     }
 
@@ -2337,6 +2345,18 @@
       savePersonalSession();
       switchMainTab('admin', 'members');
       renderUI();
+    }
+
+    function showSaveConfigBanner() {
+      const el = $('saveConfigBanner');
+      if (!el) return;
+      el.classList.remove('hidden');
+    }
+
+    function hideSaveConfigBanner() {
+      const el = $('saveConfigBanner');
+      if (!el) return;
+      el.classList.add('hidden');
     }
 
     const openModal = id => {
@@ -4248,15 +4268,45 @@
       const momoImg = $('momoQrImage');
       const momoPh = $('momoQrPlaceholder');
       const momoCap = $('momoQrCaption');
-      currentMomoQrUrl = momoImage || '';
-      if (currentMomoQrUrl) {
-        if (momoImg) {
-          momoImg.src = currentMomoQrUrl;
-          momoImg.classList.remove('hidden');
-        }
+      const cleanMomoPhone = String(momoPhone || '').replace(/[^0-9+]/g, '').trim();
+      const momoPayload = cleanMomoPhone
+        ? `https://nhantien.momo.vn/${encodeURIComponent(cleanMomoPhone)}${amount > 0 ? `?amount=${encodeURIComponent(String(amount))}${note ? `&note=${encodeURIComponent(note)}` : ''}` : (note ? `?note=${encodeURIComponent(note)}` : '')}`
+        : (momoOwner ? `MOMO:${momoOwner}` : '');
+      const generatedMomoQrUrl = momoPayload
+        ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data=${encodeURIComponent(momoPayload)}`
+        : '';
+      const fallbackMomoQrUrl = momoPayload
+        ? `https://quickchart.io/qr?size=260&margin=2&text=${encodeURIComponent(momoPayload)}`
+        : '';
+
+      currentMomoQrUrl = momoImage || generatedMomoQrUrl || '';
+      if (currentMomoQrUrl && momoImg) {
+        momoImg.dataset.fallbackUrl = (momoImage && generatedMomoQrUrl) ? generatedMomoQrUrl : fallbackMomoQrUrl;
+        momoImg.dataset.secondFallbackUrl = fallbackMomoQrUrl;
+        momoImg.onerror = () => {
+          const fb1 = momoImg.dataset.fallbackUrl || '';
+          const fb2 = momoImg.dataset.secondFallbackUrl || '';
+          if (fb1 && momoImg.getAttribute('src') !== fb1) {
+            currentMomoQrUrl = fb1;
+            momoImg.setAttribute('src', fb1);
+            return;
+          }
+          if (fb2 && momoImg.getAttribute('src') !== fb2) {
+            currentMomoQrUrl = fb2;
+            momoImg.setAttribute('src', fb2);
+            return;
+          }
+          currentMomoQrUrl = '';
+          momoImg.removeAttribute('src');
+          momoImg.classList.add('hidden');
+          if (momoPh) momoPh.classList.remove('hidden');
+        };
+        momoImg.src = currentMomoQrUrl;
+        momoImg.classList.remove('hidden');
         if (momoPh) momoPh.classList.add('hidden');
       } else {
         if (momoImg) {
+          momoImg.onerror = null;
           momoImg.removeAttribute('src');
           momoImg.classList.add('hidden');
         }
@@ -4879,17 +4929,41 @@
       });
       $('btnSubmitZaloImport')?.addEventListener('click', submitZaloImport);
 
+      $('saveConfigBanner')?.addEventListener('click', () => {
+        hideSaveConfigBanner();
+      });
+      $('saveConfigBanner')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          hideSaveConfigBanner();
+        }
+      });
+
+      // Ngăn bấm ra ngoài vùng tối đóng #qrModal (chỉ đóng khi bấm trực tiếp nút ✕)
+      $('qrModal')?.addEventListener('click', e => {
+        if (e.target === $('qrModal')) {
+          e.stopPropagation();
+        }
+      });
+
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => {
           const modalId = btn.getAttribute('data-close-modal');
           if (modalId === 'editMemberAliasesModal') closeEditMemberAliasesModal();
-          else if (modalId) closeModal(modalId);
+          else if (modalId) {
+            if (modalId === 'qrModal') hideSaveConfigBanner();
+            closeModal(modalId);
+          }
         });
       });
 
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-          ['editMemberAliasesModal', 'confirmPaymentModal', 'debtListModal', 'kitchenSummaryModal', 'qrModal', 'zaloImportModal'].forEach(id => {
+          if ($('saveConfigBanner') && !$('saveConfigBanner').classList.contains('hidden')) {
+            hideSaveConfigBanner();
+            return;
+          }
+          ['editMemberAliasesModal', 'confirmPaymentModal', 'debtListModal', 'kitchenSummaryModal', 'zaloImportModal'].forEach(id => {
             if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
             else closeModal(id);
           });
