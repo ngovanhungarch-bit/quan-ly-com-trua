@@ -383,9 +383,9 @@
 
         <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-7 bg-[#121D30] text-white rounded-2xl border border-[#22314A] p-4 sm:p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm sm:text-base font-bold">1. 🍽️ Thực đơn (<span id="menuDishTotalCount">0</span> món)</h3>
-              <span class="text-xs text-white/80">Mặc định: Có cơm</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold shrink-0">1. 🍽️ Thực đơn (<span id="menuDishTotalCount">0</span> món)</h3>
+              <span id="menuCurrentDateBadge" class="px-3 py-1 rounded-lg bg-[#059669] text-white text-xs sm:text-sm font-bold shadow-xs max-w-full truncate"></span>
             </div>
 
             <div id="menuCreateDishWrapper" class="hidden relative">
@@ -597,6 +597,7 @@
                   <input type="number" id="sampleDishPriceInput" value="40000" step="1000" min="0" placeholder="Đơn giá..." class="w-28 px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-bold text-emerald-700" />
                   <button type="button" id="btnAddSampleDish" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm món</button>
                 </div>
+                <p id="sampleDishDuplicateError" class="hidden text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2"></p>
                 <div id="adminSampleDishList" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/40"></div>
               </div>
             </div>
@@ -973,7 +974,7 @@
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-teal-600 flex items-center justify-center shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707-.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
             </svg>
           </div>
           <div>
@@ -1169,6 +1170,13 @@
         .replace(/đ/g, 'd');
     }
 
+    function normalizeSampleDishKey(str) {
+      return String(str || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLocaleLowerCase('vi');
+    }
+
     function toTitleCase(str) {
       return String(str || '').replace(/(\p{L}+)/gu, word => {
         const lower = word.toLocaleLowerCase('vi');
@@ -1200,6 +1208,22 @@
     }
 
     const getTodayVN = () => new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
+
+    function getMenuCurrentDateBadgeText(dateObj = new Date()) {
+      const parts = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        weekday: 'long',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }).formatToParts(dateObj);
+      const weekdayRaw = parts.find(p => p.type === 'weekday')?.value || '';
+      const day = parts.find(p => p.type === 'day')?.value || '01';
+      const month = parts.find(p => p.type === 'month')?.value || '01';
+      const year = parts.find(p => p.type === 'year')?.value || '2026';
+      const weekdayTitle = toTitleCase(weekdayRaw.trim());
+      return weekdayTitle ? `${weekdayTitle}, ${day}/${month}/${year}` : `Ngày ${day}/${month}/${year}`;
+    }
 
     function formatDateTimeHM_DMY(dateObj = new Date()) {
       const parts = new Intl.DateTimeFormat('en-GB', {
@@ -2462,8 +2486,8 @@
       const defaultPrice = Number(cloudData.priceRules?.normal) || 40000;
       (cloudData.sampleDishes || []).forEach(d => {
         const cleanName = String(d?.name || '').trim();
-        const key = normalizeForTokenMatch(cleanName);
-        if (cleanName && key) {
+        const key = normalizeSampleDishKey(cleanName);
+        if (cleanName && key && !map.has(key)) {
           map.set(key, {
             id: String(d.id || uid('sd')),
             name: cleanName,
@@ -2497,6 +2521,7 @@
       if (!canCreateDish) isSampleDropdownOpen = false;
       renderSampleDishScrollDropdown();
       setText('menuDishTotalCount', cloudData.menuItems.length);
+      setText('menuCurrentDateBadge', getMenuCurrentDateBadgeText(new Date()));
 
       const ordererName = getActiveOrdererName();
       const badgeEl = $('menuAutoOrdererBadge');
@@ -3593,6 +3618,18 @@
       return { cleanedDish: text, riceHint, inlineQty };
     }
 
+    function capitalizeFirstLetterDish(str) {
+      const s = String(str || '');
+      if (!s) return '';
+      const firstIdx = s.search(/\p{L}/u);
+      if (firstIdx === -1) return s;
+      return (
+        s.slice(0, firstIdx) +
+        s.charAt(firstIdx).toLocaleUpperCase('vi') +
+        s.slice(firstIdx + 1)
+      );
+    }
+
     function cleanDishNameForDisplay(rawDish) {
       const stripped = String(rawDish || '')
         .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, '')
@@ -4016,7 +4053,7 @@
 
       errorRows.forEach(err => {
         previewHtmlParts.push(`
-          <div class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 font-semibold leading-snug">
+          <div class="p-2 rounded-lg bg-amber-50/90 border border-amber-200 text-amber-900 font-semibold leading-snug">
             ${escapeHtml(err.message)}
           </div>
         `);
@@ -4028,238 +4065,211 @@
         setHtml('zaloImportPreviewContainer', previewHtmlParts.join(''));
       }
 
-      return { groupedValidList, checkedValidList, errorRows, footerDeclaredTotal, calculatedSelectedTotal };
+      return {
+        groupedValidList,
+        checkedValidList,
+        errorRows,
+        footerDeclaredTotal,
+        calculatedSelectedTotal
+      };
     }
 
     function openZaloImportModal() {
-      if (!hasAdmin()) return alert('Chỉ Admin mới có quyền Import đơn từ Zalo.');
+      if (!hasAdmin()) return;
+      zaloImportCheckedMemberIds = new Set();
+      zaloImportUserTouchedChecks = false;
       setVal('zaloImportDateInput', getTodayIsoDateVN());
       setVal('zaloImportTextarea', '');
       updateZaloImportPriceRuleHint();
-      zaloImportCheckedMemberIds = new Set();
-      zaloImportUserTouchedChecks = false;
       analyzeZaloImportText();
       openModal('zaloImportModal');
-      setTimeout(() => $('zaloImportTextarea')?.focus(), 40);
+      setTimeout(() => $('zaloImportTextarea')?.focus(), 50);
     }
 
     async function submitZaloImport() {
       return runGuardedAction('submitZaloImport', 600, async () => {
         if (!hasAdmin()) return;
-        const { checkedValidList, calculatedSelectedTotal } = analyzeZaloImportText();
-        if (!checkedValidList.length) return alert('Vui lòng chọn ít nhất 1 thành viên hợp lệ để Import.');
-
-        const isoDate = ($('zaloImportDateInput')?.value || '').trim() || getTodayIsoDateVN();
-        const createdAtLabel = normalizeDetailDateTime(`${getCurrentHM_VN()} ${formatIsoDateToVN(isoDate)}`, isoDate);
-        const rawText = ($('zaloImportTextarea')?.value || '').trim();
-        const importFingerprint = `${isoDate}::${checkedValidList.map(g => `${g.memberId}:${g.totalAmount}:${g.items.map(i => `${i.dishName}x${i.qty}@${i.unitPrice}`).join(',')}`).join('|')}`;
-
-        if (isDuplicateRecentAction(`zaloImport:${importFingerprint}`, 2500)) return;
-
-        const existingBatches = Array.isArray(cloudData.importBatches) ? cloudData.importBatches : [];
-        if (existingBatches.some(b => b && b.fingerprint === importFingerprint)) {
-          return alert('Đợt Import này đã được thực hiện trước đó (chống trùng lặp).');
+        const analysis = analyzeZaloImportText();
+        const selectedGroups = analysis.checkedValidList || [];
+        if (!selectedGroups.length) {
+          return alert('Vui lòng chọn ít nhất 1 thành viên hợp lệ để Import!');
         }
+
+        const importDate = ($('zaloImportDateInput')?.value || '').trim() || getTodayIsoDateVN();
+        const nowStr = getNowTimeVN();
 
         const nextOrders = [...cloudData.orders];
         const extraMemberEntries = [];
-        let importedItemCount = 0;
 
-        checkedValidList.forEach(group => {
+        selectedGroups.forEach(group => {
           extraMemberEntries.push({ id: group.memberId, name: group.fullName });
-          group.items.forEach(item => {
-            const qty = Math.max(1, Number(item.qty) || 1);
-            const price = Math.max(0, Number(item.unitPrice) || 0);
-            const lineTotal = qty * price;
-            importedItemCount += 1;
-            const itemCreatedAt = item.inlineDateTime
-              ? normalizeDetailDateTime(item.inlineDateTime, isoDate)
-              : createdAtLabel;
+          group.items.forEach(it => {
+            const lineTotal = (Number(it.qty) || 1) * (Number(it.unitPrice) || 0);
+            const normalizedTime = normalizeDetailDateTime(it.inlineDateTime || nowStr, importDate);
             nextOrders.push({
-              id: uid('ord_zalo'),
+              id: uid('ord'),
               memberId: group.memberId,
               memberName: group.fullName,
               source: 'zalo',
-              baseDishName: item.baseDishName,
-              dishName: item.dishName,
-              withRice: Boolean(item.withRice),
-              qty,
-              price,
+              baseDishName: it.baseDishName,
+              dishName: it.dishName,
+              withRice: it.withRice !== false,
+              qty: Number(it.qty) || 1,
+              price: Number(it.unitPrice) || 0,
               total: lineTotal,
-              importDate: isoDate,
-              createdAt: itemCreatedAt,
+              importDate,
+              createdAt: normalizedTime,
               received: false
             });
           });
         });
 
         const nextBatches = [
+          ...(cloudData.importBatches || []),
           {
             id: uid('imp'),
-            importDate: isoDate,
-            fingerprint: importFingerprint,
-            memberCount: checkedValidList.length,
-            itemCount: importedItemCount,
-            totalAmount: calculatedSelectedTotal,
-            sampleText: rawText.slice(0, 300),
-            createdAt: getNowTimeVN()
-          },
-          ...existingBatches
-        ].slice(0, 50);
+            importDate,
+            importedAt: nowStr,
+            peopleCount: selectedGroups.length,
+            totalAmount: analysis.calculatedSelectedTotal,
+            declaredTotal: analysis.footerDeclaredTotal
+          }
+        ];
 
         closeModal('zaloImportModal');
         await persistOrdersAndDebts(nextOrders, cloudData.members, extraMemberEntries, { importBatches: nextBatches });
-        showToast(`Đã import ${importedItemCount} suất cho ${checkedValidList.length} thành viên (${formatVND(calculatedSelectedTotal)})!`);
+        showToast(`Đã import ${selectedGroups.length} thành viên (${formatVND(analysis.calculatedSelectedTotal)}) vào Công nợ, Chi tiết & Tổng hợp!`);
       });
     }
 
-    function setQrPreviewTab(tab) {
+    function openQrModal(options = {}) {
+      const canAdmin = hasAdmin();
+      const targetAmount = options.amount !== undefined ? Math.max(0, Number(options.amount) || 0) : Math.max(0, Number(securePaymentVault.defaultAmount || $('qrAmountInput')?.value || 0));
+      const targetNote = options.note ? String(options.note).trim() : (securePaymentVault.defaultNote || 'COM TRUA');
+      isQrAccountRevealed = false;
+
+      if (options.channel === 'momo') {
+        activeQrTab = 'momo';
+      } else if (options.channel === 'bank') {
+        activeQrTab = 'bank';
+      }
+
+      setHidden('qrAdminConfigCol', !canAdmin);
+      const modalCard = $('qrModalCard');
+      const modalGrid = $('qrModalGrid');
+      const previewCol = $('qrPreviewCol');
+      if (modalCard && modalGrid && previewCol) {
+        if (!canAdmin) {
+          modalCard.classList.remove('max-w-3xl');
+          modalCard.classList.add('max-w-md');
+          modalGrid.classList.remove('md:grid-cols-12');
+          modalGrid.classList.add('grid-cols-1');
+          previewCol.classList.remove('md:col-span-6');
+        } else {
+          modalCard.classList.remove('max-w-md');
+          modalCard.classList.add('max-w-3xl');
+          modalGrid.classList.remove('grid-cols-1');
+          modalGrid.classList.add('md:grid-cols-12');
+          previewCol.classList.add('md:col-span-6');
+        }
+      }
+
+      if (canAdmin) {
+        setVal('qrBankSelect', securePaymentVault.bankCode || 'MB');
+        setVal('qrAccountInput', securePaymentVault.accountNo || '');
+        setVal('qrAccountNameInput', securePaymentVault.accountName || '');
+        setVal('qrNoteInput', targetNote);
+        setVal('qrMomoPhoneInput', securePaymentVault.momoPhone || '');
+        setVal('qrMomoOwnerInput', securePaymentVault.momoOwner || '');
+        setVal('qrMomoImageInput', securePaymentVault.momoQrImage || '');
+      }
+      setVal('qrAmountInput', targetAmount);
+      updateVietQrPreview(targetAmount, targetNote);
+      openModal('qrModal');
+    }
+
+    function switchQrChannelTab(tab) {
       activeQrTab = tab === 'momo' ? 'momo' : 'bank';
       const isBank = activeQrTab === 'bank';
       setHidden('qrBox-bank', !isBank);
       setHidden('qrBox-momo', isBank);
       if ($('qrTabBtn-bank') && $('qrTabBtn-momo')) {
-        $('qrTabBtn-bank').className = `qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${isBank ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-700 hover:bg-slate-100'}`;
+        $('qrTabBtn-bank').className = `qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${isBank ? 'bg-blue-600 text-white shadow-xs' : 'text-blue-700 hover:bg-blue-50'}`;
         $('qrTabBtn-momo').className = `qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${!isBank ? 'bg-pink-600 text-white shadow-xs' : 'text-pink-700 hover:bg-pink-50'}`;
       }
-      if ($('btnDownloadQrImage')) {
-        setText('btnDownloadQrImage', isBank ? '⬇️ Tải mã QR' : '⬇️ Tải QR MoMo');
-      }
-      if ($('btnCopyQrAccount')) {
-        setText('btnCopyQrAccount', isBank ? '📋 Sao chép số tài khoản' : '📋 Sao chép SĐT MoMo');
-      }
+      updateVietQrPreview();
     }
 
-    function updateVietQrPreview() {
+    function updateVietQrPreview(overrideAmount, overrideNote) {
       const canAdmin = hasAdmin();
-      setHidden('qrAdminConfigCol', !canAdmin);
-      setHidden('adminQrSaveGroup', !canAdmin);
-      setHidden('adminMomoSaveGroup', !canAdmin);
-      setHidden('qrConfirmPayGroup', false);
-      if ($('qrModalCard')) {
-        $('qrModalCard').className = `bg-white rounded-2xl shadow-2xl w-full p-5 sm:p-6 space-y-4 my-auto ${canAdmin ? 'max-w-3xl' : 'max-w-md'}`;
-      }
-      if ($('qrPreviewCol')) {
-        $('qrPreviewCol').className = canAdmin ? 'md:col-span-6 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col justify-between space-y-4' : 'col-span-full bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col justify-between space-y-4';
-      }
+      const bankCode = canAdmin ? (($('qrBankSelect')?.value || securePaymentVault.bankCode || 'MB').trim().toUpperCase()) : (securePaymentVault.bankCode || 'MB').toUpperCase();
+      const accountNo = canAdmin ? (($('qrAccountInput')?.value || '').trim()) : (securePaymentVault.accountNo || '').trim();
+      const accountName = canAdmin ? (($('qrAccountNameInput')?.value || '').trim().toUpperCase()) : (securePaymentVault.accountName || '').trim().toUpperCase();
+      const momoPhone = canAdmin ? (($('qrMomoPhoneInput')?.value || '').trim()) : (securePaymentVault.momoPhone || '').trim();
+      const momoOwner = canAdmin ? (($('qrMomoOwnerInput')?.value || '').trim()) : (securePaymentVault.momoOwner || '').trim();
+      const momoImage = canAdmin ? (($('qrMomoImageInput')?.value || '').trim()) : (securePaymentVault.momoQrImage || '').trim();
+      const amount = overrideAmount !== undefined ? Math.max(0, Number(overrideAmount) || 0) : Math.max(0, Number($('qrAmountInput')?.value) || 0);
+      const note = overrideNote !== undefined ? String(overrideNote).trim() : (($('qrNoteInput')?.value || securePaymentVault.defaultNote || 'COM TRUA').trim());
 
-      const bankCode = canAdmin ? (($('qrBankSelect')?.value || securePaymentVault.bankCode || 'MB').trim().toUpperCase()) : (securePaymentVault.bankCode || 'MB');
-      const accountNo = canAdmin ? (($('qrAccountInput')?.value ?? securePaymentVault.accountNo ?? '').trim()) : (securePaymentVault.accountNo || '');
-      const accountName = canAdmin ? (($('qrAccountNameInput')?.value ?? securePaymentVault.accountName ?? '').trim().toUpperCase()) : (securePaymentVault.accountName || '');
-      const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
-      const rawNote = ($('qrNoteInput')?.value ?? '').trim() || securePaymentVault.defaultNote || 'COM TRUA';
-      const note = rawNote.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ]+/g, ' ').trim().replace(/\s+/g, ' ') || 'COM TRUA';
+      const isBank = activeQrTab === 'bank';
+      setHidden('qrBox-bank', !isBank);
+      setHidden('qrBox-momo', isBank);
 
-      const momoPhone = canAdmin ? (($('qrMomoPhoneInput')?.value ?? securePaymentVault.momoPhone ?? '').trim()) : (securePaymentVault.momoPhone || '');
-      const momoOwner = canAdmin ? (($('qrMomoOwnerInput')?.value ?? securePaymentVault.momoOwner ?? '').trim()) : (securePaymentVault.momoOwner || '');
-      const momoQrImage = canAdmin ? (($('qrMomoImageInput')?.value ?? securePaymentVault.momoQrImage ?? '').trim()) : (securePaymentVault.momoQrImage || '');
-
-      setText('qrSummaryBank', accountNo ? bankCode : '--');
-      setText('qrSummaryAccount', isQrAccountRevealed ? (accountNo || 'Chưa cấu hình') : maskSecret(accountNo));
+      setText('qrSummaryBank', bankCode || '--');
+      setText('qrSummaryAccount', accountNo ? (isQrAccountRevealed ? accountNo : maskSecret(accountNo)) : 'Chưa cấu hình');
       setText('qrSummaryOwner', accountName || '--');
-      setText('qrSummaryMomo', momoPhone ? `${isQrAccountRevealed ? momoPhone : maskSecret(momoPhone)}${momoOwner ? ` (${momoOwner})` : ''}` : (momoOwner || 'Chưa cấu hình'));
+      setText('qrSummaryMomo', momoPhone ? (isQrAccountRevealed ? momoPhone : maskSecret(momoPhone)) : (momoImage ? 'Đã có ảnh QR' : 'Chưa cấu hình'));
       setText('qrSummaryAmount', formatVND(amount));
-      setText('qrSummaryNote', note);
-      if ($('btnToggleRevealAccount')) {
-        setText('btnToggleRevealAccount', isQrAccountRevealed ? '🙈' : '👁️');
-      }
+      setText('qrSummaryNote', note || '--');
 
       const img = $('vietQrImage');
       const ph = $('vietQrPlaceholder');
-      if (accountNo) {
-        const params = new URLSearchParams({ amount: String(amount), addInfo: note });
+      if (bankCode && accountNo) {
+        const params = new URLSearchParams();
+        if (amount > 0) params.set('amount', String(amount));
+        if (note) params.set('addInfo', note);
         if (accountName) params.set('accountName', accountName);
-        currentQrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bankCode)}-${encodeURIComponent(accountNo)}-compact2.png?${params.toString()}`;
-        if (img) { img.src = currentQrUrl; img.classList.remove('hidden'); }
+        const query = params.toString();
+        currentQrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bankCode)}-${encodeURIComponent(accountNo)}-compact2.png${query ? `?${query}` : ''}`;
+        if (img) {
+          img.src = currentQrUrl;
+          img.classList.remove('hidden');
+        }
         if (ph) ph.classList.add('hidden');
       } else {
         currentQrUrl = '';
-        if (img) { img.removeAttribute('src'); img.classList.add('hidden'); }
+        if (img) {
+          img.removeAttribute('src');
+          img.classList.add('hidden');
+        }
         if (ph) ph.classList.remove('hidden');
       }
 
       const momoImg = $('momoQrImage');
       const momoPh = $('momoQrPlaceholder');
       const momoCap = $('momoQrCaption');
-      currentMomoQrUrl = momoQrImage || '';
-      if (momoQrImage) {
-        if (momoImg) { momoImg.src = momoQrImage; momoImg.classList.remove('hidden'); }
+      currentMomoQrUrl = momoImage || '';
+      if (currentMomoQrUrl) {
+        if (momoImg) {
+          momoImg.src = currentMomoQrUrl;
+          momoImg.classList.remove('hidden');
+        }
         if (momoPh) momoPh.classList.add('hidden');
       } else {
-        if (momoImg) { momoImg.removeAttribute('src'); momoImg.classList.add('hidden'); }
+        if (momoImg) {
+          momoImg.removeAttribute('src');
+          momoImg.classList.add('hidden');
+        }
         if (momoPh) momoPh.classList.remove('hidden');
       }
-      const momoDisplayPhone = isQrAccountRevealed ? momoPhone : maskSecret(momoPhone);
       if (momoCap) {
-        momoCap.textContent = (momoPhone || momoOwner)
-          ? `MoMo: ${momoPhone ? momoDisplayPhone : ''}${momoPhone && momoOwner ? ' · ' : ''}${momoOwner || ''}`
-          : '';
+        const parts = [];
+        if (momoOwner) parts.push(momoOwner);
+        if (momoPhone) parts.push(isQrAccountRevealed ? momoPhone : maskSecret(momoPhone));
+        if (amount > 0) parts.push(formatVND(amount));
+        if (note) parts.push(note);
+        momoCap.textContent = parts.length ? parts.join(' · ') : '';
       }
-    }
-
-    function openQrModal(prefill = {}) {
-      isQrAccountRevealed = false;
-      if (hasAdmin()) {
-        setVal('qrBankSelect', securePaymentVault.bankCode || 'MB');
-        setVal('qrAccountInput', securePaymentVault.accountNo || '');
-        setVal('qrAccountNameInput', securePaymentVault.accountName || '');
-        setVal('qrMomoPhoneInput', securePaymentVault.momoPhone || '');
-        setVal('qrMomoOwnerInput', securePaymentVault.momoOwner || '');
-        setVal('qrMomoImageInput', securePaymentVault.momoQrImage || '');
-      }
-      let targetAmount = prefill.amount !== undefined ? Math.max(0, Number(prefill.amount) || 0) : 0;
-      let targetNote = prefill.note ? String(prefill.note).trim() : '';
-      let targetMemberName = prefill.memberName ? cleanDisplayName(prefill.memberName) : '';
-      if (!targetMemberName && isMemberLoggedIn()) {
-        targetMemberName = cleanDisplayName(sessionState.currentMember);
-      }
-      if (!targetAmount && targetMemberName) {
-        const matched = findMemberByFlexibleName(targetMemberName);
-        if (matched) targetAmount = getMemberOrderStats(matched).remainingDebt;
-      }
-      if (!targetAmount) targetAmount = Number(cloudData.priceRules?.normal) || 40000;
-      if (!targetNote) {
-        const baseNote = (securePaymentVault.defaultNote || 'COM TRUA').trim();
-        targetNote = targetMemberName ? `${baseNote} ${targetMemberName}` : baseNote;
-      }
-      setVal('qrAmountInput', targetAmount);
-      setVal('qrNoteInput', targetNote);
-      setQrPreviewTab(prefill.tab || 'bank');
-      updateVietQrPreview();
-      openModal('qrModal');
-    }
-
-    async function handleConfirmQrMomoPayment() {
-      return runGuardedAction('confirmQrMomoPayment', 600, async () => {
-        const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
-        if (amount <= 0) return alert('Số tiền thanh toán phải lớn hơn 0đ!');
-
-        const rawNote = ($('qrNoteInput')?.value || '').trim();
-        let payerName = '';
-
-        if (isMemberLoggedIn()) {
-          payerName = cleanDisplayName(sessionState.currentMember);
-        } else if (hasAdmin()) {
-          const matchedFromNote = (cloudData.members || []).find(m => {
-            const aliases = [m.name, ...getMemberAliases(m)];
-            return aliases.some(a => normalizeText(a) && normalizeText(rawNote).includes(normalizeText(a)));
-          });
-          payerName = matchedFromNote ? matchedFromNote.name : cleanDisplayName(sessionState.adminDisplayName || 'Admin');
-        }
-
-        if (!payerName) {
-          return alert('Vui lòng đăng nhập thành viên hoặc Admin để ghi nhận lịch sử thanh toán.');
-        }
-
-        const channelTag = activeQrTab === 'momo' ? 'QR MoMo' : 'VietQR';
-        const noteText = rawNote ? `${channelTag}: ${rawNote}` : channelTag;
-
-        closeModal('qrModal');
-        const ok = await recordPaymentTransaction(payerName, amount, noteText);
-        if (ok) {
-          showToast(`Đã xác nhận thanh toán ${formatVND(amount)} (${channelTag}) cho ${payerName}!`);
-        }
-      });
     }
 
     function renderUI() {
@@ -4267,110 +4277,116 @@
       renderGateScreen();
       if (!hasAnySession()) return;
       renderHeaderAndChrome();
-      renderNavActive();
-      const activeView = sessionState.currentView;
-      if (activeView === 'menu') renderMenuView();
-      else if (activeView === 'debt') renderDebtTable();
-      else if (activeView === 'membersList') renderMembersDirectory();
-      else if (activeView === 'summary') renderSummaryView();
-      else if (activeView === 'detail') renderDetailView();
-      else if (activeView === 'payments') renderPaymentsTab();
-      else if (activeView === 'admin') renderAdminView();
+      switchMainTab(sessionState.currentView);
     }
 
-    function bindAllEvents() {
-      $('gateTabBtn-admin')?.addEventListener('click', () => { gateActiveTab = 'admin'; clearGateLoginError(); clearGateAdminError(); renderGateScreen(); });
-      $('gateTabBtn-member')?.addEventListener('click', () => { gateActiveTab = 'member'; clearGateLoginError(); clearGateAdminError(); renderGateScreen(); });
-      $('btnEnableAdminMode')?.addEventListener('click', () => { isAdminRouteMode = true; gateActiveTab = 'admin'; clearGateLoginError(); clearGateAdminError(); renderGateScreen(); });
+    function bindEvents() {
+      $('btnRetryFirebase')?.addEventListener('click', () => { initRealtimeDatabase(); });
+
+      document.querySelectorAll('[data-gate-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          gateActiveTab = btn.getAttribute('data-gate-tab') || 'admin';
+          clearGateLoginError();
+          clearGateAdminError();
+          renderGateScreen();
+        });
+      });
+
+      $('btnEnableAdminMode')?.addEventListener('click', () => {
+        isAdminRouteMode = true;
+        gateActiveTab = 'admin';
+        clearGateLoginError();
+        clearGateAdminError();
+        renderGateScreen();
+      });
+
       $('gateMemberNameInput')?.addEventListener('input', e => applyRealtimeTitleCase(e.target));
       $('gateMemberForm')?.addEventListener('submit', submitGateMemberLogin);
       $('gateAdminForm')?.addEventListener('submit', submitGateAdminLogin);
-      $('btnToggleForgotGuide')?.addEventListener('click', () => $('gateForgotPasswordGuideBox')?.classList.toggle('hidden'));
-      $('btnRetryFirebase')?.addEventListener('click', () => { updateFirebaseStatusUI('connecting', '⏳ Đang kết nối'); initRealtimeDatabase(); });
+      $('gateRememberCheckbox')?.addEventListener('change', e => { sessionState.rememberMe = Boolean(e.target.checked); savePersonalSession(); });
+      $('gateAdminRememberCheckbox')?.addEventListener('change', e => { sessionState.rememberAdmin = Boolean(e.target.checked); savePersonalSession(); });
+      $('btnToggleForgotGuide')?.addEventListener('click', () => { const b = $('gateForgotPasswordGuideBox'); if (b) b.classList.toggle('hidden'); });
 
-      document.querySelectorAll('[data-nav-tab]').forEach(btn => btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-nav-tab'))));
-      document.querySelectorAll('[data-admin-subtab]').forEach(btn => btn.addEventListener('click', () => switchAdminSubTab(btn.getAttribute('data-admin-subtab'))));
       $('navMemberLogoutBtn')?.addEventListener('click', logoutSession);
-      $('btnAdminAuth')?.addEventListener('click', () => {
-        if (hasAdmin()) logoutSession();
-        else { isAdminRouteMode = true; gateActiveTab = 'admin'; logoutSession(); }
+      $('btnAdminAuth')?.addEventListener('click', logoutSession);
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-nav-tab');
+          if (tab) switchMainTab(tab);
+        });
       });
 
-      $('btnTopRefresh')?.addEventListener('click', forcePullLatestCloudState);
+      document.querySelectorAll('.admin-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const subTab = btn.getAttribute('data-admin-subtab');
+          if (subTab) switchAdminSubTab(subTab);
+        });
+      });
+
       $('btnTopImportZalo')?.addEventListener('click', openZaloImportModal);
       $('btnMenuImportZalo')?.addEventListener('click', openZaloImportModal);
+      $('btnTopRefresh')?.addEventListener('click', forcePullLatestCloudState);
       $('btnTopChangePass')?.addEventListener('click', () => switchMainTab('admin', 'password'));
-      $('btnToggleLockBook')?.addEventListener('click', async () => { if (hasAdmin()) { await writeCloudPath('isLocked', !cloudData.isLocked); showToast(!cloudData.isLocked ? 'Đã khóa sổ!' : 'Đã mở sổ!'); } });
-      $('btnTogglePublishMenu')?.addEventListener('click', async () => { if (hasAdmin()) { await writeCloudPath('menuPublished', !cloudData.menuPublished); showToast(!cloudData.menuPublished ? 'Đã đăng Menu!' : 'Đã ẩn Menu!'); } });
-      $('btnSendKitchen')?.addEventListener('click', async () => { if (hasAdmin()) { await writeCloudPath('kitchenStatus', 'sent'); showToast('Đã gửi bếp hôm nay!'); } });
-      $('btnResetKitchen')?.addEventListener('click', async () => { if (hasAdmin()) { await writeCloudPath('kitchenStatus', 'pending'); showToast('Đã hủy trạng thái gửi bếp!'); } });
-      $('btnOpenKitchenModal')?.addEventListener('click', openKitchenSummaryModal);
-      $('btnCopyKitchenSummary')?.addEventListener('click', async () => {
-        if (!lastKitchenSummaryText) return showToast('Chưa có món nào để copy!');
-        try { await navigator.clipboard.writeText(lastKitchenSummaryText); } catch (e) {}
-        showToast('Đã copy danh sách tổng hợp nhà bếp!');
+      $('btnToggleLockBook')?.addEventListener('click', async () => {
+        if (!hasAdmin()) return;
+        const nextLocked = !cloudData.isLocked;
+        cloudData.isLocked = nextLocked;
+        await writeCloudPath('isLocked', nextLocked);
+        showToast(nextLocked ? 'Đã khóa sổ đặt cơm!' : 'Đã mở sổ đặt cơm!');
       });
 
-      $('btnOpenQrHeader')?.addEventListener('click', () => openQrModal());
-      $('btnToggleRevealAccount')?.addEventListener('click', () => { isQrAccountRevealed = !isQrAccountRevealed; updateVietQrPreview(); });
-      $('qrTabBtn-bank')?.addEventListener('click', () => { setQrPreviewTab('bank'); updateVietQrPreview(); });
-      $('qrTabBtn-momo')?.addEventListener('click', () => { setQrPreviewTab('momo'); updateVietQrPreview(); });
-      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => {
-        $(id)?.addEventListener('input', updateVietQrPreview);
-        $(id)?.addEventListener('change', updateVietQrPreview);
+      $('btnTogglePublishMenu')?.addEventListener('click', async () => {
+        if (!hasAdmin()) return;
+        const nextPub = !cloudData.menuPublished;
+        cloudData.menuPublished = nextPub;
+        await writeCloudPath('menuPublished', nextPub);
+        showToast(nextPub ? 'Đã đăng Menu cho thành viên đặt!' : 'Đã ẩn Menu!');
       });
-      $('qrMomoFileInput')?.addEventListener('change', e => {
-        const file = e.target?.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = String(reader.result || '');
-          setVal('qrMomoImageInput', dataUrl);
-          updateVietQrPreview();
-          showToast('Đã tải ảnh QR MoMo!');
-        };
-        reader.readAsDataURL(file);
-      });
-      $('btnSaveSecureVietQr')?.addEventListener('click', () => saveSecurePaymentConfig('VietQR'));
-      $('btnSaveSecureMomo')?.addEventListener('click', () => saveSecurePaymentConfig('Ví MoMo'));
-      $('btnCopyQrAccount')?.addEventListener('click', async () => {
-        const isMomo = activeQrTab === 'momo';
-        const valToCopy = isMomo ? (securePaymentVault.momoPhone || '') : (securePaymentVault.accountNo || '');
-        if (!valToCopy) return showToast(isMomo ? 'Chưa có SĐT Ví MoMo!' : 'Chưa có số tài khoản!');
-        try { await navigator.clipboard.writeText(valToCopy); } catch (e) {}
-        showToast(isMomo ? 'Đã sao chép SĐT Ví MoMo!' : 'Đã sao chép số tài khoản!');
-      });
-      $('btnDownloadQrImage')?.addEventListener('click', async () => {
-        const isMomo = activeQrTab === 'momo';
-        const targetUrl = isMomo ? currentMomoQrUrl : currentQrUrl;
-        if (!targetUrl) return showToast(isMomo ? 'Chưa có ảnh QR MoMo để tải!' : 'Chưa có mã QR để tải!');
-        try {
-          const res = await fetch(targetUrl);
-          const blob = await res.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = blobUrl;
-          a.download = isMomo ? 'qr-momo-com-trua.png' : 'vietqr-com-trua.png';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-        } catch (e) {
-          window.open(targetUrl, '_blank', 'noopener');
-        }
-        showToast('Đang tải mã QR...');
-      });
-      $('btnConfirmQrMomoPayment')?.addEventListener('click', handleConfirmQrMomoPayment);
 
-      $('menuDishName')?.addEventListener('input', () => {
-        if (canCurrentMemberCreateDish()) {
-          isSampleDropdownOpen = true;
-          renderSampleDishScrollDropdown();
+      $('btnCopyMenuZalo')?.addEventListener('click', async () => {
+        if (!cloudData.menuItems.length) return alert('Chưa có món nào trên thực đơn!');
+        const txt = [`THỰC ĐƠN CƠM TRƯA (${getTodayVN()}):`, ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)].join('\n');
+        try { await navigator.clipboard.writeText(txt); } catch (e) {}
+        showToast('Đã copy thực đơn gửi Zalo!');
+      });
+
+      $('btnSendKitchen')?.addEventListener('click', async () => {
+        if (!hasAdmin()) return;
+        cloudData.kitchenStatus = 'sent';
+        await writeCloudPath('kitchenStatus', 'sent');
+        showToast('Đã cập nhật trạng thái: Đã gửi bếp hôm nay!');
+      });
+      $('btnResetKitchen')?.addEventListener('click', async () => {
+        if (!hasAdmin()) return;
+        cloudData.kitchenStatus = 'pending';
+        await writeCloudPath('kitchenStatus', 'pending');
+        showToast('Đã hủy trạng thái gửi bếp!');
+      });
+
+      $('menuDishName')?.addEventListener('input', e => {
+        const el = e.target;
+        if (el) {
+          const raw = el.value || '';
+          const formatted = capitalizeFirstLetterDish(raw);
+          if (formatted !== raw) {
+            const start = el.selectionStart;
+            const end = el.selectionEnd;
+            el.value = formatted;
+            try {
+              el.setSelectionRange(start ?? formatted.length, end ?? formatted.length);
+            } catch (err) {}
+          }
         }
+        isSampleDropdownOpen = true;
+        renderSampleDishScrollDropdown();
+      });
+      $('menuDishName')?.addEventListener('focus', () => {
+        isSampleDropdownOpen = true;
+        renderSampleDishScrollDropdown();
       });
       $('btnToggleSampleDropdown')?.addEventListener('click', e => {
         e.stopPropagation();
-        if (!canCurrentMemberCreateDish()) return;
         isSampleDropdownOpen = !isSampleDropdownOpen;
         renderSampleDishScrollDropdown();
       });
@@ -4379,6 +4395,15 @@
         isSampleDropdownOpen = false;
         renderSampleDishScrollDropdown();
       });
+      document.addEventListener('click', e => {
+        if (!isSampleDropdownOpen) return;
+        const wrap = $('menuCreateDishWrapper');
+        if (wrap && !wrap.contains(e.target)) {
+          isSampleDropdownOpen = false;
+          renderSampleDishScrollDropdown();
+        }
+      });
+
       $('sampleDishDropdownList')?.addEventListener('click', e => {
         const item = e.target.closest('.sample-dropdown-item');
         if (!item) return;
@@ -4387,24 +4412,45 @@
         isSampleDropdownOpen = false;
         renderSampleDishScrollDropdown();
       });
-      document.addEventListener('click', e => {
-        if (isSampleDropdownOpen && !e.target.closest('#menuCreateDishWrapper')) {
-          isSampleDropdownOpen = false;
-          renderSampleDishScrollDropdown();
-        }
-      });
 
       $('menuCreateDishForm')?.addEventListener('submit', async e => {
         e.preventDefault();
-        if (!canCurrentMemberCreateDish()) return alert('Bạn chưa được cấp quyền tạo món.');
-        const name = cleanDishNameForDisplay($('menuDishName')?.value);
-        const price = Number($('menuDishPrice')?.value) || Number(cloudData.priceRules?.normal) || 40000;
+        if (!canCurrentMemberCreateDish()) return alert('Bạn chưa được cấp quyền tạo món!');
+        const rawDishName = capitalizeFirstLetterDish(($('menuDishName')?.value || '')).trim();
+        const name = capitalizeFirstLetterDish(cleanDishNameForDisplay(rawDishName) || rawDishName);
+        const price = Math.max(0, Number($('menuDishPrice')?.value) || Number(cloudData.priceRules?.normal) || 40000);
         if (!name) return;
-        const nextMenu = [...cloudData.menuItems, { id: uid('m'), name, price }];
+        const nextMenuItems = [...cloudData.menuItems, { id: uid('m'), name, price }];
+        cloudData.menuItems = nextMenuItems;
         setVal('menuDishName', '');
         isSampleDropdownOpen = false;
-        await writeCloudPath('menuItems', nextMenu);
-        showToast('Đã tạo món mới!');
+        renderSampleDishScrollDropdown();
+        await writeCloudPath('menuItems', nextMenuItems);
+        showToast(`Đã thêm "${name}" vào thực đơn!`);
+      });
+
+      $('menuCol1DishList')?.addEventListener('click', async e => {
+        const delBtn = e.target.closest('.delete-menu-dish-btn');
+        if (delBtn) {
+          if (!canCurrentMemberCreateDish()) return;
+          const id = delBtn.getAttribute('data-dish-id');
+          if (!id) return;
+          delete draftSelection[id];
+          const nextMenuItems = cloudData.menuItems.filter(m => m.id !== id);
+          cloudData.menuItems = nextMenuItems;
+          await writeCloudPath('menuItems', nextMenuItems);
+          showToast('Đã xóa món khỏi thực đơn!');
+          return;
+        }
+        const btn = e.target.closest('.draft-step-btn');
+        if (!btn) return;
+        const id = btn.getAttribute('data-dish-id');
+        const step = Number(btn.getAttribute('data-step')) || 0;
+        const cur = getDraftEntry(id);
+        const nextQty = Math.max(0, cur.qty + step);
+        if (nextQty <= 0) delete draftSelection[id];
+        else draftSelection[id] = { qty: nextQty, withRice: cur.withRice };
+        renderMenuView();
       });
 
       $('menuCol1DishList')?.addEventListener('change', e => {
@@ -4412,100 +4458,97 @@
         if (cb) {
           const id = cb.getAttribute('data-dish-id');
           const cur = getDraftEntry(id);
-          draftSelection[id] = { qty: cb.checked ? Math.max(1, cur.qty) : 0, withRice: cur.withRice };
+          if (cb.checked) draftSelection[id] = { qty: Math.max(1, cur.qty), withRice: cur.withRice };
+          else delete draftSelection[id];
           renderMenuView();
           return;
         }
-        const radio = e.target.closest('.draft-rice-radio');
-        if (radio) {
-          const id = radio.getAttribute('data-dish-id');
+        const rad = e.target.closest('.draft-rice-radio');
+        if (rad) {
+          const id = rad.getAttribute('data-dish-id');
+          const withRice = rad.getAttribute('data-with-rice') === '1';
           const cur = getDraftEntry(id);
-          const withRice = radio.getAttribute('data-with-rice') === '1';
-          draftSelection[id] = { qty: cur.qty > 0 ? cur.qty : 1, withRice };
+          draftSelection[id] = { qty: Math.max(1, cur.qty), withRice };
           renderMenuView();
-        }
-      });
-
-      $('menuCol1DishList')?.addEventListener('click', async e => {
-        const stepBtn = e.target.closest('.draft-step-btn');
-        if (stepBtn) {
-          const id = stepBtn.getAttribute('data-dish-id');
-          const step = Number(stepBtn.getAttribute('data-step')) || 0;
-          const cur = getDraftEntry(id);
-          draftSelection[id] = { qty: Math.max(0, cur.qty + step), withRice: cur.withRice };
-          renderMenuView();
-          return;
-        }
-        const delDishBtn = e.target.closest('.delete-menu-dish-btn');
-        if (delDishBtn) {
-          if (!canCurrentMemberCreateDish()) return alert('Bạn chưa được cấp quyền xóa món.');
-          const dishId = delDishBtn.getAttribute('data-dish-id');
-          if (!dishId) return;
-          delete draftSelection[dishId];
-          const nextMenu = cloudData.menuItems.filter(m => m.id !== dishId);
-          await writeCloudPath('menuItems', nextMenu);
-          showToast('Đã xóa món khỏi thực đơn!');
         }
       });
 
       $('btnCancelMenuSel')?.addEventListener('click', () => { draftSelection = {}; renderMenuView(); });
       $('btnApplyMenuSel')?.addEventListener('click', applyMenuSelection);
-      $('menuCol2OrderedList')?.addEventListener('click', e => { const btn = e.target.closest('.delete-ordered-item-btn'); if (btn) deleteOrderedItem(btn.getAttribute('data-order-id')); });
-      $('btnCopyMenuZalo')?.addEventListener('click', async () => {
-        const lines = ['THỰC ĐƠN CƠM TRƯA (' + getTodayVN() + '):', ...cloudData.menuItems.map((m, i) => `${i + 1}. ${m.name} - ${formatVND(m.price)}`)];
-        try { await navigator.clipboard.writeText(lines.join('\n')); } catch (e) {}
-        showToast('Đã copy thực đơn Zalo!');
+      $('btnOpenKitchenModal')?.addEventListener('click', openKitchenSummaryModal);
+      $('btnCopyKitchenSummary')?.addEventListener('click', async () => {
+        if (!lastKitchenSummaryText) return alert('Chưa có dữ liệu gửi nhà bếp để copy!');
+        try { await navigator.clipboard.writeText(lastKitchenSummaryText); } catch (e) {}
+        showToast('Đã copy danh sách gửi nhà bếp!');
+      });
+
+      $('menuCol2OrderedList')?.addEventListener('click', e => {
+        const btn = e.target.closest('.delete-ordered-item-btn');
+        if (btn) deleteOrderedItem(btn.getAttribute('data-order-id'));
       });
 
       $('quickAddOrderForm')?.addEventListener('submit', handleQuickAddOrder);
       $('detailOrdersTableBody')?.addEventListener('click', e => {
         const editBtn = e.target.closest('.edit-detail-order-btn');
-        if (editBtn) return handleEditDetailOrder(editBtn.getAttribute('data-order-id'));
+        if (editBtn) {
+          handleEditDetailOrder(editBtn.getAttribute('data-order-id'));
+          return;
+        }
         const delBtn = e.target.closest('.delete-detail-order-btn');
-        if (delBtn) return deleteOrderedItem(delBtn.getAttribute('data-order-id'));
+        if (delBtn) deleteOrderedItem(delBtn.getAttribute('data-order-id'));
       });
 
       $('btnOpenDebtListModal')?.addEventListener('click', openDebtListModal);
-      $('btnCopyDebtModalList')?.addEventListener('click', async () => {
-        const rows = (cloudData.members || []).filter(m => getMemberOrderStats(m).remainingDebt > 0);
-        if (!rows.length) return showToast('Không có công nợ để copy!');
-        const txt = ['DANH SÁCH CÔNG NỢ (' + getTodayVN() + '):', ...rows.map(m => `- ${m.name}: ${formatVND(getMemberOrderStats(m).remainingDebt)}`)].join('\n');
-        try { await navigator.clipboard.writeText(txt); } catch (e) {}
-        showToast('Đã copy danh sách công nợ!');
-      });
       window.addEventListener('resize', () => {
         if ($('debtListModal') && !$('debtListModal').classList.contains('hidden')) {
           fitDebtListModalToViewport();
         }
       });
+      $('btnCopyDebtModalList')?.addEventListener('click', async () => {
+        const rows = (cloudData.members || []).filter(m => getMemberOrderStats(m).remainingDebt > 0);
+        if (!rows.length) return alert('Không có thành viên nào đang nợ!');
+        const txt = rows.map(m => `${m.name}: ${formatVND(getMemberOrderStats(m).remainingDebt)}`).join('\n');
+        try { await navigator.clipboard.writeText(txt); } catch (e) {}
+        showToast('Đã copy danh sách công nợ!');
+      });
 
       $('debtTableBody')?.addEventListener('change', e => {
         const cb = e.target.closest('.debt-row-checkbox');
         if (!cb) return;
-        const id = cb.getAttribute('data-member-id');
-        if (cb.checked) selectedDebtIds.add(id);
-        else selectedDebtIds.delete(id);
+        const memberId = cb.getAttribute('data-member-id');
+        if (!memberId) return;
+        if (cb.checked) selectedDebtIds.add(memberId);
+        else selectedDebtIds.delete(memberId);
       });
-      $('debtTableBody')?.addEventListener('click', e => {
-        const rec = e.target.closest('.debt-receive-btn');
-        if (rec) {
+
+      $('debtTableBody')?.addEventListener('click', async e => {
+        const recBtn = e.target.closest('.debt-receive-btn');
+        if (recBtn) {
           if (!hasAdmin()) return;
-          return openPaymentConfirmModal(rec.getAttribute('data-member-id'));
+          openPaymentConfirmModal(recBtn.getAttribute('data-member-id'));
+          return;
         }
-        const del = e.target.closest('.debt-delete-btn');
-        if (del) {
+        const qrBtn = e.target.closest('.debt-qr-btn');
+        if (qrBtn) {
+          const mem = cloudData.members.find(m => m.id === qrBtn.getAttribute('data-member-id'));
+          if (!mem) return;
+          const debt = getMemberOrderStats(mem).remainingDebt;
+          openQrModal({ amount: debt, note: `COM TRUA ${normalizeText(mem.name).toUpperCase()}` });
+          return;
+        }
+        const delBtn = e.target.closest('.debt-delete-btn');
+        if (delBtn) {
           if (!hasAdmin()) return;
-          return deleteDebtRowDirectly(del.getAttribute('data-member-id'));
-        }
-        const qr = e.target.closest('.debt-qr-btn');
-        if (qr) {
-          const mem = cloudData.members.find(m => m.id === qr.getAttribute('data-member-id'));
-          if (mem) openQrModal({ amount: getMemberOrderStats(mem).remainingDebt, note: `${securePaymentVault.defaultNote || 'COM TRUA'} ${mem.name}`, memberName: mem.name, tab: 'bank' });
+          await deleteDebtRowDirectly(delBtn.getAttribute('data-member-id'));
         }
       });
 
-      $('payNoteModeDefault')?.addEventListener('change', () => setPayNoteModeUI('default'));
-      $('payNoteModeCustom')?.addEventListener('change', () => setPayNoteModeUI('custom'));
+      $('payNoteModeDefault')?.addEventListener('change', () => {
+        if ($('payNoteModeDefault')?.checked) setPayNoteModeUI('default');
+      });
+      $('payNoteModeCustom')?.addEventListener('change', () => {
+        if ($('payNoteModeCustom')?.checked) setPayNoteModeUI('custom');
+      });
       $('btnClosePayModalTop')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
       $('btnCancelPayModal')?.addEventListener('click', () => { pendingPaymentMemberId = null; closeModal('confirmPaymentModal'); });
       $('confirmPaymentForm')?.addEventListener('submit', submitConfirmPayment);
@@ -4513,113 +4556,161 @@
       $('paymentFilterMemberSelect')?.addEventListener('change', renderPaymentsTab);
       $('paymentHistoryBody')?.addEventListener('click', async e => {
         if (!hasAdmin()) return;
-        const undoBtn = e.target.closest('.undo-payment-log-btn');
-        if (undoBtn) return undoPaymentLog(undoBtn.getAttribute('data-log-id'));
         const delBtn = e.target.closest('.delete-payment-log-btn');
         if (delBtn) {
-          const logId = delBtn.getAttribute('data-log-id');
-          await deletePaymentLogsOnly(cloudData.paymentLogs.filter(l => l.id !== logId));
+          const id = delBtn.getAttribute('data-log-id');
+          await deletePaymentLogsOnly(cloudData.paymentLogs.filter(l => l.id !== id));
+          return;
+        }
+        const undoBtn = e.target.closest('.undo-payment-log-btn');
+        if (undoBtn) {
+          const id = undoBtn.getAttribute('data-log-id');
+          await undoPaymentLog(id);
         }
       });
       $('btnDeleteMemberLogs')?.addEventListener('click', async () => {
         if (!hasAdmin()) return;
-        const cur = $('paymentFilterMemberSelect')?.value;
-        if (!cur || cur === 'ALL') return alert('Vui lòng chọn 1 thành viên cụ thể trong ô lọc!');
-        await deletePaymentLogsOnly(cloudData.paymentLogs.filter(l => l.memberName !== cur));
+        const sel = $('paymentFilterMemberSelect')?.value;
+        if (!sel || sel === 'ALL') return alert('Vui lòng chọn 1 thành viên cụ thể trước khi xóa log!');
+        await deletePaymentLogsOnly(cloudData.paymentLogs.filter(l => l.memberName !== sel));
       });
-      $('btnClearAllLogs')?.addEventListener('click', async () => { if (hasAdmin()) await deletePaymentLogsOnly([]); });
+      $('btnClearAllLogs')?.addEventListener('click', async () => {
+        if (!hasAdmin()) return;
+        await deletePaymentLogsOnly([]);
+      });
 
       $('btnSavePriceRules')?.addEventListener('click', savePriceRules);
+
       $('sampleDishPriceInput')?.addEventListener('input', e => {
-        e.target.dataset.userEdited = e.target.value.trim() ? '1' : '';
+        e.target.dataset.userEdited = '1';
       });
       $('btnAddSampleDish')?.addEventListener('click', async () => {
         if (!hasAdmin()) return;
-        const name = cleanDishNameForDisplay($('sampleDishNameInput')?.value);
+        setMessageBox('sampleDishDuplicateError', '');
+        const nameInputEl = $('sampleDishNameInput');
+        const rawDishName = (nameInputEl?.value || '').trim();
+        const normalizedRawKey = normalizeSampleDishKey(rawDishName);
+        const dishName = cleanDishNameForDisplay(rawDishName) || rawDishName;
         const price = Math.max(0, Number($('sampleDishPriceInput')?.value) || Number(cloudData.priceRules?.normal) || 40000);
-        if (!name) return alert('Vui lòng nhập tên món ăn gợi ý!');
-        const existingIdx = (cloudData.sampleDishes || []).findIndex(d => normalizeForTokenMatch(d.name) === normalizeForTokenMatch(name));
-        const nextSamples = [...(cloudData.sampleDishes || [])];
-        if (existingIdx >= 0) {
-          nextSamples[existingIdx] = { ...nextSamples[existingIdx], name, price };
-        } else {
-          nextSamples.push({ id: uid('sd'), name, price });
+        if (!rawDishName || !dishName) return alert('Vui lòng nhập tên món ăn gợi ý!');
+
+        const existingItems = getAdminSuggestionCatalog();
+        const duplicateItem = existingItems.find(d =>
+          normalizeSampleDishKey(d.name) === normalizedRawKey || normalizeSampleDishKey(d.name) === normalizeSampleDishKey(dishName)
+        );
+        if (duplicateItem) {
+          const shownName = rawDishName.replace(/\s+/g, ' ');
+          setMessageBox(
+            'sampleDishDuplicateError',
+            `⚠️ Món "${shownName}" đã có sẵn trong danh sách món mẫu, không cần tạo thêm! (Hiện có: "${duplicateItem.name}" · ${formatVND(duplicateItem.price)})`
+          );
+          if (nameInputEl) {
+            nameInputEl.focus();
+            try { nameInputEl.select(); } catch (e) {}
+          }
+          return;
         }
-        setVal('sampleDishNameInput', '');
-        if ($('sampleDishPriceInput')) delete $('sampleDishPriceInput').dataset.userEdited;
-        setVal('sampleDishPriceInput', Number(cloudData.priceRules?.normal) || 40000);
+
+        const nextSamples = [...existingItems, { id: uid('sd'), name: dishName, price }];
         cloudData.sampleDishes = nextSamples;
-        saveLocalBackupSnapshot();
-        renderUI();
+        setVal('sampleDishNameInput', '');
+        if ($('sampleDishPriceInput')) {
+          delete $('sampleDishPriceInput').dataset.userEdited;
+          setVal('sampleDishPriceInput', cloudData.priceRules?.normal ?? 40000);
+        }
+        renderSampleDishesAdminList();
+        renderSampleDishScrollDropdown();
         await writeCloudPath('sampleDishes', nextSamples);
-        showToast(`Đã lưu món gợi ý "${name}" (${formatVND(price)})!`);
+        showToast(`Đã thêm món gợi ý "${dishName}" (${formatVND(price)})!`);
       });
+
       $('adminSampleDishList')?.addEventListener('click', async e => {
         if (!hasAdmin()) return;
         const editBtn = e.target.closest('.edit-sample-dish-btn');
         if (editBtn) {
           const sampleId = editBtn.getAttribute('data-sample-id');
-          const cur = (cloudData.sampleDishes || []).find(d => String(d.id) === String(sampleId));
-          if (!cur) return;
-          const nextNameRaw = prompt('Sửa tên món gợi ý:', cur.name);
+          const curList = getAdminSuggestionCatalog();
+          const target = curList.find(d => String(d.id) === String(sampleId));
+          if (!target) return;
+          setMessageBox('sampleDishDuplicateError', '');
+          const nextNameRaw = prompt('Sửa tên món ăn gợi ý:', target.name);
           if (nextNameRaw === null) return;
-          const nextName = cleanDishNameForDisplay(nextNameRaw);
-          if (!nextName) return alert('Tên món không được để trống!');
-          const nextPriceRaw = prompt('Sửa đơn giá (VNĐ):', String(cur.price || Number(cloudData.priceRules?.normal) || 40000));
+          const cleanNextName = cleanDishNameForDisplay(nextNameRaw) || String(nextNameRaw).trim();
+          if (!cleanNextName) return alert('Tên món không được để trống!');
+
+          const nextPriceRaw = prompt(`Sửa đơn giá (VNĐ) cho "${cleanNextName}":`, String(target.price));
           if (nextPriceRaw === null) return;
-          const nextPrice = parseFlexiblePriceToken(nextPriceRaw, null);
-          if (nextPrice === null || nextPrice < 0) return alert('Đơn giá không hợp lệ!');
-          const nextSamples = (cloudData.sampleDishes || []).map(d => String(d.id) === String(sampleId)
-            ? { ...d, name: nextName, price: nextPrice }
+          const parsedPrice = parseFlexiblePriceToken(nextPriceRaw, null);
+          if (parsedPrice === null || parsedPrice < 0) return alert('Đơn giá không hợp lệ!');
+
+          const nextKey = normalizeSampleDishKey(cleanNextName);
+          const conflict = curList.find(d => String(d.id) !== String(sampleId) && normalizeSampleDishKey(d.name) === nextKey);
+          if (conflict) {
+            setMessageBox('sampleDishDuplicateError', `⚠️ Món "${cleanNextName}" đã trùng với món khác trong danh sách gợi ý.`);
+            return;
+          }
+
+          const nextSamples = curList.map(d => String(d.id) === String(sampleId)
+            ? { ...d, name: cleanNextName, price: parsedPrice }
             : d);
           cloudData.sampleDishes = nextSamples;
-          saveLocalBackupSnapshot();
-          renderUI();
+          renderSampleDishesAdminList();
+          renderSampleDishScrollDropdown();
           await writeCloudPath('sampleDishes', nextSamples);
-          showToast('Đã cập nhật món gợi ý!');
+          showToast(`Đã cập nhật món gợi ý "${cleanNextName}" (${formatVND(parsedPrice)})!`);
           return;
         }
+
         const delBtn = e.target.closest('.remove-sample-dish-btn');
         if (delBtn) {
-          const sampleId = delBtn.getAttribute('data-sample-id');
-          const nextSamples = (cloudData.sampleDishes || []).filter(d => String(d.id) !== String(sampleId));
+          const id = delBtn.getAttribute('data-sample-id');
+          setMessageBox('sampleDishDuplicateError', '');
+          const nextSamples = getAdminSuggestionCatalog().filter(d => String(d.id) !== String(id));
           cloudData.sampleDishes = nextSamples;
-          saveLocalBackupSnapshot();
-          renderUI();
+          renderSampleDishesAdminList();
+          renderSampleDishScrollDropdown();
           await writeCloudPath('sampleDishes', nextSamples);
-          showToast('Đã xóa món gợi ý!');
+          showToast('Đã xóa món khỏi danh sách gợi ý!');
         }
       });
 
       $('newMemberName')?.addEventListener('input', e => handleNewNameInput(e.target));
-      $('newCustomAlias')?.addEventListener('input', e => {
-        applyRealtimeTitleCase(e.target);
-        showFieldError('newMemberCustomAliasError', '');
+      $('newCustomAlias')?.addEventListener('input', e => applyRealtimeTitleCase(e.target));
+      $('newCustomAlias')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          appendCustomAlias('newCustomAlias', 'newMemberCustomAliasError', draftNewAliases, null, renderNewChips);
+        }
       });
       $('btnAddCustomNewAlias')?.addEventListener('click', () => appendCustomAlias('newCustomAlias', 'newMemberCustomAliasError', draftNewAliases, null, renderNewChips));
       $('newAliasChips')?.addEventListener('click', e => {
-        const btn = e.target.closest('.remove-new-alias-btn');
-        if (!btn) return;
-        const idx = Number(btn.getAttribute('data-alias-idx'));
+        const rmBtn = e.target.closest('.remove-new-alias-btn');
+        if (!rmBtn) return;
+        const idx = Number(rmBtn.getAttribute('data-alias-idx'));
         if (idx >= 0 && idx < draftNewAliases.length) {
           draftNewAliases.splice(idx, 1);
+          showFieldError('newMemberCustomAliasError', '');
           renderNewChips();
         }
       });
       $('adminAddMemberForm')?.addEventListener('submit', addMemberFromAdmin);
 
       $('editMemberNameInput')?.addEventListener('input', e => handleEditNameInput(e.target));
-      $('editAliasInput')?.addEventListener('input', e => {
-        applyRealtimeTitleCase(e.target);
-        showFieldError('editAliasError', '');
+      $('editAliasInput')?.addEventListener('input', e => applyRealtimeTitleCase(e.target));
+      $('editAliasInput')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          appendCustomAlias('editAliasInput', 'editAliasError', draftEditAliases, editingMemberId, renderEditAliasList);
+        }
       });
       $('btnAddAliasInEditModal')?.addEventListener('click', () => appendCustomAlias('editAliasInput', 'editAliasError', draftEditAliases, editingMemberId, renderEditAliasList));
       $('editAliasListContainer')?.addEventListener('click', e => {
-        const btn = e.target.closest('.remove-edit-alias-btn');
-        if (!btn) return;
-        const idx = Number(btn.getAttribute('data-alias-idx'));
+        const rmBtn = e.target.closest('.remove-edit-alias-btn');
+        if (!rmBtn) return;
+        const idx = Number(rmBtn.getAttribute('data-alias-idx'));
         if (idx >= 0 && idx < draftEditAliases.length) {
           draftEditAliases.splice(idx, 1);
+          showFieldError('editAliasError', '');
           renderEditAliasList();
         }
       });
@@ -4636,7 +4727,7 @@
           saveLocalBackupSnapshot();
           renderUI();
           await writeCloudPath('members', nextMembers);
-          showToast(checked ? 'Đã bật quyền đăng nhập!' : 'Đã tắt quyền đăng nhập!');
+          showToast('Đã cập nhật quyền đăng nhập!');
           return;
         }
         const dishCb = e.target.closest('.toggle-member-dish-cb');
@@ -4648,116 +4739,169 @@
           saveLocalBackupSnapshot();
           renderUI();
           await writeCloudPath('members', nextMembers);
-          showToast(checked ? 'Đã cấp quyền tạo món!' : 'Đã thu hồi quyền tạo món!');
+          showToast('Đã cập nhật quyền tạo món!');
         }
       });
 
       $('adminMembersManageList')?.addEventListener('click', async e => {
         if (!hasAdmin()) return;
         const editBtn = e.target.closest('.edit-member-name-btn');
-        if (editBtn) return openEditMemberAliasesModal(editBtn.getAttribute('data-member-id'));
+        if (editBtn) {
+          openEditMemberAliasesModal(editBtn.getAttribute('data-member-id'));
+          return;
+        }
         const delBtn = e.target.closest('.remove-member-btn');
         if (delBtn) {
-          const memberId = delBtn.getAttribute('data-member-id');
-          const mem = cloudData.members.find(m => String(m.id) === String(memberId));
+          const id = delBtn.getAttribute('data-member-id');
+          const mem = cloudData.members.find(m => String(m.id) === String(id));
           if (!mem) return;
-          const nextOrders = cloudData.orders.filter(o => {
-            const om = findOrderMember(o, cloudData.members);
-            return om ? String(om.id) !== String(memberId) : getSortedTokensKey(o.memberName) !== getSortedTokensKey(mem.name);
-          });
-          const rawMembers = cloudData.members.filter(m => String(m.id) !== String(memberId));
-          selectedDebtIds.delete(memberId);
-          await persistOrdersAndDebts(nextOrders, rawMembers);
+          const nextMembers = cloudData.members.filter(m => String(m.id) !== String(id));
+          selectedDebtIds.delete(id);
+          cloudData.members = nextMembers;
+          saveLocalBackupSnapshot();
+          renderUI();
+          await writeCloudPath('members', nextMembers);
           showToast(`Đã xóa thành viên "${mem.name}"!`);
         }
       });
 
       $('btnSaveAdminDisplayName')?.addEventListener('click', () => {
         if (!hasAdmin()) return;
-        const cleanName = cleanDisplayName($('adminDisplayNameInput')?.value) || 'Admin';
-        sessionState.adminDisplayName = cleanName;
-        setVal('adminDisplayNameInput', cleanName);
+        const name = cleanDisplayName($('adminDisplayNameInput')?.value) || 'Admin';
+        sessionState.adminDisplayName = name;
         savePersonalSession();
-        renderHeaderAndChrome();
-        if (sessionState.currentView === 'menu') renderMenuView();
-        showToast(`Đã lưu tên hiển thị Admin: "${cleanName}"!`);
+        renderUI();
+        showToast(`Đã lưu tên hiển thị Admin: "${name}"!`);
       });
 
       $('adminChangePassForm')?.addEventListener('submit', async e => {
         e.preventDefault();
         if (!hasAdmin()) return;
-        const curPass = ($('oldAdminPass')?.value || '').trim();
-        const newPass = ($('newAdminPass')?.value || '').trim();
-        const confirmPass = ($('confirmAdminPass')?.value || '').trim();
-        const validPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
-        if (curPass !== validPass) return alert('Mật khẩu hiện tại không đúng!');
-        if (newPass.length < 4) return alert('Mật khẩu mới phải có ít nhất 4 ký tự!');
-        if (newPass !== confirmPass) return alert('Xác nhận mật khẩu mới không khớp!');
-        sessionState.adminPass = newPass;
-        cloudData.adminConfig = { ...(cloudData.adminConfig || {}), password: newPass };
+        const oldP = ($('oldAdminPass')?.value || '').trim();
+        const newP = ($('newAdminPass')?.value || '').trim();
+        const confP = ($('confirmAdminPass')?.value || '').trim();
+        const currentStoredPass = String(cloudData.adminConfig?.password || sessionState.adminPass || DEFAULT_ADMIN_PASS).trim();
+        if (oldP !== currentStoredPass) return alert('Mật khẩu hiện tại không đúng!');
+        if (newP.length < 4) return alert('Mật khẩu mới phải từ 4 ký tự!');
+        if (newP !== confP) return alert('Xác nhận mật khẩu mới không khớp!');
+        const nextAdminConfig = { ...(cloudData.adminConfig || {}), password: newP };
+        sessionState.adminPass = newP;
+        cloudData.adminConfig = nextAdminConfig;
         e.target.reset();
-        await writeCloudPath('adminConfig', cloudData.adminConfig);
-        showToast('Đã cập nhật mật khẩu Admin lên Firebase!');
+        await writeCloudPath('adminConfig', nextAdminConfig);
+        showToast('Đã đổi mật khẩu Admin thành công!');
+      });
+
+      $('btnOpenQrHeader')?.addEventListener('click', () => openQrModal());
+      document.querySelectorAll('.qr-mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchQrChannelTab(btn.getAttribute('data-qr-tab') || 'bank');
+        });
+      });
+      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => {
+        $(id)?.addEventListener('input', () => updateVietQrPreview());
+        $(id)?.addEventListener('change', () => updateVietQrPreview());
+      });
+      $('qrMomoFileInput')?.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          setVal('qrMomoImageInput', String(reader.result || ''));
+          activeQrTab = 'momo';
+          updateVietQrPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+      $('btnToggleRevealAccount')?.addEventListener('click', () => {
+        isQrAccountRevealed = !isQrAccountRevealed;
+        updateVietQrPreview();
+      });
+      $('btnSaveSecureVietQr')?.addEventListener('click', () => saveSecurePaymentConfig('VietQR'));
+      $('btnSaveSecureMomo')?.addEventListener('click', () => saveSecurePaymentConfig('Ví MoMo'));
+      $('btnDownloadQrImage')?.addEventListener('click', () => {
+        const activeUrl = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl;
+        if (!activeUrl) return alert(activeQrTab === 'momo' ? 'Chưa có ảnh QR Ví MoMo để tải!' : 'Vui lòng nhập Ngân hàng và Số tài khoản trước!');
+        const a = document.createElement('a');
+        a.href = activeUrl;
+        a.download = activeQrTab === 'momo' ? 'qr-momo.png' : 'vietqr-com-trua.png';
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Đang tải ảnh mã QR...');
+      });
+      $('btnCopyQrAccount')?.addEventListener('click', async () => {
+        const isMomo = activeQrTab === 'momo';
+        const valToCopy = isMomo
+          ? (($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim())
+          : (($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim());
+        if (!valToCopy) return alert(isMomo ? 'Chưa có SĐT Ví MoMo để sao chép!' : 'Chưa có số tài khoản để sao chép!');
+        try { await navigator.clipboard.writeText(valToCopy); } catch (e) {}
+        showToast(isMomo ? `Đã sao chép SĐT MoMo: ${valToCopy}` : `Đã sao chép STK: ${valToCopy}`);
+      });
+
+      $('btnConfirmQrMomoPayment')?.addEventListener('click', async () => {
+        const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
+        if (amount <= 0) return alert('Số tiền thanh toán phải lớn hơn 0đ!');
+        const noteRaw = (($('qrNoteInput')?.value || '').trim());
+        const channelLabel = activeQrTab === 'momo' ? 'MoMo' : 'VietQR';
+        const payerName = isMemberLoggedIn() ? sessionState.currentMember : (hasAdmin() ? (sessionState.adminDisplayName || 'Admin') : '');
+        if (!payerName) return alert('Không xác định được người thanh toán!');
+        const ok = await recordPaymentTransaction(payerName, amount, noteRaw || '-');
+        if (!ok) return;
+        closeModal('qrModal');
+        showToast(`Đã ghi nhận thanh toán ${formatVND(amount)} qua ${channelLabel} vào Lịch sử thanh toán!`);
       });
 
       $('zaloImportTextarea')?.addEventListener('input', () => {
-        zaloImportUserTouchedChecks = false;
         analyzeZaloImportText();
       });
-      $('zaloImportDateInput')?.addEventListener('change', analyzeZaloImportText);
       $('zaloImportSelectAllCb')?.addEventListener('change', e => {
-        const checked = Boolean(e.target.checked);
-        const { groupedValidList } = analyzeZaloImportText();
         zaloImportUserTouchedChecks = true;
-        if (checked) {
-          zaloImportCheckedMemberIds = new Set(groupedValidList.map(g => g.memberId));
+        const analysis = analyzeZaloImportText();
+        if (e.target.checked) {
+          zaloImportCheckedMemberIds = new Set((analysis.groupedValidList || []).map(g => g.memberId));
         } else {
-          zaloImportCheckedMemberIds.clear();
+          zaloImportCheckedMemberIds = new Set();
         }
         analyzeZaloImportText();
       });
       $('zaloImportPreviewContainer')?.addEventListener('change', e => {
         const cb = e.target.closest('.zalo-import-member-cb');
         if (!cb) return;
-        const id = cb.getAttribute('data-import-member-id');
-        if (!id) return;
         zaloImportUserTouchedChecks = true;
-        if (cb.checked) zaloImportCheckedMemberIds.add(id);
-        else zaloImportCheckedMemberIds.delete(id);
+        const memberId = String(cb.getAttribute('data-import-member-id') || '');
+        if (!memberId) return;
+        if (cb.checked) zaloImportCheckedMemberIds.add(memberId);
+        else zaloImportCheckedMemberIds.delete(memberId);
         analyzeZaloImportText();
       });
       $('btnSubmitZaloImport')?.addEventListener('click', submitZaloImport);
 
-      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-close-modal');
-        if (targetId === 'editMemberAliasesModal') closeEditMemberAliasesModal();
-        else closeModal(targetId);
-      }));
-      ['editMemberAliasesModal', 'confirmPaymentModal', 'debtListModal', 'kitchenSummaryModal', 'qrModal', 'zaloImportModal'].forEach(id => {
-        $(id)?.addEventListener('click', e => {
-          if (e.target === $(id)) {
-            if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
-            else closeModal(id);
-          }
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const modalId = btn.getAttribute('data-close-modal');
+          if (modalId === 'editMemberAliasesModal') closeEditMemberAliasesModal();
+          else if (modalId) closeModal(modalId);
         });
       });
+
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
           ['editMemberAliasesModal', 'confirmPaymentModal', 'debtListModal', 'kitchenSummaryModal', 'qrModal', 'zaloImportModal'].forEach(id => {
-            if ($(id) && !$(id).classList.contains('hidden')) {
-              if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
-              else closeModal(id);
-            }
+            if (id === 'editMemberAliasesModal') closeEditMemberAliasesModal();
+            else closeModal(id);
           });
         }
       });
     }
 
     async function boot() {
-      detectAdminRoute();
       loadPersonalSession();
+      detectAdminRoute();
       await loadSecurePaymentConfig();
-      bindAllEvents();
+      bindEvents();
       renderUI();
       initRealtimeDatabase();
     }
