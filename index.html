@@ -448,16 +448,40 @@
       <!-- 2. CHI TIẾT -->
       <section id="viewPanel-detail" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📝 Theo dõi chi tiết suất cơm</h3>
-          <form id="quickAddOrderForm" class="flex flex-wrap items-center gap-2">
-            <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
-            <datalist id="memberSuggestions"></datalist>
-            <input type="text" id="qdDish" list="menuSuggestions" required placeholder="Món *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-40" />
-            <datalist id="menuSuggestions"></datalist>
-            <input type="number" id="qdQty" value="1" min="1" max="20" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-14 text-center" />
-            <input type="number" id="qdPrice" value="40000" step="1000" min="0" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-24" />
-            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
-          </form>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 shrink-0">📝 Theo dõi chi tiết suất cơm</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex items-center w-44 sm:w-52">
+              <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-blue-600" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="detailSearchInput"
+                autocomplete="off"
+                placeholder="Tìm theo tên"
+                oninput="window.handleDetailSearchInput && window.handleDetailSearchInput(this.value)"
+                class="w-full pl-8 pr-7 py-1.5 rounded-full bg-blue-50 border border-blue-300 text-xs sm:text-sm font-medium text-blue-900 placeholder-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 transition"
+              />
+              <button
+                type="button"
+                id="btnClearDetailSearch"
+                title="Xóa từ khóa tìm kiếm"
+                aria-label="Xóa từ khóa tìm kiếm"
+                class="hidden absolute inset-y-0 right-2 my-auto w-4 h-4 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200/80 hover:text-blue-900 text-[11px] font-extrabold leading-none cursor-pointer"
+              >✕</button>
+            </div>
+            <form id="quickAddOrderForm" class="flex flex-wrap items-center gap-2">
+              <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
+              <datalist id="memberSuggestions"></datalist>
+              <input type="text" id="qdDish" list="menuSuggestions" required placeholder="Món *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-40" />
+              <datalist id="menuSuggestions"></datalist>
+              <input type="number" id="qdQty" value="1" min="1" max="20" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-14 text-center" />
+              <input type="number" id="qdPrice" value="40000" step="1000" min="0" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-24" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">+ Thêm</button>
+            </form>
+          </div>
         </div>
 
         <div class="table-responsive border border-slate-200 rounded-xl">
@@ -3146,6 +3170,38 @@
       });
     }
 
+    let detailSearchQuery = '';
+
+    function handleDetailSearchInput(val) {
+      detailSearchQuery = String(val ?? '');
+      setHidden('btnClearDetailSearch', detailSearchQuery.length === 0);
+      renderDetailView();
+    }
+    window.handleDetailSearchInput = handleDetailSearchInput;
+
+    function clearDetailSearch() {
+      detailSearchQuery = '';
+      const inp = $('detailSearchInput');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      setHidden('btnClearDetailSearch', true);
+      renderDetailView();
+    }
+
+    function filterOrdersByDetailSearch(ordersList, query) {
+      const normQuery = normalizeText(query);
+      if (!normQuery) return ordersList;
+      const tokens = normQuery.split(' ').filter(Boolean);
+      if (!tokens.length) return ordersList;
+      return (ordersList || []).filter(o => {
+        const meta = extractOrderDishMeta(o);
+        const haystack = normalizeText(`${o.memberName || ''} ${meta.baseName || ''} ${o.dishName || ''}`);
+        return tokens.every(tok => haystack.includes(tok));
+      });
+    }
+
     function renderDetailView() {
       if (!hasAdmin()) return;
       setHtml('memberSuggestions', cloudData.members.map(m => `<option value="${escapeHtml(m.name)}"></option>`).join(''));
@@ -3154,9 +3210,13 @@
       cloudData.menuItems.forEach(m => combinedDishes.set(normalizeForTokenMatch(m.name), m.name));
       setHtml('menuSuggestions', Array.from(combinedDishes.values()).map(n => `<option value="${escapeHtml(n)}"></option>`).join(''));
 
-      const orders = cloudData.orders || [];
+      const allOrders = cloudData.orders || [];
+      const orders = filterOrdersByDetailSearch(allOrders, detailSearchQuery);
+      const emptyMsg = !allOrders.length
+        ? 'Chưa có suất đặt nào.'
+        : `Không tìm thấy suất cơm nào khớp với "${escapeHtml(detailSearchQuery)}".`;
       setHtml('detailOrdersTableBody', !orders.length
-        ? '<tr><td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">Chưa có suất đặt nào.</td></tr>'
+        ? `<tr><td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">${emptyMsg}</td></tr>`
         : orders.map(o => {
           const meta = extractOrderDishMeta(o);
           const qty = Number(o.qty) || 1;
@@ -4537,6 +4597,8 @@
         if (btn) deleteOrderedItem(btn.getAttribute('data-order-id'));
       });
 
+      $('detailSearchInput')?.addEventListener('input', e => handleDetailSearchInput(e.target.value));
+      $('btnClearDetailSearch')?.addEventListener('click', clearDetailSearch);
       $('quickAddOrderForm')?.addEventListener('submit', handleQuickAddOrder);
       $('detailOrdersTableBody')?.addEventListener('click', e => {
         const editBtn = e.target.closest('.edit-detail-order-btn');
