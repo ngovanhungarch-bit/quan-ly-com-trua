@@ -44,7 +44,31 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body { max-width: 100%; overflow-x: hidden; }
-    @media (max-width: 767px) {
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      display: block;
+    }
+    .table-responsive > table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+    }
+    .table-responsive > table.table-wide {
+      min-width: 780px;
+    }
+    .table-responsive > table.table-compact {
+      min-width: 520px;
+    }
+    .table-responsive th,
+    .table-responsive td {
+      vertical-align: middle;
+    }
+    .col-nowrap {
+      white-space: nowrap !important;
+    }
+    @media (max-width: 768px) {
       header > div:first-child { flex-wrap: wrap !important; overflow-x: visible !important; }
       header > div:first-child > div:last-child { flex-wrap: wrap !important; }
       #adminToolbar { flex-wrap: wrap !important; }
@@ -58,20 +82,20 @@
       #qrModal input, #qrModal select, #qrModal button,
       #confirmPaymentModal input, #confirmPaymentModal button,
       #zaloImportModal input, #zaloImportModal button {
-        min-height: 42px;
+        min-height: 40px;
       }
       #viewPanel-menu .draft-step-btn, #viewPanel-menu .delete-menu-dish-btn,
       #viewPanel-menu #btnToggleSampleDropdown, #viewPanel-menu #btnCloseSampleDropdown {
         min-height: 36px;
         min-width: 36px;
       }
-      .overflow-x-auto {
-        -webkit-overflow-scrolling: touch;
-        max-width: 100%;
+      .table-responsive th,
+      .table-responsive td {
+        font-size: 13px !important;
+        padding: 8px 10px !important;
       }
-      .overflow-x-auto table th,
-      .overflow-x-auto table td {
-        white-space: nowrap;
+      .table-responsive th {
+        white-space: nowrap !important;
       }
       #editMemberAliasesModal > div,
       #confirmPaymentModal > div,
@@ -81,13 +105,32 @@
       #zaloImportModal > div {
         width: 94vw !important;
         max-width: 94vw !important;
-        max-height: 85vh !important;
+        max-height: 88vh !important;
         overflow-y: auto !important;
       }
-      #qrModal .grid.grid-cols-1.md\:grid-cols-12 {
+      #qrModalGrid {
         display: flex !important;
         flex-direction: column !important;
       }
+      #qrAdminConfigCol,
+      #qrPreviewCol {
+        width: 100% !important;
+      }
+    }
+
+    #viewPanel-summary table th.summary-qty-col,
+    #viewPanel-summary table td.summary-qty-col,
+    #viewPanel-summary .table-responsive th.summary-qty-col,
+    #viewPanel-summary .table-responsive td.summary-qty-col {
+      text-align: center !important;
+      vertical-align: middle !important;
+    }
+    #viewPanel-summary .summary-qty-val {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      text-align: center !important;
     }
   </style>
 </head>
@@ -366,15 +409,15 @@
           </form>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <div class="table-responsive border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
-                <th class="py-3 px-3">Ngày giờ</th>
-                <th class="py-3 px-3">Tên người đặt</th>
+                <th class="py-3 px-3 col-nowrap">Ngày giờ</th>
+                <th class="py-3 px-3 col-nowrap">Tên người đặt</th>
                 <th class="py-3 px-3">Tên món</th>
-                <th class="py-3 px-3 text-center">Giá tiền</th>
-                <th class="py-3 px-3 text-center">Action</th>
+                <th class="py-3 px-3 text-center col-nowrap">Giá tiền</th>
+                <th class="py-3 px-3 text-center col-nowrap">Action</th>
               </tr>
             </thead>
             <tbody id="detailOrdersTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -391,8 +434,8 @@
           </div>
         </div>
 
-        <div id="debtTableView" class="w-full overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full table-fixed text-left border-collapse">
+        <div id="debtTableView" class="table-responsive border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
             <thead id="debtTableHead"></thead>
             <tbody id="debtTableBody" class="divide-y divide-slate-100 text-sm sm:text-base"></tbody>
           </table>
@@ -418,15 +461,15 @@
           <span id="summaryTotalText" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-sm font-extrabold">0 phần</span>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <div class="table-responsive border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
-                <th class="py-3 px-3.5">Người đặt</th>
+                <th class="py-3 px-3.5 col-nowrap">Người đặt</th>
                 <th class="py-3 px-3.5">Món ăn</th>
-                <th class="py-3 px-3.5 text-center">Loại suất</th>
-                <th class="py-3 px-3.5 text-right">Số lượng</th>
-                <th class="py-3 px-3.5 text-right">Thành tiền</th>
+                <th class="py-3 px-3.5 text-center col-nowrap">Loại suất</th>
+                <th class="py-3 px-3.5 text-center col-nowrap summary-qty-col">Số lượng</th>
+                <th class="py-3 px-3.5 text-right col-nowrap">Thành tiền</th>
               </tr>
             </thead>
             <tbody id="summaryOrdersTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -451,7 +494,7 @@
             <button type="button" id="btnClearAllLogs" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Xóa toàn bộ log</button>
           </div>
         </div>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <div class="table-responsive border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead id="paymentHistoryHead"></thead>
             <tbody id="paymentHistoryBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -539,15 +582,15 @@
                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><span id="adminMemberCountPill">0</span> thành viên</span>
               </div>
 
-              <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200">
-                <table class="w-full text-left border-collapse min-w-[780px]">
+              <div class="table-responsive bg-white rounded-2xl border border-slate-200">
+                <table class="w-full text-left border-collapse table-wide">
                   <thead>
                     <tr class="bg-slate-100 border-b border-slate-200 text-xs font-extrabold text-slate-700 uppercase tracking-wide">
-                      <th class="py-3.5 px-4 w-[20%]">Thành viên</th>
-                      <th class="py-3.5 px-4 w-[32%]">Định dạng đăng nhập</th>
-                      <th class="py-3.5 px-3 text-center w-[15%]">Đăng nhập</th>
-                      <th class="py-3.5 px-3 text-center w-[15%]">Tạo món</th>
-                      <th class="py-3.5 px-4 text-center w-[18%]">Thao tác</th>
+                      <th class="py-3.5 px-4 col-nowrap">Thành viên</th>
+                      <th class="py-3.5 px-4">Định dạng đăng nhập</th>
+                      <th class="py-3.5 px-3 text-center col-nowrap">Đăng nhập</th>
+                      <th class="py-3.5 px-3 text-center col-nowrap">Tạo món</th>
+                      <th class="py-3.5 px-4 text-center col-nowrap">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody id="adminMembersManageList" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
@@ -708,13 +751,13 @@
         </div>
         <button type="button" data-close-modal="kitchenSummaryModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
       </div>
-      <div class="overflow-x-auto border border-slate-200 rounded-xl">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <div class="table-responsive border border-slate-200 rounded-xl">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm table-compact">
           <thead>
             <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold">
               <th class="py-2.5 px-3">Tên món</th>
-              <th class="py-2.5 px-3 text-center">Loại cơm</th>
-              <th class="py-2.5 px-3 text-right">Số lượng</th>
+              <th class="py-2.5 px-3 text-center col-nowrap">Loại cơm</th>
+              <th class="py-2.5 px-3 text-right col-nowrap">Số lượng</th>
             </tr>
           </thead>
           <tbody id="kitchenSummaryTableBody" class="divide-y divide-slate-100"></tbody>
@@ -733,21 +776,21 @@
 
   <!-- MODAL QR & MOMO -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 space-y-4 my-auto">
+    <div id="qrModalCard" class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-slate-900">💳 Thanh Toán VietQR & Ví MoMo</h3>
-          <p class="text-xs text-slate-500">Thông tin tài khoản được mã hóa AES-GCM cục bộ, không lưu lộ trên mã nguồn</p>
+          <p class="text-xs text-slate-500">Đồng bộ Firebase Realtime Database · Mã hóa AES-GCM chống quét dữ liệu</p>
         </div>
         <button type="button" data-close-modal="qrModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-        <div class="md:col-span-6 space-y-4">
+      <div id="qrModalGrid" class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        <div id="qrAdminConfigCol" class="md:col-span-6 space-y-4">
           <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h4 class="text-xs sm:text-sm font-bold text-blue-700">🏦 Cấu hình VietQR</h4>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🔒 Bảo mật AES-256</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🔒 AES-GCM</span>
             </div>
             <div class="space-y-2.5 text-xs">
               <div>
@@ -765,7 +808,7 @@
               </div>
               <div>
                 <label for="qrAccountInput" class="block font-semibold text-slate-700 mb-1">Số tài khoản</label>
-                <input type="password" id="qrAccountInput" autocomplete="off" placeholder="Chỉ Admin mới thấy/sửa số gốc" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-900" />
+                <input type="password" id="qrAccountInput" autocomplete="off" placeholder="Nhập số tài khoản nhận tiền" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-900" />
               </div>
               <div>
                 <label for="qrAccountNameInput" class="block font-semibold text-slate-700 mb-1">Tên chủ tài khoản</label>
@@ -777,13 +820,12 @@
                   <input type="number" id="qrAmountInput" min="0" step="1000" placeholder="40000" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-bold text-rose-600" />
                 </div>
                 <div>
-                  <label for="qrNoteInput" class="block font-semibold text-slate-700 mb-1">Nội dung chuyển khoản</label>
+                  <label for="qrNoteInput" class="block font-semibold text-slate-700 mb-1">Nội dung chuyển khoản mặc định</label>
                   <input type="text" id="qrNoteInput" placeholder="COM TRUA" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-800" />
                 </div>
               </div>
-              <div id="adminQrSaveGroup" class="hidden pt-1 flex items-center gap-2">
-                <button type="button" id="btnSaveSecureVietQr" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer">💾 Lưu cấu hình VietQR</button>
-                <button type="button" id="btnToggleRevealAccount" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer" title="Hiện/Ẩn STK & SĐT">👁️</button>
+              <div id="adminQrSaveGroup" class="pt-1 flex items-center gap-2">
+                <button type="button" id="btnSaveSecureVietQr" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer">💾 Lưu & Đồng bộ VietQR</button>
               </div>
             </div>
           </div>
@@ -791,7 +833,7 @@
           <div class="bg-pink-50/50 rounded-xl border border-pink-200 p-4 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
               <h4 class="text-xs sm:text-sm font-bold text-pink-700">📱 Cấu hình Ví MoMo</h4>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800 border border-pink-200">🔒 Bảo mật</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800 border border-pink-200">🔒 AES-GCM</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
@@ -811,13 +853,13 @@
                 <input type="file" id="qrMomoFileInput" accept="image/*" class="hidden" />
               </div>
             </div>
-            <div id="adminMomoSaveGroup" class="hidden pt-1">
-              <button type="button" id="btnSaveSecureMomo" class="w-full py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-bold cursor-pointer">💾 Lưu cấu hình MoMo</button>
+            <div id="adminMomoSaveGroup" class="pt-1">
+              <button type="button" id="btnSaveSecureMomo" class="w-full py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-bold cursor-pointer">💾 Lưu & Đồng bộ MoMo</button>
             </div>
           </div>
         </div>
 
-        <div class="md:col-span-6 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col justify-between space-y-4">
+        <div id="qrPreviewCol" class="md:col-span-6 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col justify-between space-y-4">
           <div class="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200">
             <button type="button" id="qrTabBtn-bank" data-qr-tab="bank" class="qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer">🏦 QR Ngân hàng</button>
             <button type="button" id="qrTabBtn-momo" data-qr-tab="momo" class="qr-mode-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold text-pink-700 hover:bg-pink-50 transition cursor-pointer">📱 QR Ví MoMo</button>
@@ -828,7 +870,7 @@
             <div id="vietQrPlaceholder" class="text-center space-y-1.5 px-3 mx-auto">
               <div class="text-3xl">📷</div>
               <p class="text-xs font-semibold text-slate-600">Chưa có thông tin tài khoản để tạo mã QR</p>
-              <p class="text-[11px] text-slate-400">Admin cần nhập Ngân hàng + Số tài khoản và bấm Lưu cấu hình.</p>
+              <p class="text-[11px] text-slate-400">Admin cần cấu hình Ngân hàng + Số tài khoản và bấm Lưu & Đồng bộ.</p>
             </div>
           </div>
 
@@ -837,18 +879,27 @@
             <div id="momoQrPlaceholder" class="flex flex-col items-center justify-center text-center space-y-1.5 px-3 mx-auto">
               <div class="text-3xl">🩷</div>
               <p class="text-xs font-semibold text-pink-800">Chưa có hình ảnh QR hoặc SĐT Ví MoMo</p>
-              <p class="text-[11px] text-pink-600/80">Nhập SĐT MoMo hoặc dán link / tải ảnh QR MoMo ở ô bên trái.</p>
+              <p class="text-[11px] text-pink-600/80">Admin chưa cấu hình Ví MoMo trên hệ thống.</p>
             </div>
             <div id="momoQrCaption" class="w-full text-[11px] font-bold text-pink-800 text-center mx-auto"></div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-1.5 text-xs">
-            <div class="flex justify-between"><span class="text-slate-500">Ngân hàng:</span><strong id="qrSummaryBank" class="text-slate-900">--</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Số tài khoản:</span><strong id="qrSummaryAccount" class="font-mono text-slate-900">--</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Chủ tài khoản:</span><strong id="qrSummaryOwner" class="text-slate-900">--</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Ví MoMo:</span><strong id="qrSummaryMomo" class="font-mono text-pink-700">--</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Số tiền:</span><strong id="qrSummaryAmount" class="text-rose-600 font-extrabold">0đ</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Nội dung:</span><strong id="qrSummaryNote" class="font-mono text-slate-800">--</strong></div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between"><span class="text-slate-500">Ngân hàng:</span><strong id="qrSummaryBank" class="text-slate-900">--</strong></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Số tài khoản:</span>
+              <div class="inline-flex items-center gap-1.5">
+                <strong id="qrSummaryAccount" class="font-mono text-slate-900">--</strong>
+                <button type="button" id="btnToggleRevealAccount" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer" title="Bật/tắt xem đầy đủ STK & SĐT">👁️</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between"><span class="text-slate-500">Chủ tài khoản:</span><strong id="qrSummaryOwner" class="text-slate-900">--</strong></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Ví MoMo:</span>
+              <strong id="qrSummaryMomo" class="font-mono text-pink-700">--</strong>
+            </div>
+            <div class="flex items-center justify-between"><span class="text-slate-500">Số tiền cần thanh toán:</span><strong id="qrSummaryAmount" class="text-rose-600 font-extrabold text-sm">0đ</strong></div>
+            <div class="flex items-center justify-between gap-2"><span class="text-slate-500">Nội dung CK:</span><strong id="qrSummaryNote" class="font-mono text-slate-800 text-right break-all">--</strong></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -856,7 +907,7 @@
             <button type="button" id="btnCopyQrAccount" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold cursor-pointer">📋 Sao chép số tài khoản</button>
           </div>
 
-          <div class="pt-1 border-t border-slate-200">
+          <div id="qrConfirmPayGroup" class="pt-1 border-t border-slate-200">
             <button type="button" id="btnConfirmQrMomoPayment" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer">✅ Xác nhận đã thanh toán & Lưu Lịch sử</button>
           </div>
         </div>
@@ -1028,7 +1079,9 @@
     const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const maskSecret = s => {
       const str = String(s || '').trim();
-      return !str ? 'Chưa cấu hình' : (str.length <= 4 ? '****' : '*'.repeat(str.length - 4) + str.slice(-4));
+      if (!str) return 'Chưa cấu hình';
+      if (str.length <= 7) return str.slice(0, 2) + '***' + str.slice(-2);
+      return str.slice(0, 4) + '*'.repeat(Math.max(3, str.length - 7)) + str.slice(-3);
     };
 
     function showToast(msg) {
@@ -1756,11 +1809,36 @@
       });
 
       const paymentConfig = (root.paymentConfig && typeof root.paymentConfig === 'object') ? root.paymentConfig : {};
-      if (paymentConfig.bankCode || paymentConfig.accountNo || paymentConfig.momoPhone || paymentConfig.momoQrImage) {
+      if (paymentConfig.encryptedPayload) {
+        decryptCloudPaymentPayload(paymentConfig.encryptedPayload).then(dec => {
+          if (!dec || typeof dec !== 'object') return;
+          securePaymentVault = {
+            bankCode: String(dec.bankCode || 'MB').toUpperCase(),
+            accountNo: String(dec.accountNo || ''),
+            accountName: String(dec.accountName || '').toUpperCase(),
+            defaultNote: String(dec.defaultNote || 'COM TRUA'),
+            momoPhone: String(dec.momoPhone || ''),
+            momoOwner: String(dec.momoOwner || ''),
+            momoQrImage: String(dec.momoQrImage || '')
+          };
+          if (hasAdmin()) {
+            setVal('qrBankSelect', securePaymentVault.bankCode || 'MB');
+            setVal('qrAccountInput', securePaymentVault.accountNo || '');
+            setVal('qrAccountNameInput', securePaymentVault.accountName || '');
+            setVal('qrMomoPhoneInput', securePaymentVault.momoPhone || '');
+            setVal('qrMomoOwnerInput', securePaymentVault.momoOwner || '');
+            setVal('qrMomoImageInput', securePaymentVault.momoQrImage || '');
+          }
+          if ($('qrModal') && !$('qrModal').classList.contains('hidden')) {
+            updateVietQrPreview();
+          }
+        }).catch(() => {});
+      } else if (paymentConfig.bankCode || paymentConfig.accountNo || paymentConfig.momoPhone || paymentConfig.momoQrImage) {
         securePaymentVault = {
           bankCode: String(paymentConfig.bankCode || securePaymentVault.bankCode || 'MB').toUpperCase(),
           accountNo: String(paymentConfig.accountNo || securePaymentVault.accountNo || ''),
           accountName: String(paymentConfig.accountName || securePaymentVault.accountName || '').toUpperCase(),
+          defaultNote: String(paymentConfig.defaultNote || securePaymentVault.defaultNote || 'COM TRUA'),
           momoPhone: String(paymentConfig.momoPhone || securePaymentVault.momoPhone || ''),
           momoOwner: String(paymentConfig.momoOwner || securePaymentVault.momoOwner || ''),
           momoQrImage: String(paymentConfig.momoQrImage || securePaymentVault.momoQrImage || '')
@@ -1935,9 +2013,53 @@
       }
     }
 
+    const CLOUD_PAYMENT_APP_SECRET = 'LUNCH_SSOT_AES_GCM_2026::quan-ly-com-trua::internal-vault-v1';
+    let isQrAccountRevealed = false;
+
+    function bytesToBase64(bytes) {
+      let binary = '';
+      const arr = new Uint8Array(bytes);
+      for (let i = 0; i < arr.byteLength; i++) binary += String.fromCharCode(arr[i]);
+      return btoa(binary);
+    }
+
+    function base64ToBytes(b64) {
+      const binary = atob(String(b64 || ''));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
     async function deriveCryptoKey(secret, salt) {
       const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
       return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+
+    async function encryptCloudPaymentPayload(plainObj) {
+      const jsonStr = JSON.stringify(plainObj || {});
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveCryptoKey(CLOUD_PAYMENT_APP_SECRET, salt);
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(jsonStr));
+      return JSON.stringify({
+        v: 1,
+        alg: 'AES-GCM-256',
+        s: bytesToBase64(salt),
+        iv: bytesToBase64(iv),
+        ct: bytesToBase64(cipher)
+      });
+    }
+
+    async function decryptCloudPaymentPayload(encryptedPayload) {
+      if (!encryptedPayload) return null;
+      const pkg = typeof encryptedPayload === 'string' ? JSON.parse(encryptedPayload) : encryptedPayload;
+      if (!pkg?.s || !pkg?.iv || !pkg?.ct) return null;
+      const salt = base64ToBytes(pkg.s);
+      const iv = base64ToBytes(pkg.iv);
+      const ct = base64ToBytes(pkg.ct);
+      const key = await deriveCryptoKey(CLOUD_PAYMENT_APP_SECRET, salt);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
     }
 
     async function saveSecurePaymentConfig() {
@@ -1946,42 +2068,43 @@
         bankCode: ($('qrBankSelect')?.value || 'MB').trim().toUpperCase(),
         accountNo: ($('qrAccountInput')?.value || '').trim(),
         accountName: ($('qrAccountNameInput')?.value || '').trim().toUpperCase(),
+        defaultNote: ($('qrNoteInput')?.value || 'COM TRUA').trim().toUpperCase() || 'COM TRUA',
         momoPhone: ($('qrMomoPhoneInput')?.value || '').trim(),
         momoOwner: ($('qrMomoOwnerInput')?.value || '').trim(),
         momoQrImage: ($('qrMomoImageInput')?.value || securePaymentVault.momoQrImage || '').trim()
       };
-      cloudData.paymentConfig = {
-        ...securePaymentVault,
-        updatedAt: getNowTimeVN()
-      };
       try {
-        const salt = crypto.getRandomValues(new Uint8Array(16));
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const key = await deriveCryptoKey(sessionState.adminPass + '::vietqr_vault', salt);
-        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(securePaymentVault)));
-        localStorage.setItem(SECURE_PAYMENT_KEY, JSON.stringify({ s: Array.from(salt), iv: Array.from(iv), d: Array.from(new Uint8Array(cipher)) }));
-      } catch (e) {}
+        const encryptedPayload = await encryptCloudPaymentPayload(securePaymentVault);
+        cloudData.paymentConfig = {
+          encryptedPayload,
+          updatedAt: getNowTimeVN()
+        };
+        localStorage.setItem(SECURE_PAYMENT_KEY, encryptedPayload);
+      } catch (e) {
+        return alert('Lỗi mã hóa dữ liệu thanh toán AES-GCM!');
+      }
       saveLocalBackupSnapshot();
       updateVietQrPreview();
       await writeCloudPath('paymentConfig', cloudData.paymentConfig);
-      showToast('Đã đồng bộ mã QR Ngân hàng & MoMo lên Firebase an toàn!');
+      showToast('Đã mã hóa AES-GCM & đồng bộ cấu hình QR lên Firebase!');
     }
 
     async function loadSecurePaymentConfig() {
       try {
-        const parsed = JSON.parse(localStorage.getItem(SECURE_PAYMENT_KEY) || 'null');
-        if (parsed?.s && parsed?.iv && parsed?.d && crypto?.subtle) {
-          const key = await deriveCryptoKey(sessionState.adminPass + '::vietqr_vault', new Uint8Array(parsed.s));
-          const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(parsed.iv) }, key, new Uint8Array(parsed.d));
-          const data = JSON.parse(new TextDecoder().decode(plain));
-          securePaymentVault = {
-            bankCode: String(data.bankCode || 'MB').toUpperCase(),
-            accountNo: String(data.accountNo || ''),
-            accountName: String(data.accountName || '').toUpperCase(),
-            momoPhone: String(data.momoPhone || ''),
-            momoOwner: String(data.momoOwner || ''),
-            momoQrImage: String(data.momoQrImage || '')
-          };
+        const raw = localStorage.getItem(SECURE_PAYMENT_KEY);
+        if (raw && crypto?.subtle) {
+          const data = await decryptCloudPaymentPayload(raw);
+          if (data && typeof data === 'object') {
+            securePaymentVault = {
+              bankCode: String(data.bankCode || 'MB').toUpperCase(),
+              accountNo: String(data.accountNo || ''),
+              accountName: String(data.accountName || '').toUpperCase(),
+              defaultNote: String(data.defaultNote || 'COM TRUA'),
+              momoPhone: String(data.momoPhone || ''),
+              momoOwner: String(data.momoOwner || ''),
+              momoQrImage: String(data.momoQrImage || '')
+            };
+          }
         }
       } catch (e) {}
     }
@@ -2383,8 +2506,8 @@
       } else {
         setHtml('kitchenSummaryTableBody', items.map(x => `<tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(x.dishName)}</td>
-          <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${x.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(x.riceType)}</span></td>
-          <td class="py-2.5 px-3 text-right font-extrabold text-blue-700">${x.qty}</td>
+          <td class="py-2.5 px-3 text-center col-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${x.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(x.riceType)}</span></td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-blue-700 col-nowrap">${x.qty}</td>
         </tr>`).join(''));
         lastKitchenSummaryText = [`TỔNG HỢP GỬI NHÀ BẾP (${getTodayVN()}):`, ...items.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`), `Tổng cộng: ${totalQty} suất`].join('\n');
       }
@@ -2434,11 +2557,12 @@
     }
 
     function renderDebtTable() {
+      const canAdmin = hasAdmin();
       setHtml('debtTableHead', `<tr class="bg-blue-50/90 border-b-2 border-blue-100 text-sm sm:text-base font-extrabold text-slate-900">
-        <th class="py-3 px-4 w-[32%]">Tên người đặt</th>
-        <th class="py-3 px-4 w-[20%] text-center">Còn nợ</th>
-        <th class="py-3 px-4 w-[20%] text-center">Tổng tiền</th>
-        <th class="py-3 px-4 w-[28%] text-center">Thanh toán</th>
+        <th class="py-3 px-4 col-nowrap">Tên người đặt</th>
+        <th class="py-3 px-4 text-center col-nowrap">Còn nợ</th>
+        <th class="py-3 px-4 text-center col-nowrap">Tổng tiền</th>
+        <th class="py-3 px-4 text-center col-nowrap">Thanh toán</th>
       </tr>`);
 
       const rows = (cloudData.members || []).filter(m => getMemberOrderStats(m).remainingDebt > 0);
@@ -2449,19 +2573,19 @@
           const debt = stats.remainingDebt;
           const totalOrdered = stats.totalOrdered;
           return `<tr class="hover:bg-slate-50/80">
-            <td class="py-3 px-4 font-semibold text-slate-900">
+            <td class="py-3 px-4 font-semibold text-slate-900 col-nowrap">
               <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                 <input type="checkbox" data-member-id="${m.id}" ${selectedDebtIds.has(m.id) ? 'checked' : ''} class="debt-row-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0" />
-                <span class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(m.name)}</span>
+                <span class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(m.name)}</span>
               </label>
             </td>
-            <td class="py-3 px-4 text-center text-sm sm:text-base font-extrabold text-[#DC2626]">${formatVND(debt)}</td>
-            <td class="py-3 px-4 text-center font-extrabold text-sm sm:text-base text-blue-700">${formatVND(totalOrdered)}</td>
-            <td class="py-3 px-4 text-center whitespace-nowrap">
+            <td class="py-3 px-4 text-center text-sm sm:text-base font-extrabold text-[#DC2626] col-nowrap">${formatVND(debt)}</td>
+            <td class="py-3 px-4 text-center font-extrabold text-sm sm:text-base text-blue-700 col-nowrap">${formatVND(totalOrdered)}</td>
+            <td class="py-3 px-4 text-center col-nowrap">
               <div class="inline-flex items-center justify-center gap-1.5">
-                <button type="button" data-member-id="${m.id}" class="debt-receive-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Nhận</button>
+                ${canAdmin ? `<button type="button" data-member-id="${m.id}" class="debt-receive-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Nhận</button>` : ''}
                 <button type="button" data-member-id="${m.id}" class="debt-qr-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-pink-600 hover:bg-pink-700 text-white cursor-pointer">QR</button>
-                <button type="button" data-member-id="${m.id}" class="debt-delete-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
+                ${canAdmin ? `<button type="button" data-member-id="${m.id}" class="debt-delete-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>` : ''}
               </div>
             </td>
           </tr>`;
@@ -2753,17 +2877,17 @@
         const qty = Number(o.qty) || 1;
         const amount = getOrderLineTotal(o);
         return `<tr class="hover:bg-slate-50/80">
-          <td class="py-2.5 px-3.5 align-top"><div class="font-bold text-slate-900">${escapeHtml(o.memberName || '')}</div><div class="text-[11px] text-slate-400 font-medium">${escapeHtml(meta.datePart)}</div></td>
+          <td class="py-2.5 px-3.5 align-top col-nowrap"><div class="font-bold text-slate-900">${escapeHtml(o.memberName || '')}</div><div class="text-[11px] text-slate-400 font-medium">${escapeHtml(meta.datePart)}</div></td>
           <td class="py-2.5 px-3.5 font-semibold text-slate-800 align-middle">${escapeHtml(meta.baseName)}</td>
-          <td class="py-2.5 px-3.5 text-center align-middle"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${meta.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(meta.riceType)}</span></td>
-          <td class="py-2.5 px-3.5 text-right font-extrabold text-blue-700 align-middle">${qty}</td>
-          <td class="py-2.5 px-3.5 text-right font-extrabold text-rose-600 align-middle">${formatVND(amount)}</td>
+          <td class="py-2.5 px-3.5 text-center align-middle col-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${meta.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(meta.riceType)}</span></td>
+          <td class="py-2.5 px-3.5 text-center font-extrabold text-blue-700 align-middle col-nowrap summary-qty-col"><span class="summary-qty-val">${qty}</span></td>
+          <td class="py-2.5 px-3.5 text-right font-extrabold text-rose-600 align-middle col-nowrap">${formatVND(amount)}</td>
         </tr>`;
       }).join(''));
 
       setHtml('summaryOrdersTableFoot', `<tr>
         <td colspan="3" class="py-3 px-3.5 text-right text-slate-700">Tổng cộng (${orders.length} dòng):</td>
-        <td class="py-3 px-3.5 text-right text-blue-800">${totalQty}</td>
+        <td class="py-3 px-3.5 text-center text-blue-800 summary-qty-col"><span class="summary-qty-val">${totalQty}</span></td>
         <td class="py-3 px-3.5 text-right text-rose-700 text-sm sm:text-base">${formatVND(totalAmount)}</td>
       </tr>`);
     }
@@ -2882,11 +3006,11 @@
       setHidden('paymentReadonlyNotice', canAdmin);
       setHidden('paymentAdminControls', !canAdmin);
       setHtml('paymentHistoryHead', `<tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
-        <th class="py-2.5 px-2.5 w-[22%]">Người thanh toán</th>
-        <th class="py-2.5 px-2.5 w-[16%] text-center">Số tiền</th>
-        <th class="py-2.5 px-2.5 w-[24%]">Ghi chú</th>
-        <th class="py-2.5 px-2.5 w-[18%]">Thời gian</th>
-        ${canAdmin ? '<th class="py-2.5 px-2.5 w-[20%] text-center">Thao tác</th>' : ''}
+        <th class="py-2.5 px-2.5 col-nowrap">Người thanh toán</th>
+        <th class="py-2.5 px-2.5 text-center col-nowrap">Số tiền</th>
+        <th class="py-2.5 px-2.5">Ghi chú</th>
+        <th class="py-2.5 px-2.5 col-nowrap">Thời gian</th>
+        ${canAdmin ? '<th class="py-2.5 px-2.5 text-center col-nowrap">Thao tác</th>' : ''}
       </tr>`);
 
       const cur = canAdmin ? ($('paymentFilterMemberSelect')?.value || 'ALL') : 'ALL';
@@ -2901,11 +3025,11 @@
       setHtml('paymentHistoryBody', !logs.length
         ? `<tr><td colspan="${canAdmin ? 5 : 4}" class="py-8 text-center text-xs sm:text-sm text-slate-400">Chưa có lịch sử thanh toán.</td></tr>`
         : logs.map(l => `<tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-2.5 font-bold text-slate-900">${escapeHtml(l.memberName)}</td>
-            <td class="py-2.5 px-2.5 text-center font-extrabold text-emerald-700">${formatVND(l.amount)}</td>
+            <td class="py-2.5 px-2.5 font-bold text-slate-900 col-nowrap">${escapeHtml(l.memberName)}</td>
+            <td class="py-2.5 px-2.5 text-center font-extrabold text-emerald-700 col-nowrap">${formatVND(l.amount)}</td>
             <td class="py-2.5 px-2.5 text-slate-700">${escapeHtml(String(l.note ?? '').trim() || '-')}</td>
-            <td class="py-2.5 px-2.5 text-slate-600 text-xs sm:text-sm">${escapeHtml(normalizeDetailDateTime(l.time))}</td>
-            ${canAdmin ? `<td class="py-2.5 px-2.5 text-center whitespace-nowrap"><div class="inline-flex items-center justify-center gap-1.5">
+            <td class="py-2.5 px-2.5 text-slate-600 text-xs sm:text-sm col-nowrap">${escapeHtml(normalizeDetailDateTime(l.time))}</td>
+            ${canAdmin ? `<td class="py-2.5 px-2.5 text-center col-nowrap"><div class="inline-flex items-center justify-center gap-1.5">
               <button type="button" data-log-id="${l.id}" class="delete-payment-log-btn px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Xóa</button>
               <button type="button" data-log-id="${l.id}" class="undo-payment-log-btn px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 cursor-pointer">Hoàn tác</button>
             </div></td>` : ''}
@@ -3874,54 +3998,105 @@
       setText('btnCopyQrAccount', activeQrTab === 'momo' ? '📋 Sao chép SĐT MoMo' : '📋 Sao chép số tài khoản');
     }
 
-    function openQrModal(memberName) {
-      const target = memberName || getActiveOrdererName() || (cloudData.members[0]?.name || 'Thành viên');
-      const mem = findMemberByFlexibleName(target);
+    async function openQrModal(memberName) {
+      if (!hasAnySession()) {
+        alert('Vui lòng đăng nhập thành viên để xem mã QR & MoMo thanh toán!');
+        renderGateScreen();
+        return;
+      }
+      if (isMemberLoggedIn() && !validateCurrentMemberAccess()) {
+        renderGateScreen();
+        return;
+      }
+
+      if (cloudData.paymentConfig?.encryptedPayload && !securePaymentVault.accountNo && !securePaymentVault.momoPhone && !securePaymentVault.momoQrImage) {
+        try {
+          const dec = await decryptCloudPaymentPayload(cloudData.paymentConfig.encryptedPayload);
+          if (dec && typeof dec === 'object') {
+            securePaymentVault = {
+              bankCode: String(dec.bankCode || 'MB').toUpperCase(),
+              accountNo: String(dec.accountNo || ''),
+              accountName: String(dec.accountName || '').toUpperCase(),
+              defaultNote: String(dec.defaultNote || 'COM TRUA'),
+              momoPhone: String(dec.momoPhone || ''),
+              momoOwner: String(dec.momoOwner || ''),
+              momoQrImage: String(dec.momoQrImage || '')
+            };
+          }
+        } catch (e) {}
+      }
+
       const canAdmin = hasAdmin();
+      const target = canAdmin
+        ? (memberName || getActiveOrdererName() || (cloudData.members[0]?.name || 'Thành viên'))
+        : (memberName || sessionState.currentMember);
+      const mem = findMemberByFlexibleName(target);
+      isQrAccountRevealed = false;
+
+      setHidden('qrAdminConfigCol', !canAdmin);
       setHidden('adminQrSaveGroup', !canAdmin);
       setHidden('adminMomoSaveGroup', !canAdmin);
-      const activeVault = (cloudData.paymentConfig && (cloudData.paymentConfig.accountNo || cloudData.paymentConfig.momoPhone || cloudData.paymentConfig.momoQrImage))
-        ? { ...securePaymentVault, ...cloudData.paymentConfig }
-        : securePaymentVault;
+      setHidden('qrConfirmPayGroup', !canAdmin);
 
-      setVal('qrBankSelect', activeVault.bankCode || 'MB');
-      setVal('qrAccountInput', canAdmin ? (activeVault.accountNo || '') : (activeVault.accountNo ? maskSecret(activeVault.accountNo) : ''));
-      setVal('qrAccountNameInput', activeVault.accountName || '');
-      setVal('qrAmountInput', mem ? getMemberOrderStats(mem).remainingDebt : 0);
-      setVal('qrNoteInput', `COM TRUA ${mem ? mem.name : target}`.toUpperCase().replace(/\s+/g, ' ').trim());
-      setVal('qrMomoPhoneInput', canAdmin ? (activeVault.momoPhone || '') : (activeVault.momoPhone ? maskSecret(activeVault.momoPhone) : ''));
-      setVal('qrMomoOwnerInput', activeVault.momoOwner || '');
-      setVal('qrMomoImageInput', canAdmin ? (activeVault.momoQrImage || '') : (activeVault.momoQrImage ? '🔒 Đã cấu hình mã QR MoMo bảo mật' : ''));
+      const modalCard = $('qrModalCard');
+      const previewCol = $('qrPreviewCol');
+      if (modalCard && previewCol) {
+        if (canAdmin) {
+          modalCard.classList.remove('max-w-md');
+          modalCard.classList.add('max-w-3xl');
+          previewCol.classList.remove('md:col-span-12');
+          previewCol.classList.add('md:col-span-6');
+        } else {
+          modalCard.classList.remove('max-w-3xl');
+          modalCard.classList.add('max-w-md');
+          previewCol.classList.remove('md:col-span-6');
+          previewCol.classList.add('md:col-span-12');
+        }
+      }
 
-      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput', 'qrMomoFileInput'].forEach(id => { if ($(id)) $(id).disabled = !canAdmin; });
-      if ($('qrAccountInput')) $('qrAccountInput').type = canAdmin ? 'password' : 'text';
-      if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = canAdmin ? 'password' : 'text';
+      const baseNote = (securePaymentVault.defaultNote || 'COM TRUA').trim().toUpperCase();
+      const personTag = (mem ? mem.name : target).toUpperCase().replace(/\s+/g, ' ').trim();
+      const fullTransferNote = `${baseNote} ${personTag}`.trim();
+      const debtAmount = mem ? Math.max(0, getMemberOrderStats(mem).remainingDebt) : 0;
+
+      setVal('qrBankSelect', securePaymentVault.bankCode || 'MB');
+      setVal('qrAccountInput', canAdmin ? (securePaymentVault.accountNo || '') : '');
+      setVal('qrAccountNameInput', securePaymentVault.accountName || '');
+      setVal('qrAmountInput', debtAmount);
+      setVal('qrNoteInput', fullTransferNote);
+      setVal('qrMomoPhoneInput', canAdmin ? (securePaymentVault.momoPhone || '') : '');
+      setVal('qrMomoOwnerInput', securePaymentVault.momoOwner || '');
+      setVal('qrMomoImageInput', canAdmin ? (securePaymentVault.momoQrImage || '') : '');
+
+      if ($('qrAccountInput')) $('qrAccountInput').type = 'password';
+      if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = 'password';
+
       switchQrModalTab(activeQrTab);
       updateVietQrPreview();
       openModal('qrModal');
     }
 
     function updateVietQrPreview() {
+      if (!hasAnySession()) return;
       const canAdmin = hasAdmin();
-      const activeVault = (cloudData.paymentConfig && (cloudData.paymentConfig.accountNo || cloudData.paymentConfig.momoPhone || cloudData.paymentConfig.momoQrImage))
-        ? { ...securePaymentVault, ...cloudData.paymentConfig }
-        : securePaymentVault;
-      const bank = (canAdmin ? ($('qrBankSelect')?.value || activeVault.bankCode) : (activeVault.bankCode || 'MB')).trim().toUpperCase();
-      const acc = (canAdmin ? ($('qrAccountInput')?.value || activeVault.accountNo) : (activeVault.accountNo || '')).trim();
-      const owner = (canAdmin ? ($('qrAccountNameInput')?.value || activeVault.accountName) : (activeVault.accountName || '')).trim().toUpperCase();
+      const bank = (canAdmin ? ($('qrBankSelect')?.value || securePaymentVault.bankCode) : (securePaymentVault.bankCode || 'MB')).trim().toUpperCase();
+      const acc = (canAdmin ? ($('qrAccountInput')?.value || securePaymentVault.accountNo) : (securePaymentVault.accountNo || '')).trim();
+      const owner = (canAdmin ? ($('qrAccountNameInput')?.value || securePaymentVault.accountName) : (securePaymentVault.accountName || '')).trim().toUpperCase();
       const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
-      const note = ($('qrNoteInput')?.value || '').trim();
-      const momo = (canAdmin ? ($('qrMomoPhoneInput')?.value || activeVault.momoPhone) : (activeVault.momoPhone || '')).trim();
-      const momoOwner = (canAdmin ? ($('qrMomoOwnerInput')?.value || activeVault.momoOwner) : (activeVault.momoOwner || '')).trim();
-      const momoImgVal = (canAdmin ? ($('qrMomoImageInput')?.value ?? activeVault.momoQrImage) : (activeVault.momoQrImage || '')).trim();
+      const note = ($('qrNoteInput')?.value || securePaymentVault.defaultNote || 'COM TRUA').trim();
+      const momo = (canAdmin ? ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone) : (securePaymentVault.momoPhone || '')).trim();
+      const momoOwner = (canAdmin ? ($('qrMomoOwnerInput')?.value || securePaymentVault.momoOwner) : (securePaymentVault.momoOwner || '')).trim();
+      const momoImgVal = (canAdmin ? ($('qrMomoImageInput')?.value ?? securePaymentVault.momoQrImage) : (securePaymentVault.momoQrImage || '')).trim();
 
-      const isRevealed = canAdmin && ($('qrAccountInput')?.type === 'text' || $('qrMomoPhoneInput')?.type === 'text');
       setText('qrSummaryBank', bank || '--');
-      setText('qrSummaryAccount', isRevealed ? (acc || 'Chưa cấu hình') : maskSecret(acc));
+      setText('qrSummaryAccount', isQrAccountRevealed ? (acc || 'Chưa cấu hình') : maskSecret(acc));
       setText('qrSummaryOwner', owner || '--');
-      setText('qrSummaryMomo', isRevealed ? (momo || 'Chưa cấu hình') : maskSecret(momo));
+      setText('qrSummaryMomo', isQrAccountRevealed ? (momo || 'Chưa cấu hình') : maskSecret(momo));
       setText('qrSummaryAmount', formatVND(amount));
       setText('qrSummaryNote', note || '--');
+      if ($('btnToggleRevealAccount')) {
+        $('btnToggleRevealAccount').textContent = isQrAccountRevealed ? '🙈' : '👁️';
+      }
 
       if (bank && acc) {
         const params = new URLSearchParams();
@@ -4367,31 +4542,33 @@
       $('btnSaveSecureVietQr')?.addEventListener('click', saveSecurePaymentConfig);
       $('btnSaveSecureMomo')?.addEventListener('click', saveSecurePaymentConfig);
       $('btnToggleRevealAccount')?.addEventListener('click', () => {
-        if (!hasAdmin()) return;
-        const accInp = $('qrAccountInput');
-        const momoInp = $('qrMomoPhoneInput');
-        const nextType = accInp?.type === 'password' ? 'text' : 'password';
-        if (accInp) accInp.type = nextType;
-        if (momoInp) momoInp.type = nextType;
+        if (!hasAnySession()) return;
+        isQrAccountRevealed = !isQrAccountRevealed;
+        if (hasAdmin()) {
+          const accInp = $('qrAccountInput');
+          const momoInp = $('qrMomoPhoneInput');
+          const nextType = isQrAccountRevealed ? 'text' : 'password';
+          if (accInp) accInp.type = nextType;
+          if (momoInp) momoInp.type = nextType;
+        }
         updateVietQrPreview();
       });
       $('btnDownloadQrImage')?.addEventListener('click', () => {
+        if (!hasAnySession()) return;
         const url = activeQrTab === 'momo' ? currentMomoQrUrl : currentQrUrl;
         if (!url) return showToast(activeQrTab === 'momo' ? 'Chưa có ảnh QR hoặc SĐT MoMo!' : 'Chưa có mã QR ngân hàng để tải!');
         const a = document.createElement('a');
         a.href = url;
-        a.download = activeQrTab === 'momo' ? 'momo-qr.png' : `vietqr-${($('qrBankSelect')?.value || 'bank').toLowerCase()}.png`;
+        a.download = activeQrTab === 'momo' ? 'momo-qr.png' : `vietqr-${(securePaymentVault.bankCode || 'bank').toLowerCase()}.png`;
         document.body.appendChild(a); a.click(); a.remove();
       });
       $('btnCopyQrAccount')?.addEventListener('click', () => {
-        const activeVault = (cloudData.paymentConfig && (cloudData.paymentConfig.accountNo || cloudData.paymentConfig.momoPhone))
-          ? { ...securePaymentVault, ...cloudData.paymentConfig }
-          : securePaymentVault;
+        if (!hasAnySession()) return;
         const val = activeQrTab === 'momo'
-          ? ((hasAdmin() ? $('qrMomoPhoneInput')?.value : activeVault.momoPhone) || activeVault.momoPhone || '').trim()
-          : ((hasAdmin() ? $('qrAccountInput')?.value : activeVault.accountNo) || activeVault.accountNo || '').trim();
+          ? ((hasAdmin() ? $('qrMomoPhoneInput')?.value : securePaymentVault.momoPhone) || securePaymentVault.momoPhone || '').trim()
+          : ((hasAdmin() ? $('qrAccountInput')?.value : securePaymentVault.accountNo) || securePaymentVault.accountNo || '').trim();
         if (!val) return showToast(activeQrTab === 'momo' ? 'Chưa có số điện thoại MoMo!' : 'Chưa có số tài khoản để sao chép!');
-        navigator.clipboard?.writeText(val).then(() => showToast(activeQrTab === 'momo' ? 'Đã sao chép SĐT MoMo vào bộ nhớ tạm (ẩn hiển thị)!' : 'Đã sao chép STK vào bộ nhớ tạm (ẩn hiển thị)!'));
+        navigator.clipboard?.writeText(val).then(() => showToast(activeQrTab === 'momo' ? 'Đã sao chép số điện thoại MoMo!' : 'Đã sao chép số tài khoản!'));
       });
       $('btnConfirmQrMomoPayment')?.addEventListener('click', async () => {
         const payer = getActiveOrdererName() || (cloudData.members[0]?.name || 'Thành viên');
