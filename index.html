@@ -41,6 +41,54 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    @media (max-width: 767px) {
+      header > div:first-child { flex-wrap: wrap !important; overflow-x: visible !important; }
+      header > div:first-child > div:last-child { flex-wrap: wrap !important; }
+      #adminToolbar { flex-wrap: wrap !important; }
+      #mainTopNavBar { overflow-x: auto !important; white-space: nowrap !important; -webkit-overflow-scrolling: touch; }
+      #mainTopNavBar > div { flex-shrink: 0 !important; }
+      #adminKpiSection { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      #viewPanel-menu input, #viewPanel-menu button, #viewPanel-menu select,
+      #viewPanel-detail input, #viewPanel-detail button,
+      #viewPanel-debt button, #viewPanel-payments button, #viewPanel-payments select,
+      #viewPanel-admin input, #viewPanel-admin button,
+      #qrModal input, #qrModal select, #qrModal button,
+      #confirmPaymentModal input, #confirmPaymentModal button,
+      #zaloImportModal input, #zaloImportModal button {
+        min-height: 42px;
+      }
+      #viewPanel-menu .draft-step-btn, #viewPanel-menu .delete-menu-dish-btn,
+      #viewPanel-menu #btnToggleSampleDropdown, #viewPanel-menu #btnCloseSampleDropdown {
+        min-height: 36px;
+        min-width: 36px;
+      }
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+      }
+      .overflow-x-auto table th,
+      .overflow-x-auto table td {
+        white-space: nowrap;
+      }
+      #editMemberAliasesModal > div,
+      #confirmPaymentModal > div,
+      #debtListModal > div,
+      #kitchenSummaryModal > div,
+      #qrModal > div,
+      #zaloImportModal > div {
+        width: 94vw !important;
+        max-width: 94vw !important;
+        max-height: 85vh !important;
+        overflow-y: auto !important;
+      }
+      #qrModal .grid.grid-cols-1.md\:grid-cols-12 {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#17253B] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -914,7 +962,8 @@
       orders: [],
       paymentLogs: [],
       importBatches: [],
-      adminConfig: {}
+      adminConfig: {},
+      paymentConfig: {}
     };
 
     let isSampleDropdownOpen = false;
@@ -1520,7 +1569,8 @@
           orders: cloudData.orders,
           paymentLogs: cloudData.paymentLogs,
           importBatches: cloudData.importBatches,
-          adminConfig: cloudData.adminConfig
+          adminConfig: cloudData.adminConfig,
+          paymentConfig: cloudData.paymentConfig
         }));
       } catch (e) {}
     }
@@ -1705,6 +1755,17 @@
         return matched ? { ...o, memberId: String(matched.id), memberName: matched.name } : o;
       });
 
+      const paymentConfig = (root.paymentConfig && typeof root.paymentConfig === 'object') ? root.paymentConfig : {};
+      if (paymentConfig.bankCode || paymentConfig.accountNo || paymentConfig.momoPhone || paymentConfig.momoQrImage) {
+        securePaymentVault = {
+          bankCode: String(paymentConfig.bankCode || securePaymentVault.bankCode || 'MB').toUpperCase(),
+          accountNo: String(paymentConfig.accountNo || securePaymentVault.accountNo || ''),
+          accountName: String(paymentConfig.accountName || securePaymentVault.accountName || '').toUpperCase(),
+          momoPhone: String(paymentConfig.momoPhone || securePaymentVault.momoPhone || ''),
+          momoOwner: String(paymentConfig.momoOwner || securePaymentVault.momoOwner || ''),
+          momoQrImage: String(paymentConfig.momoQrImage || securePaymentVault.momoQrImage || '')
+        };
+      }
       cloudData = {
         isLocked: Boolean(root.isLocked),
         menuPublished: root.menuPublished !== undefined ? Boolean(root.menuPublished) : true,
@@ -1716,8 +1777,12 @@
         orders: enrichedOrders,
         paymentLogs,
         importBatches,
-        adminConfig
+        adminConfig,
+        paymentConfig
       };
+      if ($('qrModal') && !$('qrModal').classList.contains('hidden')) {
+        updateVietQrPreview();
+      }
       saveLocalBackupSnapshot();
     }
 
@@ -1846,7 +1911,8 @@
               isLocked: false, menuPublished: true, kitchenStatus: 'pending',
               priceRules: { normal: 40000, noRice: 30000, special: 42000 },
               sampleDishes: [], members: [], menuItems: [], orders: [], paymentLogs: [], importBatches: [],
-              adminConfig: { password: DEFAULT_ADMIN_PASS }
+              adminConfig: { password: DEFAULT_ADMIN_PASS },
+              paymentConfig: {}
             };
             ingestCloudSnapshot(seedRoot);
             updateFirebaseStatusUI('online', '🟢 Đã đồng bộ');
@@ -1884,6 +1950,10 @@
         momoOwner: ($('qrMomoOwnerInput')?.value || '').trim(),
         momoQrImage: ($('qrMomoImageInput')?.value || securePaymentVault.momoQrImage || '').trim()
       };
+      cloudData.paymentConfig = {
+        ...securePaymentVault,
+        updatedAt: getNowTimeVN()
+      };
       try {
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -1891,8 +1961,10 @@
         const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(securePaymentVault)));
         localStorage.setItem(SECURE_PAYMENT_KEY, JSON.stringify({ s: Array.from(salt), iv: Array.from(iv), d: Array.from(new Uint8Array(cipher)) }));
       } catch (e) {}
+      saveLocalBackupSnapshot();
       updateVietQrPreview();
-      showToast('Đã mã hóa và lưu thông tin chuyển khoản an toàn!');
+      await writeCloudPath('paymentConfig', cloudData.paymentConfig);
+      showToast('Đã đồng bộ mã QR Ngân hàng & MoMo lên Firebase an toàn!');
     }
 
     async function loadSecurePaymentConfig() {
@@ -3808,34 +3880,42 @@
       const canAdmin = hasAdmin();
       setHidden('adminQrSaveGroup', !canAdmin);
       setHidden('adminMomoSaveGroup', !canAdmin);
-      setVal('qrBankSelect', securePaymentVault.bankCode || 'MB');
-      setVal('qrAccountInput', securePaymentVault.accountNo || '');
-      setVal('qrAccountNameInput', securePaymentVault.accountName || '');
+      const activeVault = (cloudData.paymentConfig && (cloudData.paymentConfig.accountNo || cloudData.paymentConfig.momoPhone || cloudData.paymentConfig.momoQrImage))
+        ? { ...securePaymentVault, ...cloudData.paymentConfig }
+        : securePaymentVault;
+
+      setVal('qrBankSelect', activeVault.bankCode || 'MB');
+      setVal('qrAccountInput', canAdmin ? (activeVault.accountNo || '') : (activeVault.accountNo ? maskSecret(activeVault.accountNo) : ''));
+      setVal('qrAccountNameInput', activeVault.accountName || '');
       setVal('qrAmountInput', mem ? getMemberOrderStats(mem).remainingDebt : 0);
       setVal('qrNoteInput', `COM TRUA ${mem ? mem.name : target}`.toUpperCase().replace(/\s+/g, ' ').trim());
-      setVal('qrMomoPhoneInput', securePaymentVault.momoPhone || '');
-      setVal('qrMomoOwnerInput', securePaymentVault.momoOwner || '');
-      setVal('qrMomoImageInput', securePaymentVault.momoQrImage || '');
+      setVal('qrMomoPhoneInput', canAdmin ? (activeVault.momoPhone || '') : (activeVault.momoPhone ? maskSecret(activeVault.momoPhone) : ''));
+      setVal('qrMomoOwnerInput', activeVault.momoOwner || '');
+      setVal('qrMomoImageInput', canAdmin ? (activeVault.momoQrImage || '') : (activeVault.momoQrImage ? '🔒 Đã cấu hình mã QR MoMo bảo mật' : ''));
 
       ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput', 'qrMomoFileInput'].forEach(id => { if ($(id)) $(id).disabled = !canAdmin; });
-      if ($('qrAccountInput')) $('qrAccountInput').type = 'password';
-      if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = 'password';
+      if ($('qrAccountInput')) $('qrAccountInput').type = canAdmin ? 'password' : 'text';
+      if ($('qrMomoPhoneInput')) $('qrMomoPhoneInput').type = canAdmin ? 'password' : 'text';
       switchQrModalTab(activeQrTab);
       updateVietQrPreview();
       openModal('qrModal');
     }
 
     function updateVietQrPreview() {
-      const bank = ($('qrBankSelect')?.value || securePaymentVault.bankCode || 'MB').trim().toUpperCase();
-      const acc = ($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim();
-      const owner = ($('qrAccountNameInput')?.value || securePaymentVault.accountName || '').trim().toUpperCase();
+      const canAdmin = hasAdmin();
+      const activeVault = (cloudData.paymentConfig && (cloudData.paymentConfig.accountNo || cloudData.paymentConfig.momoPhone || cloudData.paymentConfig.momoQrImage))
+        ? { ...securePaymentVault, ...cloudData.paymentConfig }
+        : securePaymentVault;
+      const bank = (canAdmin ? ($('qrBankSelect')?.value || activeVault.bankCode) : (activeVault.bankCode || 'MB')).trim().toUpperCase();
+      const acc = (canAdmin ? ($('qrAccountInput')?.value || activeVault.accountNo) : (activeVault.accountNo || '')).trim();
+      const owner = (canAdmin ? ($('qrAccountNameInput')?.value || activeVault.accountName) : (activeVault.accountName || '')).trim().toUpperCase();
       const amount = Math.max(0, Number($('qrAmountInput')?.value) || 0);
       const note = ($('qrNoteInput')?.value || '').trim();
-      const momo = ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim();
-      const momoOwner = ($('qrMomoOwnerInput')?.value || securePaymentVault.momoOwner || '').trim();
-      const momoImgVal = ($('qrMomoImageInput')?.value ?? securePaymentVault.momoQrImage ?? '').trim();
+      const momo = (canAdmin ? ($('qrMomoPhoneInput')?.value || activeVault.momoPhone) : (activeVault.momoPhone || '')).trim();
+      const momoOwner = (canAdmin ? ($('qrMomoOwnerInput')?.value || activeVault.momoOwner) : (activeVault.momoOwner || '')).trim();
+      const momoImgVal = (canAdmin ? ($('qrMomoImageInput')?.value ?? activeVault.momoQrImage) : (activeVault.momoQrImage || '')).trim();
 
-      const isRevealed = $('qrAccountInput')?.type === 'text' || $('qrMomoPhoneInput')?.type === 'text';
+      const isRevealed = canAdmin && ($('qrAccountInput')?.type === 'text' || $('qrMomoPhoneInput')?.type === 'text');
       setText('qrSummaryBank', bank || '--');
       setText('qrSummaryAccount', isRevealed ? (acc || 'Chưa cấu hình') : maskSecret(acc));
       setText('qrSummaryOwner', owner || '--');
@@ -4304,11 +4384,14 @@
         document.body.appendChild(a); a.click(); a.remove();
       });
       $('btnCopyQrAccount')?.addEventListener('click', () => {
+        const activeVault = (cloudData.paymentConfig && (cloudData.paymentConfig.accountNo || cloudData.paymentConfig.momoPhone))
+          ? { ...securePaymentVault, ...cloudData.paymentConfig }
+          : securePaymentVault;
         const val = activeQrTab === 'momo'
-          ? (($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '').trim())
-          : (($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim());
+          ? ((hasAdmin() ? $('qrMomoPhoneInput')?.value : activeVault.momoPhone) || activeVault.momoPhone || '').trim()
+          : ((hasAdmin() ? $('qrAccountInput')?.value : activeVault.accountNo) || activeVault.accountNo || '').trim();
         if (!val) return showToast(activeQrTab === 'momo' ? 'Chưa có số điện thoại MoMo!' : 'Chưa có số tài khoản để sao chép!');
-        navigator.clipboard?.writeText(val).then(() => showToast(activeQrTab === 'momo' ? 'Đã sao chép SĐT MoMo!' : 'Đã sao chép số tài khoản!'));
+        navigator.clipboard?.writeText(val).then(() => showToast(activeQrTab === 'momo' ? 'Đã sao chép SĐT MoMo vào bộ nhớ tạm (ẩn hiển thị)!' : 'Đã sao chép STK vào bộ nhớ tạm (ẩn hiển thị)!'));
       });
       $('btnConfirmQrMomoPayment')?.addEventListener('click', async () => {
         const payer = getActiveOrdererName() || (cloudData.members[0]?.name || 'Thành viên');
