@@ -172,11 +172,16 @@
     #viewPanel-summary table th.summary-qty-col,
     #viewPanel-summary table td.summary-qty-col,
     #viewPanel-summary .table-responsive th.summary-qty-col,
-    #viewPanel-summary .table-responsive td.summary-qty-col {
+    #viewPanel-summary .table-responsive td.summary-qty-col,
+    #kitchenSummaryModal table th.summary-qty-col,
+    #kitchenSummaryModal table td.summary-qty-col,
+    #kitchenSummaryModal .table-responsive th.summary-qty-col,
+    #kitchenSummaryModal .table-responsive td.summary-qty-col {
       text-align: center !important;
       vertical-align: middle !important;
     }
-    #viewPanel-summary .summary-qty-val {
+    #viewPanel-summary .summary-qty-val,
+    #kitchenSummaryModal .summary-qty-val {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -451,27 +456,14 @@
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900 shrink-0">📝 Theo dõi chi tiết suất cơm</h3>
           <div id="detailControlsGroup" class="flex flex-wrap items-center justify-end gap-2 ml-auto">
-            <div id="detailSearchWrapper" class="relative flex items-center w-48 sm:w-56">
-              <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-blue-600" aria-hidden="true">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </span>
-              <input
-                type="text"
-                id="detailSearchInput"
-                autocomplete="off"
-                placeholder="Tìm theo tên"
-                oninput="window.handleDetailSearchInput && window.handleDetailSearchInput(this.value)"
-                class="w-full pl-8 pr-7 py-1.5 rounded-full bg-blue-50 border border-blue-300 text-xs sm:text-sm font-medium text-blue-900 placeholder-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 transition"
-              />
-              <button
-                type="button"
-                id="btnClearDetailSearch"
-                title="Xóa từ khóa tìm kiếm"
-                aria-label="Xóa từ khóa tìm kiếm"
-                class="hidden absolute inset-y-0 right-2 my-auto w-4 h-4 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200/80 hover:text-blue-900 text-[11px] font-extrabold leading-none cursor-pointer"
-              >✕</button>
+            <div id="detailSearchWrapper" class="flex items-center">
+              <select
+                id="detailFilterMemberSelect"
+                aria-label="Lọc theo thành viên"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
+              >
+                <option value="ALL">-- Tất cả thành viên --</option>
+              </select>
             </div>
             <form id="quickAddOrderForm" class="flex flex-wrap items-center gap-2">
               <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
@@ -824,7 +816,7 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-slate-900">🍳 Tổng Hợp Gửi Nhà Bếp</h3>
-          <p class="text-xs text-slate-500">Tự động gộp món trùng tên & phân loại Có cơm / Không cơm</p>
+          <p id="kitchenModalDateSubtitle" class="text-xs text-slate-500">Chỉ hiển thị danh sách món ăn đặt trong ngày · Tự động gộp món trùng tên</p>
         </div>
         <button type="button" data-close-modal="kitchenSummaryModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
       </div>
@@ -834,7 +826,7 @@
             <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold">
               <th class="py-2.5 px-3">Tên món</th>
               <th class="py-2.5 px-3 text-center col-nowrap">Loại cơm</th>
-              <th class="py-2.5 px-3 text-right col-nowrap">Số lượng</th>
+              <th class="py-2.5 px-3 text-center col-nowrap summary-qty-col">Số lượng</th>
             </tr>
           </thead>
           <tbody id="kitchenSummaryTableBody" class="divide-y divide-slate-100"></tbody>
@@ -2713,9 +2705,39 @@
       });
     }
 
+    function getOrderIsoDateVN(order) {
+      const imp = String(order?.importDate || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(imp)) return imp;
+      const created = String(order?.createdAt || '').trim();
+      const dmy = created.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      const iso = created.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+      if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+      return '';
+    }
+
+    function getCurrentDayOrdersForSummary() {
+      const allOrders = cloudData.orders || [];
+      if (!allOrders.length) return { orders: [], targetIso: getTodayIsoDateVN(), displayDate: formatIsoDateToVN(getTodayIsoDateVN()) };
+      const todayIso = getTodayIsoDateVN();
+      const todayOrders = allOrders.filter(o => {
+        const d = getOrderIsoDateVN(o);
+        return !d || d === todayIso;
+      });
+      if (todayOrders.length > 0) {
+        return { orders: todayOrders, targetIso: todayIso, displayDate: formatIsoDateToVN(todayIso) };
+      }
+      const validDates = allOrders.map(getOrderIsoDateVN).filter(Boolean).sort();
+      const latestIso = validDates.length ? validDates[validDates.length - 1] : todayIso;
+      const latestOrders = allOrders.filter(o => getOrderIsoDateVN(o) === latestIso);
+      return { orders: latestOrders, targetIso: latestIso, displayDate: formatIsoDateToVN(latestIso) };
+    }
+
     function openKitchenSummaryModal() {
+      const { orders: dayOrders, displayDate } = getCurrentDayOrdersForSummary();
+      setText('kitchenModalDateSubtitle', `Ngày ${displayDate} · Chỉ lấy đơn trong ngày & tự động gộp món trùng tên`);
       const grouped = new Map();
-      cloudData.orders.forEach(o => {
+      dayOrders.forEach(o => {
         const meta = extractOrderDishMeta(o);
         const key = `${meta.baseName.toLowerCase()}__${meta.riceType}`;
         const cur = grouped.get(key) || { dishName: meta.baseName, riceType: meta.riceType, qty: 0 };
@@ -2726,15 +2748,15 @@
       const totalQty = items.reduce((s, x) => s + x.qty, 0);
 
       if (!items.length) {
-        setHtml('kitchenSummaryTableBody', '<tr><td colspan="3" class="py-8 text-center text-slate-400">Chưa có món nào để gửi nhà bếp.</td></tr>');
+        setHtml('kitchenSummaryTableBody', '<tr><td colspan="3" class="py-8 text-center text-slate-400">Chưa có món nào đặt trong ngày hôm nay để gửi nhà bếp.</td></tr>');
         lastKitchenSummaryText = '';
       } else {
         setHtml('kitchenSummaryTableBody', items.map(x => `<tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(x.dishName)}</td>
           <td class="py-2.5 px-3 text-center col-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${x.riceType === 'Có cơm' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(x.riceType)}</span></td>
-          <td class="py-2.5 px-3 text-right font-extrabold text-blue-700 col-nowrap">${x.qty}</td>
+          <td class="py-2.5 px-3 text-center font-extrabold text-blue-700 col-nowrap summary-qty-col"><span class="summary-qty-val">${x.qty}</span></td>
         </tr>`).join(''));
-        lastKitchenSummaryText = [`TỔNG HỢP GỬI NHÀ BẾP (${getTodayVN()}):`, ...items.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`), `Tổng cộng: ${totalQty} suất`].join('\n');
+        lastKitchenSummaryText = [`TỔNG HỢP GỬI NHÀ BẾP (${displayDate}):`, ...items.map(x => `- ${x.dishName} [${x.riceType}]: ${x.qty}`), `Tổng cộng: ${totalQty} suất`].join('\n');
       }
       setText('kitchenModalTotalQty', `${totalQty} phần`);
       openModal('kitchenSummaryModal');
@@ -3282,13 +3304,13 @@
     }
 
     function renderSummaryView() {
-      const orders = cloudData.orders || [];
+      const { orders, displayDate } = getCurrentDayOrdersForSummary();
       const totalQty = orders.reduce((s, o) => s + (Number(o.qty) || 1), 0);
       const totalAmount = orders.reduce((s, o) => s + getOrderLineTotal(o), 0);
-      setText('summaryTotalText', `${totalQty} phần · ${formatVND(totalAmount)}`);
+      setText('summaryTotalText', `Ngày ${displayDate} · ${totalQty} phần · ${formatVND(totalAmount)}`);
 
       if (!orders.length) {
-        setHtml('summaryOrdersTableBody', '<tr><td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">Chưa có đơn đặt món nào.</td></tr>');
+        setHtml('summaryOrdersTableBody', `<tr><td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">Chưa có đơn đặt món nào trong ngày (${escapeHtml(displayDate)}).</td></tr>`);
         setHtml('summaryOrdersTableFoot', '');
         return;
       }
@@ -3390,35 +3412,22 @@
       });
     }
 
-    let detailSearchQuery = '';
+    let detailFilterMemberValue = 'ALL';
 
-    function handleDetailSearchInput(val) {
-      detailSearchQuery = String(val ?? '');
-      setHidden('btnClearDetailSearch', detailSearchQuery.length === 0);
-      renderDetailView();
-    }
-    window.handleDetailSearchInput = handleDetailSearchInput;
-
-    function clearDetailSearch() {
-      detailSearchQuery = '';
-      const inp = $('detailSearchInput');
-      if (inp) {
-        inp.value = '';
-        inp.focus();
-      }
-      setHidden('btnClearDetailSearch', true);
-      renderDetailView();
-    }
-
-    function filterOrdersByDetailSearch(ordersList, query) {
-      const normQuery = normalizeText(query);
-      if (!normQuery) return ordersList;
-      const tokens = normQuery.split(' ').filter(Boolean);
-      if (!tokens.length) return ordersList;
+    function filterOrdersByDetailMember(ordersList, selectedValue) {
+      const val = String(selectedValue || 'ALL').trim();
+      if (!val || val === 'ALL') return ordersList || [];
+      const matchedMember = findMemberByFlexibleName(val);
+      const targetNorm = normalizeText(matchedMember ? matchedMember.name : val);
+      const targetTok = getSortedTokensKey(matchedMember ? matchedMember.name : val);
       return (ordersList || []).filter(o => {
-        const meta = extractOrderDishMeta(o);
-        const haystack = normalizeText(`${o.memberName || ''} ${meta.baseName || ''} ${o.dishName || ''}`);
-        return tokens.every(tok => haystack.includes(tok));
+        if (matchedMember) {
+          const orderMember = findOrderMember(o, cloudData.members);
+          if (orderMember && String(orderMember.id) === String(matchedMember.id)) return true;
+        }
+        const oNorm = normalizeText(o.memberName);
+        const oTok = getSortedTokensKey(o.memberName);
+        return (targetNorm && oNorm === targetNorm) || (targetTok && oTok === targetTok);
       });
     }
 
@@ -3426,6 +3435,28 @@
       const canAdmin = hasAdmin();
       setHidden('quickAddOrderForm', !canAdmin);
       setHidden('detailActionColHeader', !canAdmin);
+
+      const memberNamesMap = new Map();
+      (cloudData.members || []).forEach(m => {
+        const clean = cleanDisplayName(m.name);
+        const key = normalizeText(clean);
+        if (clean && key && !memberNamesMap.has(key)) memberNamesMap.set(key, clean);
+      });
+      (cloudData.orders || []).forEach(o => {
+        const matched = findOrderMember(o, cloudData.members);
+        const clean = cleanDisplayName(matched ? matched.name : o.memberName);
+        const key = normalizeText(clean);
+        if (clean && key && !memberNamesMap.has(key)) memberNamesMap.set(key, clean);
+      });
+      const memberOptions = Array.from(memberNamesMap.values());
+      if (detailFilterMemberValue !== 'ALL' && !memberOptions.some(n => normalizeText(n) === normalizeText(detailFilterMemberValue))) {
+        detailFilterMemberValue = 'ALL';
+      }
+      setHtml(
+        'detailFilterMemberSelect',
+        '<option value="ALL">-- Tất cả thành viên --</option>' +
+          memberOptions.map(name => `<option value="${escapeHtml(name)}" ${normalizeText(name) === normalizeText(detailFilterMemberValue) ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')
+      );
 
       if (canAdmin) {
         setHtml('memberSuggestions', cloudData.members.map(m => `<option value="${escapeHtml(m.name)}"></option>`).join(''));
@@ -3436,11 +3467,11 @@
       }
 
       const allOrders = cloudData.orders || [];
-      const orders = filterOrdersByDetailSearch(allOrders, detailSearchQuery);
+      const orders = filterOrdersByDetailMember(allOrders, detailFilterMemberValue);
       const colSpanCount = canAdmin ? 5 : 4;
       const emptyMsg = !allOrders.length
         ? 'Chưa có suất đặt nào.'
-        : `Không tìm thấy suất cơm nào khớp với "${escapeHtml(detailSearchQuery)}".`;
+        : `Không có suất cơm nào của thành viên "${escapeHtml(detailFilterMemberValue)}".`;
       setHtml('detailOrdersTableBody', !orders.length
         ? `<tr><td colspan="${colSpanCount}" class="py-8 px-4 text-center text-sm text-slate-400">${emptyMsg}</td></tr>`
         : orders.map(o => {
@@ -4626,7 +4657,10 @@
         if (btn) deleteOrderedItem(btn.dataset.orderId);
       });
 
-      $('btnClearDetailSearch')?.addEventListener('click', clearDetailSearch);
+      $('detailFilterMemberSelect')?.addEventListener('change', e => {
+        detailFilterMemberValue = e.target.value || 'ALL';
+        renderDetailView();
+      });
       $('quickAddOrderForm')?.addEventListener('submit', handleQuickAddOrder);
       $('detailOrdersTableBody')?.addEventListener('click', e => {
         const editBtn = e.target.closest('.edit-detail-order-btn');
