@@ -296,7 +296,7 @@
             👥 Thành viên (<span id="topHeaderMemberCount">0</span>)
           </button>
 
-          <button type="button" id="btnOpenQrHeader" data-open-qr-settings="1" class="px-3 py-2 rounded-lg text-xs font-semibold text-pink-200 bg-[#2A1934] hover:bg-[#3A2247] border border-pink-500/40 whitespace-nowrap shrink-0 cursor-pointer">💳 QR & MoMo</button>
+          <button type="button" id="btnOpenQrHeader" data-open-qr-settings="1" class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-pink-200 bg-[#2A1934] hover:bg-[#3A2247] border border-pink-500/40 whitespace-nowrap shrink-0 cursor-pointer">💳 QR & MoMo</button>
 
           <button type="button" id="btnAdminAuth" class="hidden px-3 py-2 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 whitespace-nowrap shrink-0 cursor-pointer">🔐 Thoát Admin</button>
         </div>
@@ -2515,7 +2515,7 @@
       setText('navMemberSessionLabel', sessionState.currentMember);
       setHidden('navMemberBadge', !memberActive);
       setHidden('navMemberLogoutBtn', !memberActive);
-      ['adminToolbar', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu'].forEach(id => setHidden(id, !canAdmin));
+      ['adminToolbar', 'btnOpenQrHeader', 'navBtn-admin', 'adminKpiSection', 'adminKitchenSection', 'btnMenuImportZalo', 'btnTogglePublishMenu'].forEach(id => setHidden(id, !canAdmin));
       setHidden('navBtn-detail', false);
 
       setHidden('lockBadge', !cloudData.isLocked);
