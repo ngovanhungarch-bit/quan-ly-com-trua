@@ -2638,14 +2638,20 @@
       setText('menuCol2CountBadge', `${list.reduce((s, o) => s + (Number(o.qty) || 0), 0)} suất`);
       setHtml('menuCol2OrderedList', !list.length
         ? '<div class="py-12 text-center text-xs sm:text-sm text-slate-500 bg-white rounded-xl border border-emerald-100">Chưa có món nào được đặt trực tiếp trên web.</div>'
-        : list.map(o => `<div class="bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-2">
+        : list.map(o => {
+            const canDel = canDeleteOrderItem(o);
+            const delBtnHtml = canDel
+              ? `<button type="button" data-order-id="${o.id}" class="delete-ordered-item-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shrink-0 cursor-pointer">Xóa</button>`
+              : `<button type="button" disabled aria-disabled="true" title="Chỉ có thể xóa món do chính bạn đặt" class="delete-ordered-item-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-400 border border-slate-200 shrink-0 opacity-40 pointer-events-none cursor-not-allowed select-none">Xóa</button>`;
+            return `<div class="bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(o.memberName)} <span class="text-emerald-700">×${o.qty}</span></div>
               <div class="text-xs text-slate-600 truncate">${escapeHtml(o.dishName)} · <span class="font-semibold text-rose-600">${formatVND(getOrderLineTotal(o))}</span></div>
               <div class="text-[11px] text-slate-400">${escapeHtml(normalizeDetailDateTime(o.createdAt, o.importDate))}</div>
             </div>
-            ${canDeleteOrderItem(o) ? `<button type="button" data-order-id="${o.id}" class="delete-ordered-item-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 shrink-0 cursor-pointer">Xóa</button>` : ''}
-          </div>`).join(''));
+            ${delBtnHtml}
+          </div>`;
+          }).join(''));
     }
 
     async function applyMenuSelection() {
@@ -2976,16 +2982,6 @@
 
         if (nextDebt === 0) {
           paidOffCompletely = true;
-          clearedOrdersSnapshot = nextOrders
-            .filter(o => {
-              const om = findOrderMember(o, nextMembers);
-              return om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name);
-            })
-            .map(o => ({ ...o }));
-          nextOrders = nextOrders.filter(o => {
-            const om = findOrderMember(o, nextMembers);
-            return !(om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name));
-          });
           return {
             ...m,
             importedDebt: 0,
@@ -3091,16 +3087,6 @@
 
           if (nextDebt === 0) {
             paidOffCompletely = true;
-            clearedOrdersSnapshot = nextOrders
-              .filter(o => {
-                const om = findOrderMember(o, nextMembers);
-                return om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name);
-              })
-              .map(o => ({ ...o }));
-            nextOrders = nextOrders.filter(o => {
-              const om = findOrderMember(o, nextMembers);
-              return !(om ? String(om.id) === String(m.id) : getSortedTokensKey(o.memberName) === getSortedTokensKey(m.name));
-            });
             return {
               ...m,
               importedDebt: 0,
