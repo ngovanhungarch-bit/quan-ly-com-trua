@@ -1112,6 +1112,8 @@
     let draftSelection = {};
     let selectedDebtIds = new Set();
     let pendingPaymentMemberId = null;
+    let qrTargetMemberId = null;
+    let dailyClearedDateIso = '';
 
     let draftNewAliases = [];
     let editingMemberId = null;
@@ -1776,6 +1778,7 @@
           members: cloudData.members,
           menuItems: cloudData.menuItems,
           dailyOrderedItems: cloudData.dailyOrderedItems,
+          dailyClearedDateIso: dailyClearedDateIso || cloudData.dailyClearedDateIso || '',
           orders: cloudData.orders,
           paymentLogs: cloudData.paymentLogs,
           importBatches: cloudData.importBatches,
@@ -1863,6 +1866,7 @@
         members: cloudData.members,
         menuItems: cloudData.menuItems,
         dailyOrderedItems: cloudData.dailyOrderedItems,
+          dailyClearedDateIso: dailyClearedDateIso || cloudData.dailyClearedDateIso || '',
         orders: cloudData.orders,
         paymentLogs: cloudData.paymentLogs,
         importBatches: cloudData.importBatches,
@@ -2126,6 +2130,7 @@
         return matched ? { ...o, memberId: String(matched.id), memberName: matched.name } : o;
       });
 
+      dailyClearedDateIso = String(root.dailyClearedDateIso || '');
       const paymentConfig = (root.paymentConfig && typeof root.paymentConfig === 'object') ? root.paymentConfig : {};
       Promise.resolve(applyPaymentConfigFromCloud(paymentConfig)).catch(() => {});
 
@@ -2138,6 +2143,7 @@
         members: syncedMembers,
         menuItems: normalizeArrayNode(root.menuItems).map(item => ({ id: String(item.id || uid('m')), name: cleanDishNameForDisplay(item.name) || String(item.name || '').trim(), price: Number(item.price) || 0 })).filter(item => item.name),
         dailyOrderedItems: enrichedDailyOrdered,
+        dailyClearedDateIso: String(root.dailyClearedDateIso || ''),
         orders: enrichedOrders,
         paymentLogs,
         importBatches,
@@ -2237,16 +2243,61 @@
         return matched ? { ...o, memberId: String(matched.id), memberName: matched.name } : o;
       });
 
-      localOrdersMutationAt = Date.now();
-      if (extraPaths.dailyOrderedItems !== undefined) {
-        localDailyOrderedMutationAt = Date.now();
+      // Đồng bộ tự động danh sách "Các món đã đặt" ở tab Thực đơn theo thay đổi ở tab Chi tiết
+      let nextDailyOrdered = extraPaths.dailyOrderedItems !== undefined
+        ? extraPaths.dailyOrderedItems
+        : [...getUnifiedDailyOrderedList()];
+
+      if (extraPaths.dailyOrderedItems === undefined) {
+        const orderMapById = new Map(syncedOrders.map(o => [String(o.id), o]));
+        const existingDailyIds = new Set(nextDailyOrdered.map(d => String(d.id)));
+
+        nextDailyOrdered = nextDailyOrdered
+          .filter(d => orderMapById.has(String(d.id)))
+          .map(d => ({ ...orderMapById.get(String(d.id)) }));
+
+        const todayIso = getTodayIsoDateVN();
+        if (dailyClearedDateIso !== todayIso) {
+          syncedOrders.forEach(o => {
+            if (o.source === 'web' && getOrderIsoDateVN(o) === todayIso && !existingDailyIds.has(String(o.id))) {
+              nextDailyOrdered.push({ ...o });
+            }
+          });
+        }
+      } else if (Array.isArray(extraPaths.dailyOrderedItems) && extraPaths.dailyOrderedItems.length > 0) {
+        dailyClearedDateIso = '';
       }
 
+      // Đồng bộ lại số tiền các dòng "Chờ duyệt" ở Lịch sử thanh toán nếu công nợ thực tế thay đổi
+      const prevCloudMembers = cloudData.members;
       cloudData.orders = syncedOrders;
       cloudData.members = nextMembers;
-      if (extraPaths.dailyOrderedItems !== undefined) cloudData.dailyOrderedItems = extraPaths.dailyOrderedItems;
+
+      let nextPaymentLogs = extraPaths.paymentLogs ? [...extraPaths.paymentLogs] : [...(cloudData.paymentLogs || [])];
+      let pendingLogsChanged = Boolean(extraPaths.paymentLogs);
+      nextPaymentLogs = nextPaymentLogs.map(log => {
+        if (!log || log.status !== 'pending') return log;
+        const owner = findMemberByFlexibleName(log.memberName, log.memberId || '');
+        if (!owner) return log;
+        const actualDebt = Math.max(0, getMemberOrderStats(owner).remainingDebt);
+        if (actualDebt <= 0) {
+          pendingLogsChanged = true;
+          return null;
+        }
+        if (Number(log.amount) !== actualDebt || log.memberName !== owner.name) {
+          pendingLogsChanged = true;
+          return { ...log, memberId: String(owner.id), memberName: owner.name, amount: actualDebt };
+        }
+        return log;
+      }).filter(Boolean);
+
+      localOrdersMutationAt = Date.now();
+      localDailyOrderedMutationAt = Date.now();
+
+      cloudData.dailyOrderedItems = nextDailyOrdered;
+      cloudData.dailyClearedDateIso = dailyClearedDateIso;
       if (extraPaths.importBatches) cloudData.importBatches = extraPaths.importBatches;
-      if (extraPaths.paymentLogs) cloudData.paymentLogs = extraPaths.paymentLogs;
+      if (pendingLogsChanged) cloudData.paymentLogs = nextPaymentLogs;
 
       saveLocalBackupSnapshot();
       broadcastSnapshotToPeers();
@@ -2257,11 +2308,12 @@
 
       const tasks = [
         writeCloudPath('orders', syncedOrders, { skipRender: true }),
-        writeCloudPath('members', nextMembers, { skipRender: true })
+        writeCloudPath('members', nextMembers, { skipRender: true }),
+        writeCloudPath('dailyOrderedItems', nextDailyOrdered, { skipRender: true }),
+        writeCloudPath('dailyClearedDateIso', dailyClearedDateIso, { skipRender: true })
       ];
-      if (extraPaths.dailyOrderedItems !== undefined) tasks.push(writeCloudPath('dailyOrderedItems', extraPaths.dailyOrderedItems, { skipRender: true }));
       if (extraPaths.importBatches) tasks.push(writeCloudPath('importBatches', extraPaths.importBatches, { skipRender: true }));
-      if (extraPaths.paymentLogs) tasks.push(writeCloudPath('paymentLogs', extraPaths.paymentLogs, { skipRender: true }));
+      if (pendingLogsChanged) tasks.push(writeCloudPath('paymentLogs', nextPaymentLogs, { skipRender: true }));
 
       await Promise.all(tasks);
       renderUI();
@@ -2775,10 +2827,14 @@
     function getUnifiedDailyOrderedList() {
       const dailyList = (cloudData.dailyOrderedItems || []).filter(o => o && o.source !== 'zalo');
       if (dailyList.length > 0) return dailyList;
-      if (localDailyOrderedMutationAt > 0 && (cloudData.dailyOrderedItems || []).length === 0) {
+      const todayIso = getTodayIsoDateVN();
+      if (
+        (localDailyOrderedMutationAt > 0 && (cloudData.dailyOrderedItems || []).length === 0) ||
+        dailyClearedDateIso === todayIso ||
+        cloudData.dailyClearedDateIso === todayIso
+      ) {
         return [];
       }
-      const todayIso = getTodayIsoDateVN();
       return (cloudData.orders || []).filter(o => {
         if (!o || o.source === 'zalo') return false;
         const d = getOrderIsoDateVN(o);
@@ -3022,15 +3078,22 @@
         if (!currentCount) return showToast('Danh sách "Các món đã đặt" hiện đang trống!');
         const ok = confirm(`Bạn có chắc chắn muốn LÀM MỚI (xóa hết ${currentCount} mục đang hiển thị) tại "Các món đã đặt" để chuẩn bị cho ngày mới không?\n\n✅ Lưu ý: Toàn bộ dữ liệu đơn hàng cũ trong Chi tiết, Tổng hợp, Công nợ và Lịch sử thanh toán vẫn được giữ nguyên 100%.`);
         if (!ok) return;
+        const todayIso = getTodayIsoDateVN();
         localDailyOrderedMutationAt = Date.now();
+        dailyClearedDateIso = todayIso;
         cloudData.dailyOrderedItems = [];
+        cloudData.dailyClearedDateIso = todayIso;
         saveLocalBackupSnapshot();
         broadcastSnapshotToPeers();
         renderUI();
         if ($('kitchenSummaryModal') && !$('kitchenSummaryModal').classList.contains('hidden')) {
           openKitchenSummaryModal(true);
         }
-        await writeCloudPath('dailyOrderedItems', []);
+        await Promise.all([
+          writeCloudPath('dailyOrderedItems', [], { skipRender: true }),
+          writeCloudPath('dailyClearedDateIso', todayIso, { skipRender: true })
+        ]);
+        renderUI();
         showToast('Đã dọn sạch danh sách hiển thị trong ngày (lịch sử & công nợ bảo toàn 100%)!');
       });
     }
@@ -3292,6 +3355,11 @@
         selectedDebtIds.delete(targetMemberId);
       }
 
+      const cleanedExistingLogs = (cloudData.paymentLogs || []).filter(l => {
+        if (!l || l.status !== 'pending') return true;
+        return !isSameMemberRecord({ id: targetMemberId, name: finalName }, l);
+      });
+
       const nextLogs = [
         {
           id: uid('pay'),
@@ -3310,7 +3378,7 @@
             wasSelectedInDebt
           }
         },
-        ...cloudData.paymentLogs
+        ...cleanedExistingLogs
       ];
 
       cloudData.orders = nextOrders;
@@ -3527,12 +3595,20 @@
           const om = findOrderMember(o, cloudData.members);
           return om ? String(om.id) !== String(memberId) : getSortedTokensKey(o.memberName) !== getSortedTokensKey(mem.name);
         });
+        const nextDaily = getUnifiedDailyOrderedList().filter(o => {
+          const om = findOrderMember(o, cloudData.members);
+          return om ? String(om.id) !== String(memberId) : getSortedTokensKey(o.memberName) !== getSortedTokensKey(mem.name);
+        });
+        const nextLogs = (cloudData.paymentLogs || []).filter(l => !(l.status === 'pending' && isSameMemberRecord(mem, l)));
         const rawMembers = cloudData.members.map(m => String(m.id) === String(memberId)
           ? { ...m, importedDebt: 0, totalPaid: 0, paidAmount: 0, totalAmount: 0, debt: 0 }
           : { ...m });
         selectedDebtIds.delete(memberId);
-        await persistOrdersAndDebts(nextOrders, rawMembers);
-        showToast(`Đã xóa dòng công nợ của ${mem.name}!`);
+        await persistOrdersAndDebts(nextOrders, rawMembers, [], {
+          dailyOrderedItems: nextDaily,
+          paymentLogs: nextLogs
+        });
+        showToast(`Đã xóa dòng công nợ & đồng bộ toàn bộ tab cho ${mem.name}!`);
       });
     }
 
@@ -4736,6 +4812,7 @@
         setVal('qrMomoImageInput', securePaymentVault.momoQrImage || '');
       }
 
+      qrTargetMemberId = opts.member ? String(opts.member.id) : (selectedDebtIds.size === 1 ? String(Array.from(selectedDebtIds)[0]) : null);
       let defaultAmount = Number(cloudData.priceRules?.normal) || 40000;
       let defaultNote = securePaymentVault.defaultNote || 'COM TRUA';
       if (opts.member) {
@@ -4769,7 +4846,11 @@
         const amt = Math.max(0, Number($('qrAmountInput')?.value) || 0);
         if (amt <= 0) return alert('Số tiền thanh toán phải lớn hơn 0đ!');
         let payerName = '';
-        if (selectedDebtIds.size === 1) {
+        if (qrTargetMemberId) {
+          const targetMem = cloudData.members.find(m => String(m.id) === String(qrTargetMemberId));
+          if (targetMem) payerName = targetMem.name;
+        }
+        if (!payerName && selectedDebtIds.size === 1) {
           const onlyId = Array.from(selectedDebtIds)[0];
           const found = cloudData.members.find(m => m.id === onlyId);
           if (found) payerName = found.name;
@@ -4787,6 +4868,7 @@
         }
         const channelText = activeQrTab === 'momo' ? 'Ví MoMo' : 'VietQR';
         const noteVal = (($('qrNoteInput')?.value || '').trim() || `Thanh toán qua ${channelText}`);
+        qrTargetMemberId = null;
         closeModal('qrModal');
         await recordPaymentTransaction(payerName, amt, noteVal);
         showToast(`Đã ghi nhận thanh toán ${formatVND(amt)} qua ${channelText} cho ${payerName}!`);
