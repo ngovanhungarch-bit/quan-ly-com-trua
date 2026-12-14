@@ -466,7 +466,15 @@
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900 shrink-0">📝 Theo dõi chi tiết suất cơm</h3>
           <div id="detailControlsGroup" class="flex flex-wrap items-center justify-end gap-2 ml-auto">
-            <div id="detailSearchWrapper" class="flex items-center">
+            <div id="detailSearchWrapper" class="flex flex-wrap items-center gap-2">
+              <select
+                id="detailFilterDateSelect"
+                aria-label="Lọc theo ngày đặt"
+                class="px-3 py-1.5 rounded-lg border border-blue-300 bg-blue-50/70 text-xs sm:text-sm font-bold text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
+              >
+                <option value="TODAY">📅 Hôm nay</option>
+                <option value="ALL">🗂️ Tất cả các ngày</option>
+              </select>
               <select
                 id="detailFilterMemberSelect"
                 aria-label="Lọc theo thành viên"
@@ -474,6 +482,12 @@
               >
                 <option value="ALL">-- Tất cả thành viên --</option>
               </select>
+              <button
+                type="button"
+                id="btnSimulateNextDay"
+                class="hidden px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold cursor-pointer"
+                title="Kiểm thử tự động làm mới danh sách khi sang ngày mới mà vẫn giữ nguyên dữ liệu cũ"
+              >⏭️ Giả lập sang ngày mới</button>
             </div>
             <form id="quickAddOrderForm" class="flex flex-wrap items-center gap-2">
               <input type="text" id="qdName" list="memberSuggestions" required placeholder="Tên *" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm w-32" />
@@ -1098,6 +1112,7 @@
       members: [],
       menuItems: [],
       dailyOrderedItems: [],
+      dailyActiveDateIso: '',
       orders: [],
       paymentLogs: [],
       importBatches: [],
@@ -2143,6 +2158,7 @@
         members: syncedMembers,
         menuItems: normalizeArrayNode(root.menuItems).map(item => ({ id: String(item.id || uid('m')), name: cleanDishNameForDisplay(item.name) || String(item.name || '').trim(), price: Number(item.price) || 0 })).filter(item => item.name),
         dailyOrderedItems: enrichedDailyOrdered,
+        dailyActiveDateIso: String(root.dailyActiveDateIso || ''),
         dailyClearedDateIso: String(root.dailyClearedDateIso || ''),
         orders: enrichedOrders,
         paymentLogs,
@@ -2824,10 +2840,17 @@
         }).join(''));
     }
 
+    let lastHighlightedOrderIds = new Set();
+    let detailFilterDateValue = 'TODAY';
+
     function getUnifiedDailyOrderedList() {
+      const todayIso = getTodayIsoDateVN();
+      const activeIso = String(cloudData.dailyActiveDateIso || '').trim();
+      if (activeIso && activeIso !== todayIso) {
+        return [];
+      }
       const dailyList = (cloudData.dailyOrderedItems || []).filter(o => o && o.source !== 'zalo');
       if (dailyList.length > 0) return dailyList;
-      const todayIso = getTodayIsoDateVN();
       if (
         (localDailyOrderedMutationAt > 0 && (cloudData.dailyOrderedItems || []).length === 0) ||
         dailyClearedDateIso === todayIso ||
@@ -2840,6 +2863,46 @@
         const d = getOrderIsoDateVN(o);
         return !d || d === todayIso;
       });
+    }
+
+    async function checkAndRolloverNewDay(forceSimulated = false) {
+      const todayIso = getTodayIsoDateVN();
+      const storedActiveIso = String(cloudData.dailyActiveDateIso || '').trim();
+
+      if (!forceSimulated && (!storedActiveIso || storedActiveIso === todayIso)) {
+        if (!storedActiveIso) {
+          cloudData.dailyActiveDateIso = todayIso;
+          saveLocalBackupSnapshot();
+        }
+        return false;
+      }
+
+      const prevCount = (cloudData.dailyOrderedItems || []).length;
+      localDailyOrderedMutationAt = Date.now();
+      dailyClearedDateIso = todayIso;
+      cloudData.dailyOrderedItems = [];
+      cloudData.dailyActiveDateIso = todayIso;
+      cloudData.dailyClearedDateIso = todayIso;
+      cloudData.kitchenStatus = 'pending';
+      draftSelection = {};
+
+      saveLocalBackupSnapshot();
+      broadcastSnapshotToPeers();
+      renderUI();
+
+      await Promise.all([
+        writeCloudPath('dailyOrderedItems', [], { skipRender: true }),
+        writeCloudPath('dailyActiveDateIso', todayIso, { skipRender: true }),
+        writeCloudPath('dailyClearedDateIso', todayIso, { skipRender: true }),
+        writeCloudPath('kitchenStatus', 'pending', { skipRender: true })
+      ]);
+      renderUI();
+      showToast(
+        forceSimulated
+          ? `Đã giả lập sang ngày mới: Làm mới ${prevCount} món hiển thị trong ngày (100% lịch sử & công nợ được giữ nguyên)!`
+          : `Chào ngày mới (${formatIsoDateToVN(todayIso)})! Đã làm mới danh sách đặt món hôm nay, dữ liệu các ngày trước vẫn được bảo toàn.`
+      );
+      return true;
     }
 
     function renderMenuView() {
@@ -2924,6 +2987,8 @@
         const rawOrdererName = getActiveOrdererName();
         if (!rawOrdererName) return alert('Vui lòng đăng nhập User hoặc Admin trước khi đặt món!');
 
+        await checkAndRolloverNewDay(false);
+
         const matchedMember = findMemberByFlexibleName(rawOrdererName);
         const canonicalOrdererName = cleanDisplayName(matchedMember ? matchedMember.name : rawOrdererName);
         const canonicalMemberId = matchedMember ? String(matchedMember.id) : '';
@@ -2945,6 +3010,7 @@
         const nextOrders = [...cloudData.orders];
         const baseDaily = getUnifiedDailyOrderedList();
         const nextDailyOrdered = [...baseDaily];
+        const newlyAddedIds = new Set();
         let addedAmount = 0;
 
         picks.forEach(([, d]) => {
@@ -2955,8 +3021,10 @@
           const lineTotal = unitPrice * e.qty;
           addedAmount += lineTotal;
           const baseName = cleanDishNameForDisplay(d.name) || 'Cơm trưa';
+          const newId = uid('ord');
+          newlyAddedIds.add(newId);
           const newOrderRecord = {
-            id: uid('ord'),
+            id: newId,
             memberId: canonicalMemberId,
             memberName: canonicalOrdererName,
             source: 'web',
@@ -2975,13 +3043,32 @@
         });
 
         draftSelection = {};
+        dailyClearedDateIso = '';
+        cloudData.dailyActiveDateIso = isoToday;
+        lastHighlightedOrderIds = newlyAddedIds;
+        detailFilterDateValue = 'TODAY';
+        detailFilterMemberValue = 'ALL';
+
         await persistOrdersAndDebts(
           nextOrders,
           cloudData.members,
           [{ id: canonicalMemberId, name: canonicalOrdererName }],
           { dailyOrderedItems: nextDailyOrdered }
         );
-        showToast(`Đã đặt ${formatVND(addedAmount)} cho ${canonicalOrdererName} & đồng bộ Công nợ!`);
+        await writeCloudPath('dailyActiveDateIso', isoToday, { skipRender: true });
+
+        // Tự động chuyển sang tab "Chi tiết" (Bảng các món đã đặt) và làm nổi bật dòng vừa đặt
+        switchMainTab('detail');
+        requestAnimationFrame(() => {
+          const highlightedRow = document.querySelector('#detailOrdersTableBody tr[data-newly-added="1"]');
+          if (highlightedRow) highlightedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        setTimeout(() => {
+          lastHighlightedOrderIds.clear();
+          if (sessionState.currentView === 'detail') renderDetailView();
+        }, 4500);
+
+        showToast(`Đã đặt ${formatVND(addedAmount)} cho ${canonicalOrdererName} & chuyển sang Chi tiết!`);
       });
     }
 
@@ -3792,6 +3879,25 @@
       const canAdmin = hasAdmin();
       setHidden('quickAddOrderForm', !canAdmin);
       setHidden('detailActionColHeader', !canAdmin);
+      setHidden('btnSimulateNextDay', !canAdmin);
+
+      const allOrders = cloudData.orders || [];
+      const todayIso = getTodayIsoDateVN();
+      const dateSet = new Set([todayIso]);
+      allOrders.forEach(o => {
+        const iso = getOrderIsoDateVN(o);
+        if (iso) dateSet.add(iso);
+      });
+      const sortedDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+      if (detailFilterDateValue !== 'TODAY' && detailFilterDateValue !== 'ALL' && !dateSet.has(detailFilterDateValue)) {
+        detailFilterDateValue = 'TODAY';
+      }
+      setHtml(
+        'detailFilterDateSelect',
+        `<option value="TODAY" ${detailFilterDateValue === 'TODAY' ? 'selected' : ''}>📅 Hôm nay (${formatIsoDateToVN(todayIso)})</option>` +
+        `<option value="ALL" ${detailFilterDateValue === 'ALL' ? 'selected' : ''}>🗂️ Tất cả các ngày (${allOrders.length})</option>` +
+        sortedDates.filter(d => d !== todayIso).map(d => `<option value="${d}" ${detailFilterDateValue === d ? 'selected' : ''}>📆 Ngày ${formatIsoDateToVN(d)}</option>`).join('')
+      );
 
       const memberNamesMap = new Map();
       (cloudData.members || []).forEach(m => {
@@ -3799,7 +3905,7 @@
         const key = normalizeText(clean);
         if (clean && key && !memberNamesMap.has(key)) memberNamesMap.set(key, clean);
       });
-      (cloudData.orders || []).forEach(o => {
+      allOrders.forEach(o => {
         const matched = findOrderMember(o, cloudData.members);
         const clean = cleanDisplayName(matched ? matched.name : o.memberName);
         const key = normalizeText(clean);
@@ -3823,12 +3929,17 @@
         setHtml('menuSuggestions', Array.from(combinedDishes.values()).map(n => `<option value="${escapeHtml(n)}"></option>`).join(''));
       }
 
-      const allOrders = cloudData.orders || [];
-      const orders = filterOrdersByDetailMember(allOrders, detailFilterMemberValue);
+      const dateFilteredOrders = allOrders.filter(o => {
+        if (detailFilterDateValue === 'ALL') return true;
+        const targetIso = detailFilterDateValue === 'TODAY' ? todayIso : detailFilterDateValue;
+        const ordIso = getOrderIsoDateVN(o);
+        return !ordIso || ordIso === targetIso;
+      });
+      const orders = filterOrdersByDetailMember(dateFilteredOrders, detailFilterMemberValue);
       const colSpanCount = canAdmin ? 5 : 4;
       const emptyMsg = !allOrders.length
         ? 'Chưa có suất đặt nào.'
-        : `Không có suất cơm nào của thành viên "${escapeHtml(detailFilterMemberValue)}".`;
+        : 'Không có suất cơm nào khớp bộ lọc ngày / thành viên đang chọn.';
       setHtml('detailOrdersTableBody', !orders.length
         ? `<tr><td colspan="${colSpanCount}" class="py-8 px-4 text-center text-sm text-slate-400">${emptyMsg}</td></tr>`
         : orders.map(o => {
@@ -3837,6 +3948,9 @@
           const amount = getOrderLineTotal(o);
           const formattedDateTime = normalizeDetailDateTime(o.createdAt, o.importDate);
           const dishDisplay = qty > 1 ? `${meta.baseName} (×${qty})` : meta.baseName;
+          const isNew = lastHighlightedOrderIds.has(String(o.id));
+          const rowClass = isNew ? 'bg-emerald-100/90 ring-2 ring-inset ring-emerald-500 transition-colors duration-500' : 'hover:bg-slate-50/80';
+          const newTag = isNew ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">Mới đặt</span>` : '';
           const actionCellHtml = canAdmin
             ? `<td class="py-2.5 px-4 text-center whitespace-nowrap">
                 <div class="inline-flex items-center justify-center gap-1.5">
@@ -3845,10 +3959,10 @@
                 </div>
               </td>`
             : '';
-          return `<tr class="hover:bg-slate-50/80">
+          return `<tr ${isNew ? 'data-newly-added="1"' : ''} class="${rowClass}">
             <td class="py-2.5 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(formattedDateTime)}</td>
             <td class="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(o.memberName || '')}</td>
-            <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(dishDisplay)}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(dishDisplay)}${newTag}</td>
             <td class="py-2.5 px-4 text-center font-extrabold text-rose-600 whitespace-nowrap">${formatVND(amount)}</td>
             ${actionCellHtml}
           </tr>`;
@@ -5111,6 +5225,14 @@
         try { await navigator.clipboard.writeText(lastKitchenSummaryText); showToast('Đã copy danh sách gửi nhà bếp!'); } catch (e) { alert(lastKitchenSummaryText); }
       });
 
+      $('detailFilterDateSelect')?.addEventListener('change', e => {
+        detailFilterDateValue = e.target.value || 'TODAY';
+        renderDetailView();
+      });
+      $('btnSimulateNextDay')?.addEventListener('click', async () => {
+        if (!hasAdmin()) return;
+        await checkAndRolloverNewDay(true);
+      });
       $('detailFilterMemberSelect')?.addEventListener('change', e => {
         detailFilterMemberValue = e.target.value || 'ALL';
         renderDetailView();
@@ -5410,6 +5532,8 @@
       bindEvents();
       renderUI();
       initRealtimeDatabase();
+      setTimeout(() => { checkAndRolloverNewDay(false); }, 1500);
+      setInterval(() => { checkAndRolloverNewDay(false); }, 30000);
     }
 
     initApp();
