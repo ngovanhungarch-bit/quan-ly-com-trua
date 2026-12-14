@@ -1112,6 +1112,7 @@
       members: [],
       menuItems: [],
       dailyOrderedItems: [],
+      _hasDailyNode: false,
       dailyActiveDateIso: '',
       orders: [],
       paymentLogs: [],
@@ -1793,6 +1794,8 @@
           members: cloudData.members,
           menuItems: cloudData.menuItems,
           dailyOrderedItems: cloudData.dailyOrderedItems,
+          _hasDailyNode: Boolean(cloudData._hasDailyNode),
+          dailyActiveDateIso: cloudData.dailyActiveDateIso || '',
           dailyClearedDateIso: dailyClearedDateIso || cloudData.dailyClearedDateIso || '',
           orders: cloudData.orders,
           paymentLogs: cloudData.paymentLogs,
@@ -2086,7 +2089,11 @@
         ? [...(cloudData.orders || [])]
         : normalizeArrayNode(root.orders).map(normalizeSingleOrderRecord).filter(o => o.memberName);
 
-      const hasDailyNode = Object.prototype.hasOwnProperty.call(root, 'dailyOrderedItems');
+      // Lưu ý: Firebase Realtime Database tự động xóa key nếu mảng rỗng [], nên kiểm tra thêm _dailyOrderedTs / dailyClearedDateIso / dailyActiveDateIso
+      const hasDailyNode = Object.prototype.hasOwnProperty.call(root, 'dailyOrderedItems')
+        || Number(root._dailyOrderedTs) > 0
+        || Boolean(root.dailyClearedDateIso)
+        || Boolean(root.dailyActiveDateIso);
       const dailyOrderedItems = ignoreRecentDailyFromRemote
         ? [...(cloudData.dailyOrderedItems || [])]
         : (hasDailyNode
@@ -2158,6 +2165,7 @@
         members: syncedMembers,
         menuItems: normalizeArrayNode(root.menuItems).map(item => ({ id: String(item.id || uid('m')), name: cleanDishNameForDisplay(item.name) || String(item.name || '').trim(), price: Number(item.price) || 0 })).filter(item => item.name),
         dailyOrderedItems: enrichedDailyOrdered,
+        _hasDailyNode: hasDailyNode,
         dailyActiveDateIso: String(root.dailyActiveDateIso || ''),
         dailyClearedDateIso: String(root.dailyClearedDateIso || ''),
         orders: enrichedOrders,
@@ -2307,10 +2315,12 @@
         return log;
       }).filter(Boolean);
 
-      localOrdersMutationAt = Date.now();
-      localDailyOrderedMutationAt = Date.now();
+      const mutationTs = Date.now();
+      localOrdersMutationAt = mutationTs;
+      localDailyOrderedMutationAt = mutationTs;
 
       cloudData.dailyOrderedItems = nextDailyOrdered;
+      cloudData._hasDailyNode = true;
       cloudData.dailyClearedDateIso = dailyClearedDateIso;
       if (extraPaths.importBatches) cloudData.importBatches = extraPaths.importBatches;
       if (pendingLogsChanged) cloudData.paymentLogs = nextPaymentLogs;
@@ -2326,6 +2336,8 @@
         writeCloudPath('orders', syncedOrders, { skipRender: true }),
         writeCloudPath('members', nextMembers, { skipRender: true }),
         writeCloudPath('dailyOrderedItems', nextDailyOrdered, { skipRender: true }),
+        writeCloudPath('_ordersTs', mutationTs, { skipRender: true }),
+        writeCloudPath('_dailyOrderedTs', mutationTs, { skipRender: true }),
         writeCloudPath('dailyClearedDateIso', dailyClearedDateIso, { skipRender: true })
       ];
       if (extraPaths.importBatches) tasks.push(writeCloudPath('importBatches', extraPaths.importBatches, { skipRender: true }));
@@ -2851,8 +2863,10 @@
       }
       const dailyList = (cloudData.dailyOrderedItems || []).filter(o => o && o.source !== 'zalo');
       if (dailyList.length > 0) return dailyList;
+      // Nếu Firebase hoặc thao tác cục bộ đã chủ động lưu mảng dailyOrderedItems rỗng (kể cả khi xóa món cuối cùng), tuyệt đối không fallback ngược lại cloudData.orders
       if (
-        (localDailyOrderedMutationAt > 0 && (cloudData.dailyOrderedItems || []).length === 0) ||
+        cloudData._hasDailyNode === true ||
+        localDailyOrderedMutationAt > 0 ||
         dailyClearedDateIso === todayIso ||
         cloudData.dailyClearedDateIso === todayIso
       ) {
@@ -3143,15 +3157,29 @@
         const item = currentList.find(o => String(o.id) === targetIdStr);
         if (!item || !canDeleteDailyOrderedItem(item)) return alert('Bạn không có quyền xóa món này!');
         const nextDaily = currentList.filter(o => String(o.id) !== targetIdStr);
-        localDailyOrderedMutationAt = Date.now();
+        const mutationTs = Date.now();
+        const todayIso = getTodayIsoDateVN();
+        localDailyOrderedMutationAt = mutationTs;
         cloudData.dailyOrderedItems = nextDaily;
+        cloudData._hasDailyNode = true;
+        cloudData.dailyActiveDateIso = todayIso;
+        if (nextDaily.length === 0) {
+          dailyClearedDateIso = todayIso;
+          cloudData.dailyClearedDateIso = todayIso;
+        }
         saveLocalBackupSnapshot();
         broadcastSnapshotToPeers();
         renderUI();
         if ($('kitchenSummaryModal') && !$('kitchenSummaryModal').classList.contains('hidden')) {
           openKitchenSummaryModal(true);
         }
-        await writeCloudPath('dailyOrderedItems', nextDaily);
+        await Promise.all([
+          writeCloudPath('dailyOrderedItems', nextDaily, { skipRender: true }),
+          writeCloudPath('_dailyOrderedTs', mutationTs, { skipRender: true }),
+          writeCloudPath('dailyActiveDateIso', todayIso, { skipRender: true }),
+          ...(nextDaily.length === 0 ? [writeCloudPath('dailyClearedDateIso', todayIso, { skipRender: true })] : [])
+        ]);
+        renderUI();
         showToast('Đã xóa món khỏi danh sách hiển thị trong ngày (lịch sử & công nợ giữ nguyên 100%)!');
       });
     }
@@ -3166,9 +3194,12 @@
         const ok = confirm(`Bạn có chắc chắn muốn LÀM MỚI (xóa hết ${currentCount} mục đang hiển thị) tại "Các món đã đặt" để chuẩn bị cho ngày mới không?\n\n✅ Lưu ý: Toàn bộ dữ liệu đơn hàng cũ trong Chi tiết, Tổng hợp, Công nợ và Lịch sử thanh toán vẫn được giữ nguyên 100%.`);
         if (!ok) return;
         const todayIso = getTodayIsoDateVN();
-        localDailyOrderedMutationAt = Date.now();
+        const mutationTs = Date.now();
+        localDailyOrderedMutationAt = mutationTs;
         dailyClearedDateIso = todayIso;
         cloudData.dailyOrderedItems = [];
+        cloudData._hasDailyNode = true;
+        cloudData.dailyActiveDateIso = todayIso;
         cloudData.dailyClearedDateIso = todayIso;
         saveLocalBackupSnapshot();
         broadcastSnapshotToPeers();
@@ -3178,6 +3209,8 @@
         }
         await Promise.all([
           writeCloudPath('dailyOrderedItems', [], { skipRender: true }),
+          writeCloudPath('_dailyOrderedTs', mutationTs, { skipRender: true }),
+          writeCloudPath('dailyActiveDateIso', todayIso, { skipRender: true }),
           writeCloudPath('dailyClearedDateIso', todayIso, { skipRender: true })
         ]);
         renderUI();
