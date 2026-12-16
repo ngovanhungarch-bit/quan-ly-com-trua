@@ -1465,10 +1465,13 @@
         lastRenderedDataDigest = nextDigest;
         validateCurrentMemberAccess();
         renderUI();
+        if ($('qrModal') && !$('qrModal').classList.contains('hidden')) {
+          updateVietQrPreview();
+        }
         if ($('kitchenSummaryModal') && !$('kitchenSummaryModal').classList.contains('hidden')) {
           openKitchenSummaryModal(true);
         }
-      }, 150);
+      }, 200);
     }
 
     function runGuardedAction(lockKey, ttlMs, fn) {
@@ -1555,6 +1558,13 @@
         const lower = word.toLocaleLowerCase('vi');
         return lower.charAt(0).toLocaleUpperCase('vi') + lower.slice(1);
       });
+    }
+
+    function toSentenceCase(str) {
+      const cleaned = String(str || '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) return '';
+      const lower = cleaned.toLocaleLowerCase('vi');
+      return lower.replace(/(^|[.!?]\s+)(\p{L})/gu, (match, prefix, ch) => prefix + ch.toLocaleUpperCase('vi'));
     }
 
     function cleanDisplayName(str) {
@@ -2175,6 +2185,23 @@
       }
     }
 
+    let isApplyingPeerSync = false;
+
+    function applyIncomingPeerSnapshot(snapshotObj, sig) {
+      if (!snapshotObj || typeof snapshotObj !== 'object') return;
+      if (sig && sig === lastPeerPayloadSignature) return;
+      if (isApplyingPeerSync) return;
+      lastPeerPayloadSignature = sig || lastPeerPayloadSignature;
+      isApplyingPeerSync = true;
+      try {
+        hasSnapshot = true;
+        ingestCloudSnapshot(snapshotObj, { fromPeer: true });
+        scheduleDebouncedPeerSyncRender();
+      } finally {
+        isApplyingPeerSync = false;
+      }
+    }
+
     function initInstantCrossTabSync() {
       try {
         if (typeof BroadcastChannel !== 'undefined') {
@@ -2185,29 +2212,21 @@
             if (payload.env && payload.env !== APP_ENV_INFO.env) return;
             if (payload.snapshot && typeof payload.snapshot === 'object') {
               const sig = `${payload.ts || 0}:${payload.senderTab}`;
-              if (sig === lastPeerPayloadSignature) return;
-              lastPeerPayloadSignature = sig;
-              hasSnapshot = true;
-              ingestCloudSnapshot(payload.snapshot, { fromPeer: true });
-              scheduleDebouncedPeerSyncRender();
+              applyIncomingPeerSnapshot(payload.snapshot, sig);
             }
           };
         }
       } catch (e) {}
 
       window.addEventListener('storage', (e) => {
-        // Chỉ đồng bộ dữ liệu chung (Thực đơn, Đơn hàng, Công nợ), tuyệt đối không đụng vào phiên đăng nhập của tab này
+        // Chỉ đồng bộ dữ liệu chung (Thực đơn, Đơn hàng, Công nợ), tuyệt đối không đụng vào phiên đăng nhập của tab này và không gọi ngược setItem
         if (e.key === LOCAL_STATE_BACKUP_KEY && e.newValue) {
           try {
             const parsed = JSON.parse(e.newValue);
             if (!parsed || parsed._senderTab === clientTabId) return;
             if (parsed._env && parsed._env !== APP_ENV_INFO.env) return;
             const sig = `${parsed._updatedAt || 0}:${parsed._senderTab}`;
-            if (sig === lastPeerPayloadSignature) return;
-            lastPeerPayloadSignature = sig;
-            hasSnapshot = true;
-            ingestCloudSnapshot(parsed, { fromPeer: true });
-            scheduleDebouncedPeerSyncRender();
+            applyIncomingPeerSnapshot(parsed, sig);
           } catch (err) {}
         }
       });
@@ -2579,7 +2598,10 @@
       if ($('qrModal') && !$('qrModal').classList.contains('hidden')) {
         updateVietQrPreview();
       }
-      saveLocalBackupSnapshot();
+      // Tuyệt đối không ghi ngược lại localStorage khi đang nhận dữ liệu đồng bộ từ tab khác (fromPeer) để tránh vòng lặp vô tận
+      if (!sourceMeta.fromPeer) {
+        saveLocalBackupSnapshot();
+      }
     }
 
     async function writeCloudPath(subPath, value, options = {}) {
@@ -3122,6 +3144,9 @@
       const el = $(id);
       if (!el) return;
       el.classList.add('hidden');
+      if (id === 'qrModal') {
+        el.style.display = '';
+      }
     };
 
     function logoutSession() {
@@ -4358,7 +4383,6 @@
         ? '<div class="px-3 py-2.5 text-xs text-slate-400 text-center">Không có món gợi ý khớp (có thể nhập tên món mới)</div>'
         : allDishes.map(d => `<button type="button" data-qd-dish-name="${escapeHtml(d.name)}" data-qd-dish-price="${d.price}" class="qd-combobox-item">
             <span class="font-semibold truncate">${escapeHtml(d.name)}</span>
-            <span class="text-[11px] font-extrabold text-emerald-700 shrink-0">${formatVND(d.price)}</span>
           </button>`).join('');
     }
 
@@ -5119,7 +5143,8 @@
         if (!hasAdmin()) return;
         const nameInp = $('sampleDishNameInput');
         const priceInp = $('sampleDishPriceInput');
-        const rawName = (nameInp?.value || '').trim().replace(/\s+/g, ' ');
+        const rawName = toSentenceCase((nameInp?.value || '').trim().replace(/\s+/g, ' '));
+        if (nameInp && rawName) nameInp.value = rawName;
         const price = Math.max(0, Number(priceInp?.value) || Number(cloudData.priceRules?.normal) || 40000);
         if (!rawName) return alert('Vui lòng nhập tên món ăn!');
 
@@ -5725,6 +5750,12 @@
       setHidden('adminQrSaveGroup', !canAdmin);
       setHidden('adminMomoSaveGroup', !canAdmin);
       setHidden('qrConfirmPayGroup', false);
+      const qrModalEl = $('qrModal');
+      if (qrModalEl) {
+        qrModalEl.style.zIndex = '99999';
+        qrModalEl.style.display = 'flex';
+        qrModalEl.classList.remove('hidden');
+      }
       if ($('qrModalCard')) {
         $('qrModalCard').style.maxWidth = canAdmin ? '820px' : '440px';
         $('qrModalCard').style.width = '95%';
@@ -5750,12 +5781,14 @@
         $('qrPreviewCol').style.margin = '0 auto';
       }
 
-      if (cloudData.paymentConfig && Object.keys(cloudData.paymentConfig).length) {
-        await applyPaymentConfigFromCloud(cloudData.paymentConfig);
-      }
-      if (!securePaymentVault.accountNo && !securePaymentVault.momoPhone && !securePaymentVault.momoQrImage) {
-        await loadSecurePaymentConfig();
-      }
+      try {
+        if (cloudData.paymentConfig && Object.keys(cloudData.paymentConfig).length) {
+          await applyPaymentConfigFromCloud(cloudData.paymentConfig);
+        }
+        if (!securePaymentVault.accountNo && !securePaymentVault.momoPhone && !securePaymentVault.momoQrImage) {
+          await loadSecurePaymentConfig();
+        }
+      } catch (err) {}
 
       if (canAdmin) {
         setVal('qrBankSelect', securePaymentVault.bankCode || 'MB');
@@ -5886,6 +5919,14 @@
         if (qrTabTrigger) {
           e.preventDefault();
           setActiveQrTab(qrTabTrigger.dataset.qrTab);
+          return;
+        }
+        const globalQrBtn = e.target.closest('.debt-qr-btn');
+        if (globalQrBtn && !globalQrBtn.closest('#debtTableBody')) {
+          e.preventDefault();
+          const targetId = String(globalQrBtn.dataset.memberId || '');
+          const mem = (cloudData.members || []).find(m => String(m.id) === targetId);
+          openQrModal({ member: mem, preferredTab: 'bank' });
         }
       });
       $('navMemberLogoutBtn')?.addEventListener('click', logoutSession);
@@ -5985,10 +6026,21 @@
         }
       });
 
+      ['blur', 'change'].forEach(evtName => {
+        $('menuDishName')?.addEventListener(evtName, () => {
+          const inp = $('menuDishName');
+          if (!inp) return;
+          const formatted = toSentenceCase(inp.value);
+          if (formatted) inp.value = formatted;
+        });
+      });
+
       $('menuCreateDishForm')?.addEventListener('submit', async e => {
         e.preventDefault();
         if (!canCurrentMemberCreateDish()) return alert('Bạn chưa được cấp quyền tạo món mới!');
-        const name = ($('menuDishName')?.value || '').trim();
+        const rawDishVal = ($('menuDishName')?.value || '').trim();
+        const name = toSentenceCase(rawDishVal);
+        if ($('menuDishName') && name) $('menuDishName').value = name;
         const price = Math.max(0, Number($('menuDishPrice')?.value) || 0);
         if (!name) return;
         isSampleDropdownOpen = false;
@@ -6309,6 +6361,14 @@
       });
 
       $('btnAddSampleDish')?.addEventListener('click', addSampleDishFromAdmin);
+      ['blur', 'change'].forEach(evtName => {
+        $('sampleDishNameInput')?.addEventListener(evtName, () => {
+          const inp = $('sampleDishNameInput');
+          if (!inp) return;
+          const formatted = toSentenceCase(inp.value);
+          if (formatted) inp.value = formatted;
+        });
+      });
       $('sampleDishNameInput')?.addEventListener('input', () => setMessageBox('sampleDishDuplicateError', ''));
       $('sampleDishNameInput')?.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); addSampleDishFromAdmin(); }
