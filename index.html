@@ -430,8 +430,8 @@
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" id="navBtn-menu" data-nav-tab="menu" class="nav-pill px-4 py-2 rounded-xl text-sm sm:text-base font-bold border-2 transition whitespace-nowrap shrink-0 cursor-pointer">📋 Thực đơn</button>
             <button type="button" id="navBtn-detail" data-nav-tab="detail" class="nav-pill px-4 py-2 rounded-xl text-sm sm:text-base font-bold border-2 transition whitespace-nowrap shrink-0 cursor-pointer">📝 Chi tiết</button>
-            <button type="button" id="navBtn-debt" data-nav-tab="debt" class="nav-pill px-4 py-2 rounded-xl text-sm sm:text-base font-bold border-2 transition whitespace-nowrap shrink-0 cursor-pointer">💳 Công nợ</button>
             <button type="button" id="navBtn-summary" data-nav-tab="summary" class="nav-pill px-4 py-2 rounded-xl text-sm sm:text-base font-bold border-2 transition whitespace-nowrap shrink-0 cursor-pointer">📊 Tổng hợp</button>
+            <button type="button" id="navBtn-debt" data-nav-tab="debt" class="nav-pill px-4 py-2 rounded-xl text-sm sm:text-base font-bold border-2 transition whitespace-nowrap shrink-0 cursor-pointer">💳 Công nợ</button>
             <button type="button" id="navBtn-payments" data-nav-tab="payments" class="nav-pill relative px-4 py-2 rounded-xl text-sm sm:text-base font-bold border-2 transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span>✅ Lịch sử thanh toán</span>
               <span id="paymentBadge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-[20px] px-1 rounded-full bg-red-600 text-white text-[11px] font-extrabold leading-none flex items-center justify-center shadow-md ring-2 ring-[#121D30] pointer-events-none select-none z-10">0</span>
@@ -636,6 +636,36 @@
         </div>
       </section>
 
+      <!-- 4. TỔNG HỢP -->
+      <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">📊 Tổng hợp</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Danh sách chi tiết & gom nhóm các món đã đặt trong ngày</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="summaryTotalText" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-sm font-extrabold">0 phần</span>
+            <button type="button" id="btnConfirmSummaryDebt" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition cursor-pointer whitespace-nowrap">✅ Xác nhận công nợ</button>
+          </div>
+        </div>
+
+        <div class="table-responsive border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
+                <th class="py-3 px-3.5 col-nowrap">Người đặt</th>
+                <th class="py-3 px-3.5">Món ăn</th>
+                <th class="py-3 px-3.5 text-center col-nowrap">Loại suất</th>
+                <th class="py-3 px-3.5 text-center col-nowrap summary-qty-col">Số lượng</th>
+                <th class="py-3 px-3.5 text-right col-nowrap">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody id="summaryOrdersTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            <tfoot id="summaryOrdersTableFoot" class="bg-slate-50 border-t-2 border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm"></tfoot>
+          </table>
+        </div>
+      </section>
+
       <!-- 3. CÔNG NỢ -->
       <section id="viewPanel-debt" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -662,32 +692,6 @@
         <div id="viewMembersDirectoryGrid" class="flex flex-col divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
       </section>
 
-      <!-- 4. TỔNG HỢP -->
-      <section id="viewPanel-summary" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">📊 Tổng hợp</h3>
-            <p class="text-xs sm:text-sm text-slate-500">Danh sách chi tiết & gom nhóm các món đã đặt trong ngày</p>
-          </div>
-          <span id="summaryTotalText" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-sm font-extrabold">0 phần</span>
-        </div>
-
-        <div class="table-responsive border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
-                <th class="py-3 px-3.5 col-nowrap">Người đặt</th>
-                <th class="py-3 px-3.5">Món ăn</th>
-                <th class="py-3 px-3.5 text-center col-nowrap">Loại suất</th>
-                <th class="py-3 px-3.5 text-center col-nowrap summary-qty-col">Số lượng</th>
-                <th class="py-3 px-3.5 text-right col-nowrap">Thành tiền</th>
-              </tr>
-            </thead>
-            <tbody id="summaryOrdersTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-            <tfoot id="summaryOrdersTableFoot" class="bg-slate-50 border-t-2 border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm"></tfoot>
-          </table>
-        </div>
-      </section>
 
       <!-- 5. LỊCH SỬ THANH TOÁN -->
       <section id="viewPanel-payments" class="view-panel hidden bg-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
@@ -3367,17 +3371,19 @@
     function getUnifiedDailyOrderedList() {
       const todayIso = getTodayIsoDateVN();
       const activeIso = String(cloudData.dailyActiveDateIso || '').trim();
-      if (activeIso && activeIso !== todayIso) {
-        return [];
-      }
+      const safeOrders = Array.isArray(cloudData.orders) ? cloudData.orders : [];
+      const safeDaily = Array.isArray(cloudData.dailyOrderedItems) ? cloudData.dailyOrderedItems : [];
       const isExplicitlyClearedToday = (dailyClearedDateIso === todayIso || cloudData.dailyClearedDateIso === todayIso);
       if (isExplicitlyClearedToday) {
         return [];
       }
-      const dailyList = (cloudData.dailyOrderedItems || []).filter(o => o && o.source !== 'zalo');
+      if (activeIso && activeIso !== todayIso) {
+        return [];
+      }
+      const dailyList = safeDaily.filter(o => o && o.source !== 'zalo');
       if (dailyList.length > 0) return dailyList;
-      // Nguồn dữ liệu duy nhất (Single Source of Truth): nếu chưa chủ động xóa sạch trong ngày, luôn đồng bộ từ danh sách orders của ngày hôm nay
-      return (cloudData.orders || []).filter(o => {
+      // Nguồn dữ liệu duy nhất (Single Source of Truth): luôn đồng bộ trực tiếp từ danh sách orders của ngày hôm nay
+      return safeOrders.filter(o => {
         if (!o || o.source === 'zalo') return false;
         const d = getOrderIsoDateVN(o);
         return !d || d === todayIso;
@@ -3525,7 +3531,11 @@
 
         const nowStr = getNowTimeVN();
         const isoToday = getTodayIsoDateVN();
-        const nextOrders = [...cloudData.orders];
+        // Reset cờ xóa ngày trước khi lấy danh sách gốc để đơn mới luôn được ghi và hiển thị ngay tại "Các món đã đặt"
+        dailyClearedDateIso = '';
+        cloudData.dailyClearedDateIso = '';
+        cloudData.dailyActiveDateIso = isoToday;
+        const nextOrders = [...(Array.isArray(cloudData.orders) ? cloudData.orders : [])];
         const baseDaily = getUnifiedDailyOrderedList();
         const nextDailyOrdered = [...baseDaily];
         const newlyAddedIds = new Set();
@@ -3558,24 +3568,30 @@
             createdAt: nowStr,
             received: false
           };
-          nextOrders.push(newOrderRecord);
-          nextDailyOrdered.push({ ...newOrderRecord });
+          nextDailyOrdered.push({ ...newOrderRecord, debtConfirmed: false });
         });
 
         draftSelection = {};
         dailyClearedDateIso = '';
+        cloudData.dailyClearedDateIso = '';
         cloudData.dailyActiveDateIso = isoToday;
         lastHighlightedOrderIds = newlyAddedIds;
-        detailFilterDateValue = 'TODAY';
-        detailFilterMemberValue = 'ALL';
 
-        await persistOrdersAndDebts(
-          nextOrders,
-          cloudData.members,
-          [{ id: canonicalMemberId, name: canonicalOrdererName }],
-          { dailyOrderedItems: nextDailyOrdered }
-        );
-        await writeCloudPath('dailyActiveDateIso', isoToday, { skipRender: true });
+        const mutationTs = Date.now();
+        localDailyOrderedMutationAt = mutationTs;
+        cloudData.dailyOrderedItems = nextDailyOrdered;
+        cloudData._hasDailyNode = true;
+
+        saveLocalBackupSnapshot();
+        broadcastSnapshotToPeers();
+        renderUI();
+
+        await Promise.all([
+          writeCloudPath('dailyOrderedItems', nextDailyOrdered, { skipRender: true }),
+          writeCloudPath('_dailyOrderedTs', mutationTs, { skipRender: true }),
+          writeCloudPath('dailyActiveDateIso', isoToday, { skipRender: true }),
+          writeCloudPath('dailyClearedDateIso', '', { skipRender: true })
+        ]);
 
         // Khóa điều hướng Tab: tuyệt đối giữ nguyên tab hiện tại (không tự động chuyển tab), cập nhật ngay bảng "Các món đã đặt", Công nợ, Chi tiết & Tổng hợp
         const stayView = sanitizeViewName(sessionState.currentView || 'menu');
@@ -3596,7 +3612,7 @@
           if (sessionState.currentView === 'detail') renderDetailView();
         }, 4500);
 
-        showToast(`Đã xác nhận đặt ${formatVND(addedAmount)} cho ${canonicalOrdererName} & cập nhật Công nợ, Chi tiết, Tổng hợp!`);
+        showToast(`Đã đặt ${formatVND(addedAmount)} cho ${canonicalOrdererName} (chờ Admin xác nhận công nợ)!`);
       });
     }
 
@@ -3612,20 +3628,24 @@
     }
 
     function getCurrentDayOrdersForSummary() {
-      const allOrders = cloudData.orders || [];
-      if (!allOrders.length) return { orders: [], targetIso: getTodayIsoDateVN(), displayDate: formatIsoDateToVN(getTodayIsoDateVN()) };
       const todayIso = getTodayIsoDateVN();
+      const dailyList = getUnifiedDailyOrderedList();
+      if (dailyList.length > 0) {
+        return { orders: dailyList, targetIso: todayIso, displayDate: formatIsoDateToVN(todayIso), isFromDaily: true };
+      }
+      const allOrders = cloudData.orders || [];
+      if (!allOrders.length) return { orders: [], targetIso: todayIso, displayDate: formatIsoDateToVN(todayIso), isFromDaily: false };
       const todayOrders = allOrders.filter(o => {
         const d = getOrderIsoDateVN(o);
         return !d || d === todayIso;
       });
       if (todayOrders.length > 0) {
-        return { orders: todayOrders, targetIso: todayIso, displayDate: formatIsoDateToVN(todayIso) };
+        return { orders: todayOrders, targetIso: todayIso, displayDate: formatIsoDateToVN(todayIso), isFromDaily: false };
       }
       const validDates = allOrders.map(getOrderIsoDateVN).filter(Boolean).sort();
       const latestIso = validDates.length ? validDates[validDates.length - 1] : todayIso;
       const latestOrders = allOrders.filter(o => getOrderIsoDateVN(o) === latestIso);
-      return { orders: latestOrders, targetIso: latestIso, displayDate: formatIsoDateToVN(latestIso) };
+      return { orders: latestOrders, targetIso: latestIso, displayDate: formatIsoDateToVN(latestIso), isFromDaily: false };
     }
 
     function openKitchenSummaryModal(isLiveUpdate = false) {
@@ -3743,10 +3763,21 @@
         if (!ok) return;
         draftSelection = {};
         cloudData.menuItems = [];
+        if (!Array.isArray(cloudData.dailyOrderedItems)) cloudData.dailyOrderedItems = [];
+        if (!Array.isArray(cloudData.orders)) cloudData.orders = [];
+        // Đảm bảo cờ xóa danh sách ngày không khóa việc hiển thị món mới đặt sau khi dọn thực đơn
+        dailyClearedDateIso = '';
+        cloudData.dailyClearedDateIso = '';
+        cloudData.dailyActiveDateIso = getTodayIsoDateVN();
         saveLocalBackupSnapshot();
         broadcastSnapshotToPeers();
         renderUI();
-        await writeCloudPath('menuItems', []);
+        await Promise.all([
+          writeCloudPath('menuItems', [], { skipRender: true }),
+          writeCloudPath('dailyClearedDateIso', '', { skipRender: true }),
+          writeCloudPath('dailyActiveDateIso', cloudData.dailyActiveDateIso, { skipRender: true })
+        ]);
+        renderUI();
         showToast('Đã xóa toàn bộ thực đơn trong ngày (lịch sử & công nợ giữ nguyên 100%)!');
       });
     }
@@ -4303,6 +4334,22 @@
       const totalQty = orders.reduce((s, o) => s + (Number(o.qty) || 1), 0);
       const totalAmount = orders.reduce((s, o) => s + getOrderLineTotal(o), 0);
       setText('summaryTotalText', `Ngày ${displayDate} · ${totalQty} phần · ${formatVND(totalAmount)}`);
+      const canAdmin = hasAdmin();
+      const confirmBtn = $('btnConfirmSummaryDebt');
+      if (confirmBtn) {
+        setHidden('btnConfirmSummaryDebt', !canAdmin);
+        const existingOrderIds = new Set((cloudData.orders || []).map(o => String(o.id)));
+        const unconfirmedCount = getUnifiedDailyOrderedList().filter(o => !o.debtConfirmed && !existingOrderIds.has(String(o.id))).length;
+        if (unconfirmedCount > 0) {
+          confirmBtn.textContent = `✅ Xác nhận công nợ (${unconfirmedCount})`;
+          confirmBtn.classList.remove('bg-slate-400', 'hover:bg-slate-400');
+          confirmBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        } else {
+          confirmBtn.textContent = '✅ Đã chốt công nợ';
+          confirmBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          confirmBtn.classList.add('bg-slate-400', 'hover:bg-slate-500');
+        }
+      }
 
       if (!orders.length) {
         setHtml('summaryOrdersTableBody', `<tr><td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">Chưa có đơn đặt món nào trong ngày (${escapeHtml(displayDate)}).</td></tr>`);
@@ -4328,6 +4375,50 @@
         <td class="py-3 px-3.5 text-center text-blue-800 summary-qty-col"><span class="summary-qty-val">${totalQty}</span></td>
         <td class="py-3 px-3.5 text-right text-rose-700 text-sm sm:text-base">${formatVND(totalAmount)}</td>
       </tr>`);
+    }
+
+
+    async function confirmSummaryDebtToLedger() {
+      return runGuardedAction('confirmSummaryDebtToLedger', 600, async () => {
+        if (!hasAdmin()) return alert('Chỉ Admin mới có quyền xác nhận công nợ!');
+        const dailyList = getUnifiedDailyOrderedList();
+        if (!dailyList.length) {
+          return showToast('Không có đơn đặt món nào trong bảng Tổng hợp để chốt công nợ.');
+        }
+        const existingOrderIds = new Set((cloudData.orders || []).map(o => String(o.id)));
+        const unconfirmedItems = dailyList.filter(o => !o.debtConfirmed && !existingOrderIds.has(String(o.id)));
+        if (!unconfirmedItems.length) {
+          return showToast('Tất cả các đơn hiện tại trong bảng Tổng hợp đã được chốt công nợ rồi (không cộng trùng).');
+        }
+        const totalToAdd = unconfirmedItems.reduce((s, o) => s + getOrderLineTotal(o), 0);
+        const ok = await showCustomConfirm(
+          `Xác nhận chốt công nợ cho ${unconfirmedItems.length} đơn mới (tổng ${formatVND(totalToAdd)})?
+
+Số tiền sẽ được cộng dồn vào mục Công nợ và lưu vào mục Chi tiết.`,
+          { title: 'Xác nhận công nợ', confirmText: 'Chốt công nợ' }
+        );
+        if (!ok) return;
+
+        const nextOrders = [...(cloudData.orders || [])];
+        const unconfirmedIdSet = new Set(unconfirmedItems.map(o => String(o.id)));
+        const extraMembers = [];
+        unconfirmedItems.forEach(item => {
+          const cleanItem = { ...item, debtConfirmed: true };
+          nextOrders.push(cleanItem);
+          extraMembers.push({ id: item.memberId || '', name: item.memberName });
+        });
+
+        const nextDailyOrdered = dailyList.map(item =>
+          unconfirmedIdSet.has(String(item.id)) || existingOrderIds.has(String(item.id))
+            ? { ...item, debtConfirmed: true }
+            : { ...item }
+        );
+
+        await persistOrdersAndDebts(nextOrders, cloudData.members, extraMembers, {
+          dailyOrderedItems: nextDailyOrdered
+        });
+        showToast(`Đã chốt công nợ thành công cho ${unconfirmedItems.length} đơn (${formatVND(totalToAdd)})!`);
+      });
     }
 
     function renderQdNameCombobox(filterQuery = '') {
@@ -6144,6 +6235,7 @@
         await deleteDailyOrderedDisplayItem(btn.dataset.dailyId);
       });
       $('btnOpenKitchenModal')?.addEventListener('click', () => openKitchenSummaryModal(false));
+      $('btnConfirmSummaryDebt')?.addEventListener('click', confirmSummaryDebtToLedger);
       $('btnCopyKitchenSummary')?.addEventListener('click', async () => {
         if (!lastKitchenSummaryText) return showToast('Chưa có dữ liệu tổng hợp nhà bếp!');
         try { await navigator.clipboard.writeText(lastKitchenSummaryText); showToast('Đã copy danh sách gửi nhà bếp!'); } catch (e) { alert(lastKitchenSummaryText); }
