@@ -286,6 +286,32 @@
       text-align: center !important;
     }
 
+    /* Dedicated Debt Confirmation Modal (Admin - Xác nhận công nợ) */
+    #debtConfirmBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 100003;
+    }
+    #debtConfirmDialog {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 100004;
+      width: min(92vw, 380px);
+      max-width: 380px;
+      background: #ffffff;
+      border: 2px solid #0d6efd;
+      border-radius: 12px;
+      box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(13, 110, 253, 0.12);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
     /* Custom Delete Confirmation Modal (System-wide) */
     #customConfirmBackdrop {
       position: fixed;
@@ -1240,6 +1266,21 @@
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button type="button" id="btnCustomConfirmCancel" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">Hủy</button>
         <button type="button" id="btnCustomConfirmOk" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer">Xác nhận xóa</button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL XÁC NHẬN CÔNG NỢ RIÊNG (ADMIN) -->
+  <div id="debtConfirmModalWrapper" class="hidden" role="dialog" aria-modal="true" aria-labelledby="debtConfirmTitle">
+    <div id="debtConfirmBackdrop"></div>
+    <div id="debtConfirmDialog">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-blue-50 border border-blue-200 text-[#0d6efd] flex items-center justify-center text-lg shrink-0">✅</div>
+        <h4 id="debtConfirmTitle" class="text-base font-extrabold text-slate-900">Xác nhận công nợ</h4>
+      </div>
+      <p id="debtConfirmMessage" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">Bạn có chắc chắn muốn xác nhận công nợ cho các đơn hiện tại không?</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="btnDebtConfirmCancel" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">Hủy</button>
+        <button type="button" id="btnDebtConfirmOk" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-blue-100 shadow-xs transition cursor-pointer" style="color: #93c5fd;">Xác nhận</button>
       </div>
     </div>
   </div>
@@ -4378,6 +4419,32 @@
     }
 
 
+    let activeDebtConfirmResolver = null;
+    function closeDebtConfirmModal(result) {
+      const wrap = $('debtConfirmModalWrapper');
+      if (wrap) wrap.classList.add('hidden');
+      if (typeof activeDebtConfirmResolver === 'function') {
+        const resolve = activeDebtConfirmResolver;
+        activeDebtConfirmResolver = null;
+        resolve(Boolean(result));
+      }
+    }
+
+    function showDebtConfirmModal(message) {
+      return new Promise(resolve => {
+        if (typeof activeDebtConfirmResolver === 'function') {
+          activeDebtConfirmResolver(false);
+        }
+        activeDebtConfirmResolver = resolve;
+        const wrap = $('debtConfirmModalWrapper');
+        const msgEl = $('debtConfirmMessage');
+        const okBtn = $('btnDebtConfirmOk');
+        if (msgEl) msgEl.textContent = String(message || 'Bạn có chắc chắn muốn xác nhận công nợ không?');
+        if (wrap) wrap.classList.remove('hidden');
+        setTimeout(() => okBtn?.focus(), 20);
+      });
+    }
+
     async function confirmSummaryDebtToLedger() {
       return runGuardedAction('confirmSummaryDebtToLedger', 600, async () => {
         if (!hasAdmin()) return alert('Chỉ Admin mới có quyền xác nhận công nợ!');
@@ -4391,11 +4458,8 @@
           return showToast('Tất cả các đơn hiện tại trong bảng Tổng hợp đã được chốt công nợ rồi (không cộng trùng).');
         }
         const totalToAdd = unconfirmedItems.reduce((s, o) => s + getOrderLineTotal(o), 0);
-        const ok = await showCustomConfirm(
-          `Xác nhận chốt công nợ cho ${unconfirmedItems.length} đơn mới (tổng ${formatVND(totalToAdd)})?
-
-Số tiền sẽ được cộng dồn vào mục Công nợ và lưu vào mục Chi tiết.`,
-          { title: 'Xác nhận công nợ', confirmText: 'Chốt công nợ' }
+        const ok = await showDebtConfirmModal(
+          `Xác nhận chốt công nợ cho ${unconfirmedItems.length} đơn mới (tổng ${formatVND(totalToAdd)})?\n\nSố tiền sẽ được cộng dồn vào mục Công nợ và lưu vào mục Chi tiết.`
         );
         if (!ok) return;
 
@@ -6307,8 +6371,17 @@ Số tiền sẽ được cộng dồn vào mục Công nợ và lưu vào mục
       $('btnCustomConfirmCancel')?.addEventListener('click', () => closeCustomConfirm(false));
       $('customConfirmBackdrop')?.addEventListener('click', () => closeCustomConfirm(false));
 
+      $('btnDebtConfirmOk')?.addEventListener('click', () => closeDebtConfirmModal(true));
+      $('btnDebtConfirmCancel')?.addEventListener('click', () => closeDebtConfirmModal(false));
+      $('debtConfirmBackdrop')?.addEventListener('click', () => closeDebtConfirmModal(false));
+
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
+          if ($('debtConfirmModalWrapper') && !$('debtConfirmModalWrapper').classList.contains('hidden')) {
+            e.preventDefault();
+            closeDebtConfirmModal(false);
+            return;
+          }
           if ($('customConfirmWrapper') && !$('customConfirmWrapper').classList.contains('hidden')) {
             e.preventDefault();
             closeCustomConfirm(false);
