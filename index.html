@@ -1314,7 +1314,7 @@
       messagingSenderId: '819060208243',
       appId: '1:819060208243:web:9343c0464772c2b507f006'
     };
-    const APP_VERSION = '2026.12.16.2';
+    const APP_VERSION = '2026.12.17.1';
     const APP_ENV_INFO = (() => {
       try {
         const host = String(window.location?.hostname || '').toLowerCase();
@@ -1679,7 +1679,10 @@
 
     function getActiveOrdererName() {
       if (isMemberLoggedIn()) return cleanDisplayName(sessionState.currentMember);
-      if (hasAdmin()) return cleanDisplayName(sessionState.adminDisplayName || 'Admin') || 'Admin';
+      if (hasAdmin()) {
+        const latestAdminName = cleanDisplayName(cloudData.adminConfig?.displayName || sessionState.adminDisplayName || 'Admin');
+        return latestAdminName || 'Admin';
+      }
       return '';
     }
 
@@ -2314,8 +2317,9 @@
       try {
         const activeRole = hasAdmin() ? 'admin' : (isMemberLoggedIn() ? 'member' : 'guest');
         const activeTab = sanitizeViewName(sessionState.currentView || 'menu');
+        const resolvedAdminName = cleanDisplayName(cloudData.adminConfig?.displayName || sessionState.adminDisplayName || 'Admin') || 'Admin';
         const currentUser = activeRole === 'admin'
-          ? (sessionState.adminDisplayName || 'Admin')
+          ? resolvedAdminName
           : (activeRole === 'member' ? sessionState.currentMember : '');
         const payload = {
           tabId: clientTabId,
@@ -2325,7 +2329,7 @@
           isAdmin: activeRole === 'admin',
           activeTab,
           rememberAdmin: Boolean(sessionState.rememberAdmin),
-          adminDisplayName: sessionState.adminDisplayName || 'Admin',
+          adminDisplayName: resolvedAdminName,
           currentMember: activeRole === 'member' ? sessionState.currentMember : '',
           rememberMe: Boolean(sessionState.rememberMe),
           currentView: activeTab,
@@ -2461,6 +2465,9 @@
       const root = (snapVal && typeof snapVal === 'object') ? snapVal : {};
       const adminConfig = (root.adminConfig && typeof root.adminConfig === 'object') ? root.adminConfig : {};
       sessionState.adminPass = adminConfig.password?.trim() || DEFAULT_ADMIN_PASS;
+      if (adminConfig.displayName && String(adminConfig.displayName).trim()) {
+        sessionState.adminDisplayName = cleanDisplayName(String(adminConfig.displayName).trim()) || 'Admin';
+      }
 
       const defaultNormalPrice = Number(root.priceRules?.normal ?? 40000);
       const parsedSampleDishes = normalizeArrayNode(root.sampleDishes).map(d => typeof d === 'string'
@@ -2492,7 +2499,7 @@
         ? [...(cloudData.dailyOrderedItems || [])]
         : (hasDailyNode
           ? normalizeArrayNode(root.dailyOrderedItems).map(normalizeSingleOrderRecord).filter(o => o.memberName && o.source !== 'zalo')
-          : orders.filter(o => o.source !== 'zalo'));
+          : rawIncomingOrders.filter(o => o.source !== 'zalo'));
 
       const paymentLogs = normalizeArrayNode(root.paymentLogs)
         .filter(l => l && !l._deleted)
@@ -3079,6 +3086,9 @@
       sessionState.currentMember = '';
       sessionState.rememberAdmin = Boolean($('gateAdminRememberCheckbox')?.checked);
       sessionState.adminPass = validPass;
+      if (cloudData.adminConfig?.displayName && String(cloudData.adminConfig.displayName).trim()) {
+        sessionState.adminDisplayName = cleanDisplayName(String(cloudData.adminConfig.displayName).trim()) || 'Admin';
+      }
       sessionState.currentView = 'menu';
       sessionState.adminSubTab = 'members';
       setVal('gateAdminPassInput', '');
@@ -3360,17 +3370,13 @@
       if (activeIso && activeIso !== todayIso) {
         return [];
       }
-      const dailyList = (cloudData.dailyOrderedItems || []).filter(o => o && o.source !== 'zalo');
-      if (dailyList.length > 0) return dailyList;
-      // Nếu Firebase hoặc thao tác cục bộ đã chủ động lưu mảng dailyOrderedItems rỗng (kể cả khi xóa món cuối cùng), tuyệt đối không fallback ngược lại cloudData.orders
-      if (
-        cloudData._hasDailyNode === true ||
-        localDailyOrderedMutationAt > 0 ||
-        dailyClearedDateIso === todayIso ||
-        cloudData.dailyClearedDateIso === todayIso
-      ) {
+      const isExplicitlyClearedToday = (dailyClearedDateIso === todayIso || cloudData.dailyClearedDateIso === todayIso);
+      if (isExplicitlyClearedToday) {
         return [];
       }
+      const dailyList = (cloudData.dailyOrderedItems || []).filter(o => o && o.source !== 'zalo');
+      if (dailyList.length > 0) return dailyList;
+      // Nguồn dữ liệu duy nhất (Single Source of Truth): nếu chưa chủ động xóa sạch trong ngày, luôn đồng bộ từ danh sách orders của ngày hôm nay
       return (cloudData.orders || []).filter(o => {
         if (!o || o.source === 'zalo') return false;
         const d = getOrderIsoDateVN(o);
