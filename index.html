@@ -1099,16 +1099,17 @@
                 <label for="qrAccountNameInput" class="block font-semibold text-slate-700 mb-1">Tên chủ tài khoản</label>
                 <input type="text" id="qrAccountNameInput" autocomplete="off" placeholder="VD: NGO VAN HUNG" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white uppercase text-slate-900" />
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label for="qrAmountInput" class="block font-semibold text-slate-700 mb-1">Số tiền (VNĐ)</label>
-                  <input type="number" id="qrAmountInput" min="0" step="1000" placeholder="40000" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-bold text-rose-600" />
+              <div class="flex items-end gap-2">
+                <div class="w-24 shrink-0">
+                  <label for="qrAmountInput" class="block font-semibold text-slate-700 mb-1 whitespace-nowrap">Số tiền</label>
+                  <input type="number" id="qrAmountInput" min="0" step="1000" placeholder="40000" class="w-full px-2 py-2 rounded-lg border border-slate-300 bg-white font-bold text-rose-600 text-right tabular-nums" />
                 </div>
-                <div>
-                  <label for="qrNoteInput" class="block font-semibold text-slate-700 mb-1">Nội dung CK mặc định</label>
-                  <input type="text" id="qrNoteInput" placeholder="COM TRUA" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-800 uppercase" />
+                <div class="flex-1 min-w-0">
+                  <label for="qrNoteInput" class="block font-semibold text-slate-700 mb-1">Nội dung</label>
+                  <input type="text" id="qrNoteInput" maxlength="50" placeholder="VD: COM TRUA {ten}" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-800 uppercase" />
                 </div>
               </div>
+              <p class="text-[10px] text-slate-500 leading-snug">Hỗ trợ biến động: <code class="px-1 bg-slate-100 rounded">{ten}</code>, <code class="px-1 bg-slate-100 rounded">{sdt}</code>, <code class="px-1 bg-slate-100 rounded">{ma_don}</code>. Tối đa 50 ký tự, tự động đồng bộ sang cả VietQR &amp; Ví MoMo.</p>
               <div id="adminQrSaveGroup" class="pt-1 flex items-center gap-2">
                 <button type="button" id="btnSaveSecureVietQr" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer">💾 Lưu & Đồng bộ VietQR</button>
               </div>
@@ -1130,12 +1131,14 @@
                 <input type="text" id="qrMomoOwnerInput" autocomplete="off" placeholder="Tên hiển thị MoMo" class="w-full px-3 py-2 rounded-lg border border-pink-200 bg-white" />
               </div>
             </div>
-            <div>
-              <label for="qrMomoImageInput" class="block font-semibold text-slate-700 mb-1">Ảnh QR MoMo (Link ảnh hoặc tải file lên)</label>
-              <div class="flex items-center gap-1.5">
-                <input type="text" id="qrMomoImageInput" autocomplete="off" placeholder="Dán link ảnh QR MoMo hoặc chọn file..." class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-pink-200 bg-white text-slate-800" />
-                <label for="qrMomoFileInput" class="px-2.5 py-2 rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold cursor-pointer shrink-0" title="Tải ảnh QR MoMo">📁</label>
-                <input type="file" id="qrMomoFileInput" accept="image/*" class="hidden" />
+            <div class="flex items-end gap-2">
+              <div class="w-24 shrink-0">
+                <label for="qrMomoAmountInput" class="block font-semibold text-slate-700 mb-1 whitespace-nowrap">Số tiền</label>
+                <input type="number" id="qrMomoAmountInput" min="0" step="1000" placeholder="40000" class="w-full px-2 py-2 rounded-lg border border-pink-200 bg-white font-bold text-rose-600 text-right tabular-nums" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <label for="qrMomoNoteInput" class="block font-semibold text-slate-700 mb-1">Nội dung</label>
+                <input type="text" id="qrMomoNoteInput" maxlength="50" placeholder="VD: COM TRUA {ten}" class="w-full px-3 py-2 rounded-lg border border-pink-200 bg-white font-mono text-slate-800 uppercase" />
               </div>
             </div>
             <div id="adminMomoSaveGroup" class="pt-1">
@@ -1185,9 +1188,16 @@
                 <span style="color: #64748B;">Số tiền cần thanh toán:</span>
                 <strong id="qrSummaryAmount" style="color: #DC2626;" class="font-extrabold text-base text-right">0đ</strong>
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 0; gap: 8px;">
-                <span style="color: #64748B;">Nội dung CK:</span>
-                <strong id="qrSummaryNote" class="font-mono text-slate-900 font-extrabold uppercase text-right break-all">COM TRUA</strong>
+              <div style="display: flex; flex-direction: column; gap: 6px; padding: 7px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <label for="qrMemberNoteInputBank" style="color: #64748B;" class="font-semibold">Nội dung CK:</label>
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" id="btnResetBankNote" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 font-bold text-[10px] cursor-pointer" title="Khôi phục nội dung mặc định từ Admin">↺ Mặc định</button>
+                    <button type="button" id="btnCopyBankNote" class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-[10px] cursor-pointer" title="Sao chép nội dung chuyển khoản">📋 Sao chép</button>
+                  </div>
+                </div>
+                <input type="text" id="qrMemberNoteInputBank" maxlength="50" placeholder="Nhập nội dung chuyển khoản..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs text-slate-900 font-bold uppercase focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                <strong id="qrSummaryNote" class="hidden font-mono text-slate-900 font-extrabold uppercase text-right break-all">COM TRUA</strong>
               </div>
             </div>
 
@@ -1232,9 +1242,16 @@
                 <span style="color: #64748B;">Số tiền cần thanh toán:</span>
                 <strong id="qrSummaryMomoAmount" style="color: #DC2626;" class="font-extrabold text-base text-right">0đ</strong>
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 0; gap: 8px;">
-                <span style="color: #64748B;">Nội dung CK:</span>
-                <strong id="qrSummaryMomoNote" class="font-mono text-slate-900 font-extrabold uppercase text-right break-all">COM TRUA</strong>
+              <div style="display: flex; flex-direction: column; gap: 6px; padding: 7px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <label for="qrMemberNoteInputMomo" style="color: #64748B;" class="font-semibold">Nội dung CK:</label>
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" id="btnResetMomoNote" class="px-2 py-0.5 rounded bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 font-bold text-[10px] cursor-pointer" title="Khôi phục nội dung mặc định từ Admin">↺ Mặc định</button>
+                    <button type="button" id="btnCopyMomoNote" class="px-2 py-0.5 rounded bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 font-bold text-[10px] cursor-pointer" title="Sao chép nội dung chuyển khoản">📋 Sao chép</button>
+                  </div>
+                </div>
+                <input type="text" id="qrMemberNoteInputMomo" maxlength="50" placeholder="Nhập nội dung chuyển khoản..." class="w-full px-2.5 py-1.5 rounded-lg border border-pink-200 bg-white font-mono text-xs text-slate-900 font-bold uppercase focus:outline-none focus:ring-2 focus:ring-pink-400" />
+                <strong id="qrSummaryMomoNote" class="hidden font-mono text-slate-900 font-extrabold uppercase text-right break-all">COM TRUA</strong>
               </div>
             </div>
 
@@ -1426,6 +1443,47 @@
     let isSampleDropdownOpen = false;
     let syncState = { status: 'connecting', label: '⏳ Đang kết nối', code: '', message: '', guide: '' };
     let securePaymentVault = { bankCode: 'MB', accountNo: '', accountName: '', defaultNote: 'COM TRUA', momoPhone: '', momoOwner: '', momoQrImage: '' };
+    
+    const DEFAULT_FALLBACK_TRANSFER_NOTE = 'COM TRUA';
+    const MAX_TRANSFER_NOTE_LEN = 50;
+
+    function sanitizeTransferNote(raw, maxLen = MAX_TRANSFER_NOTE_LEN) {
+      let s = String(raw ?? '').trim().replace(/\s+/g, ' ');
+      // Remove control characters and keep Vietnamese/ASCII letters, numbers, spaces, basic punctuation & template braces
+      s = s.replace(/[\u0000-\u001F\u007F<>"'`;]/g, '');
+      if (s.length > maxLen) s = s.slice(0, maxLen).trim();
+      return s;
+    }
+
+    function resolveTransferNoteTemplate(templateStr, ctx = {}) {
+      const base = sanitizeTransferNote(templateStr) || DEFAULT_FALLBACK_TRANSFER_NOTE;
+      const memberName = ctx.memberName ? normalizeText(ctx.memberName).toUpperCase() : '';
+      const phone = ctx.phone ? String(ctx.phone).replace(/[^\d]/g, '') : '';
+      const orderCode = ctx.orderCode ? String(ctx.orderCode).trim() : '';
+      let resolved = base
+        .replace(/\{ten\}/gi, memberName || 'THANH VIEN')
+        .replace(/\{sdt\}/gi, phone || '')
+        .replace(/\{ma_don\}/gi, orderCode || '');
+      resolved = resolved.replace(/\s+/g, ' ').trim();
+      return resolved ? resolved.slice(0, MAX_TRANSFER_NOTE_LEN) : DEFAULT_FALLBACK_TRANSFER_NOTE;
+    }
+
+    function getMemberDefaultTransferNote(memberObj = null) {
+      const rawTpl = sanitizeTransferNote(securePaymentVault.defaultNote) || DEFAULT_FALLBACK_TRANSFER_NOTE;
+      const targetName = memberObj?.name || (isMemberLoggedIn() ? sessionState.currentMember : '');
+      const hasVars = /\{(ten|sdt|ma_don)\}/i.test(rawTpl);
+      if (hasVars) {
+        return resolveTransferNoteTemplate(rawTpl, { memberName: targetName });
+      }
+      if (targetName) {
+        const namePart = normalizeText(targetName).toUpperCase();
+        if (namePart && !rawTpl.toUpperCase().includes(namePart)) {
+          return `${rawTpl} ${namePart}`.slice(0, MAX_TRANSFER_NOTE_LEN).trim();
+        }
+      }
+      return rawTpl;
+    }
+
     let activeQrTab = 'bank';
     let draftSelection = {};
     let selectedDebtIds = new Set();
@@ -2535,8 +2593,9 @@
         ? [...(cloudData.orders || [])]
         : normalizeArrayNode(root.orders).map(normalizeSingleOrderRecord).filter(o => o.memberName);
 
-      // Lưu ý: Firebase Realtime Database tự động xóa key nếu mảng rỗng [], nên kiểm tra thêm _dailyOrderedTs / dailyClearedDateIso / dailyActiveDateIso
-      const hasDailyNode = Object.prototype.hasOwnProperty.call(root, 'dailyOrderedItems')
+      // Lưu ý: Firebase Realtime Database tự động xóa key nếu mảng rỗng [], nên kiểm tra thêm _hasDailyNode / _dailyOrderedTs / dailyClearedDateIso / dailyActiveDateIso
+      const hasDailyNode = Boolean(root._hasDailyNode)
+        || Object.prototype.hasOwnProperty.call(root, 'dailyOrderedItems')
         || Number(root._dailyOrderedTs) > 0
         || Boolean(root.dailyClearedDateIso)
         || Boolean(root.dailyActiveDateIso);
@@ -2758,8 +2817,9 @@
           .filter(d => orderMapById.has(String(d.id)))
           .map(d => ({ ...orderMapById.get(String(d.id)) }));
 
+        // Không tự động nạp ngược các đơn đã chốt trong orders vào "Các món đã đặt" nếu đã làm mới DS hoặc đang dùng _hasDailyNode
         const todayIso = getTodayIsoDateVN();
-        if (dailyClearedDateIso !== todayIso) {
+        if (!cloudData._hasDailyNode && dailyClearedDateIso !== todayIso) {
           syncedOrders.forEach(o => {
             if (o.source === 'web' && getOrderIsoDateVN(o) === todayIso && !existingDailyIds.has(String(o.id))) {
               nextDailyOrdered.push({ ...o });
@@ -3005,14 +3065,19 @@
 
     async function saveSecurePaymentConfig(channelLabel = 'Thanh toán') {
       if (!hasAdmin()) return alert('Chỉ Admin mới có quyền lưu thông tin ngân hàng & MoMo.');
+      const rawDefaultNote = ($('qrNoteInput')?.value !== undefined ? $('qrNoteInput').value : ($('qrMomoNoteInput')?.value !== undefined ? $('qrMomoNoteInput').value : securePaymentVault.defaultNote));
+      const safeDefaultNote = sanitizeTransferNote(rawDefaultNote) || DEFAULT_FALLBACK_TRANSFER_NOTE;
+      if ($('qrNoteInput')) $('qrNoteInput').value = safeDefaultNote;
+      if ($('qrMomoNoteInput')) $('qrMomoNoteInput').value = safeDefaultNote;
       securePaymentVault = {
+        ...securePaymentVault,
         bankCode: ($('qrBankSelect')?.value || securePaymentVault.bankCode || 'MB').trim().toUpperCase(),
-        accountNo: ($('qrAccountInput')?.value || '').trim(),
-        accountName: ($('qrAccountNameInput')?.value || '').trim().toUpperCase(),
-        defaultNote: ($('qrNoteInput')?.value || securePaymentVault.defaultNote || 'COM TRUA').trim().toUpperCase() || 'COM TRUA',
-        momoPhone: ($('qrMomoPhoneInput')?.value || '').trim(),
-        momoOwner: ($('qrMomoOwnerInput')?.value || '').trim(),
-        momoQrImage: ($('qrMomoImageInput')?.value || securePaymentVault.momoQrImage || '').trim()
+        accountNo: ($('qrAccountInput')?.value !== undefined ? $('qrAccountInput').value : (securePaymentVault.accountNo || '')).trim(),
+        accountName: ($('qrAccountNameInput')?.value !== undefined ? $('qrAccountNameInput').value : (securePaymentVault.accountName || '')).trim().toUpperCase(),
+        defaultNote: safeDefaultNote,
+        momoPhone: ($('qrMomoPhoneInput')?.value !== undefined ? $('qrMomoPhoneInput').value : (securePaymentVault.momoPhone || '')).trim(),
+        momoOwner: ($('qrMomoOwnerInput')?.value !== undefined ? $('qrMomoOwnerInput').value : (securePaymentVault.momoOwner || '')).trim(),
+        momoQrImage: ($('qrMomoImageInput')?.value !== undefined ? $('qrMomoImageInput').value : (securePaymentVault.momoQrImage || '')).trim()
       };
       try {
         const encryptedPayload = await encryptCloudPaymentPayload(securePaymentVault);
@@ -3421,9 +3486,12 @@
       if (activeIso && activeIso !== todayIso) {
         return [];
       }
+      // Nếu node dailyOrderedItems đã được quản lý tường minh (kể cả rỗng [] sau khi bấm "Làm mới DS"), tuyệt đối KHÔNG fallback ngược về cloudData.orders
+      if (cloudData._hasDailyNode) {
+        return safeDaily.filter(o => o && o.source !== 'zalo');
+      }
       const dailyList = safeDaily.filter(o => o && o.source !== 'zalo');
       if (dailyList.length > 0) return dailyList;
-      // Nguồn dữ liệu duy nhất (Single Source of Truth): luôn đồng bộ trực tiếp từ danh sách orders của ngày hôm nay
       return safeOrders.filter(o => {
         if (!o || o.source === 'zalo') return false;
         const d = getOrderIsoDateVN(o);
@@ -3572,12 +3640,13 @@
 
         const nowStr = getNowTimeVN();
         const isoToday = getTodayIsoDateVN();
-        // Reset cờ xóa ngày trước khi lấy danh sách gốc để đơn mới luôn được ghi và hiển thị ngay tại "Các món đã đặt"
+        // Lấy danh sách hiện tại TRƯỚC khi reset cờ xóa để không bao giờ khôi phục lại món cũ từ cloudData.orders
+        const baseDaily = getUnifiedDailyOrderedList();
         dailyClearedDateIso = '';
         cloudData.dailyClearedDateIso = '';
         cloudData.dailyActiveDateIso = isoToday;
+        cloudData._hasDailyNode = true;
         const nextOrders = [...(Array.isArray(cloudData.orders) ? cloudData.orders : [])];
-        const baseDaily = getUnifiedDailyOrderedList();
         const nextDailyOrdered = [...baseDaily];
         const newlyAddedIds = new Set();
         let addedAmount = 0;
@@ -3629,6 +3698,7 @@
 
         await Promise.all([
           writeCloudPath('dailyOrderedItems', nextDailyOrdered, { skipRender: true }),
+          writeCloudPath('_hasDailyNode', true, { skipRender: true }),
           writeCloudPath('_dailyOrderedTs', mutationTs, { skipRender: true }),
           writeCloudPath('dailyActiveDateIso', isoToday, { skipRender: true }),
           writeCloudPath('dailyClearedDateIso', '', { skipRender: true })
@@ -3785,6 +3855,7 @@
         }
         await Promise.all([
           writeCloudPath('dailyOrderedItems', [], { skipRender: true }),
+          writeCloudPath('_hasDailyNode', true, { skipRender: true }),
           writeCloudPath('_dailyOrderedTs', mutationTs, { skipRender: true }),
           writeCloudPath('dailyActiveDateIso', todayIso, { skipRender: true }),
           writeCloudPath('dailyClearedDateIso', todayIso, { skipRender: true })
@@ -3934,7 +4005,7 @@
         }).join(''));
     }
 
-    async function handleMemberConfirmTransfer(memberId) {
+    async function handleMemberConfirmTransfer(memberId, actualNoteOverride = '') {
       return runGuardedAction(`confirmCk:${memberId}`, 500, async () => {
         if (!validateCurrentMemberAccess()) return renderUI();
         if (!isMemberLoggedIn()) return alert('Vui lòng đăng nhập tài khoản Thành viên!');
@@ -3951,12 +4022,13 @@
 
         const confirmerName = cleanDisplayName(sessionState.currentMember) || mem.name;
         const nowTime = getNowTimeVN();
+        const actualNote = sanitizeTransferNote(actualNoteOverride) || '-';
         const newPendingLog = {
           id: uid('pay'),
           memberId: String(mem.id),
           memberName: mem.name,
           amount: currentDebt,
-          note: '-',
+          note: actualNote,
           confirmedBy: confirmerName,
           status: 'pending',
           time: nowTime
@@ -5802,7 +5874,10 @@
       const acc = (canAdmin ? ($('qrAccountInput')?.value || securePaymentVault.accountNo || '') : (securePaymentVault.accountNo || '')).trim();
       const name = (canAdmin ? ($('qrAccountNameInput')?.value || securePaymentVault.accountName || '') : (securePaymentVault.accountName || '')).trim().toUpperCase();
       const amt = Math.max(0, Number($('qrAmountInput')?.value) || 0);
-      const note = (($('qrNoteInput')?.value || '').trim() || securePaymentVault.defaultNote || 'COM TRUA').trim().toUpperCase();
+      const memberEditedNote = activeQrTab === 'momo'
+        ? ($('qrMemberNoteInputMomo')?.value || '')
+        : ($('qrMemberNoteInputBank')?.value || '');
+      const note = (sanitizeTransferNote(memberEditedNote) || sanitizeTransferNote($('qrNoteInput')?.value) || sanitizeTransferNote(securePaymentVault.defaultNote) || DEFAULT_FALLBACK_TRANSFER_NOTE).toUpperCase();
       const momoPhone = (canAdmin ? ($('qrMomoPhoneInput')?.value || securePaymentVault.momoPhone || '') : (securePaymentVault.momoPhone || '')).trim();
       const momoOwner = (canAdmin ? ($('qrMomoOwnerInput')?.value || securePaymentVault.momoOwner || '') : (securePaymentVault.momoOwner || '')).trim();
       const momoImgRaw = (canAdmin ? ($('qrMomoImageInput')?.value || securePaymentVault.momoQrImage || '') : (securePaymentVault.momoQrImage || '')).trim();
@@ -5983,8 +6058,20 @@
         defaultAmount = Number(cloudData.priceRules?.normal) || 40000;
       }
 
+      const resolvedMemberNote = opts.member
+        ? getMemberDefaultTransferNote(opts.member)
+        : (selectedDebtIds.size === 1
+          ? getMemberDefaultTransferNote(cloudData.members.find(m => selectedDebtIds.has(m.id)))
+          : (isMemberLoggedIn()
+            ? getMemberDefaultTransferNote(findMemberByFlexibleName(sessionState.currentMember))
+            : (sanitizeTransferNote(securePaymentVault.defaultNote) || DEFAULT_FALLBACK_TRANSFER_NOTE)));
+      const safeDefNoteOpen = sanitizeTransferNote(securePaymentVault.defaultNote) || DEFAULT_FALLBACK_TRANSFER_NOTE;
       setVal('qrAmountInput', defaultAmount);
-      setVal('qrNoteInput', defaultNote);
+      setVal('qrMomoAmountInput', defaultAmount);
+      setVal('qrNoteInput', safeDefNoteOpen);
+      setVal('qrMomoNoteInput', safeDefNoteOpen);
+      setVal('qrMemberNoteInputBank', resolvedMemberNote);
+      setVal('qrMemberNoteInputMomo', resolvedMemberNote);
       openModal('qrModal');
       setActiveQrTab(opts.preferredTab || 'bank');
     }
@@ -6002,8 +6089,12 @@
           if (qrTargetMemberId && String(qrTargetMemberId) !== String(curMem.id)) {
             return alert('Bạn chỉ có thể xác nhận thanh toán cho chính mình!');
           }
+          const liveNote = activeQrTab === 'momo'
+            ? ($('qrMemberNoteInputMomo')?.value || '')
+            : ($('qrMemberNoteInputBank')?.value || '');
+          const finalMemberNote = sanitizeTransferNote(liveNote) || getMemberDefaultTransferNote(curMem);
           closeModal('qrModal');
-          await handleMemberConfirmTransfer(curMem.id);
+          await handleMemberConfirmTransfer(curMem.id, finalMemberNote);
           return;
         }
 
@@ -6029,7 +6120,10 @@
           payerName = entered.trim();
         }
         const channelText = activeQrTab === 'momo' ? 'Ví MoMo' : 'VietQR';
-        const noteVal = (($('qrNoteInput')?.value || '').trim() || `Thanh toán qua ${channelText}`);
+        const liveNoteAdmin = activeQrTab === 'momo'
+          ? ($('qrMemberNoteInputMomo')?.value || '')
+          : ($('qrMemberNoteInputBank')?.value || '');
+        const noteVal = (sanitizeTransferNote(liveNoteAdmin) || sanitizeTransferNote($('qrNoteInput')?.value) || `Thanh toán qua ${channelText}`);
         qrTargetMemberId = null;
         closeModal('qrModal');
         await recordPaymentTransaction(payerName, amt, noteVal);
@@ -6673,13 +6767,59 @@
         };
         reader.readAsDataURL(file);
       });
-      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrAmountInput', 'qrNoteInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput', 'qrMomoImageInput'].forEach(id => {
+      const syncAdminAmountInputs = (val) => {
+        if ($('qrAmountInput') && $('qrAmountInput').value !== val) $('qrAmountInput').value = val;
+        if ($('qrMomoAmountInput') && $('qrMomoAmountInput').value !== val) $('qrMomoAmountInput').value = val;
+        updateVietQrPreview();
+      };
+      const syncAdminNoteInputs = (val) => {
+        if ($('qrNoteInput') && $('qrNoteInput').value !== val) $('qrNoteInput').value = val;
+        if ($('qrMomoNoteInput') && $('qrMomoNoteInput').value !== val) $('qrMomoNoteInput').value = val;
+        updateVietQrPreview();
+      };
+      $('qrAmountInput')?.addEventListener('input', e => syncAdminAmountInputs(e.target.value));
+      $('qrMomoAmountInput')?.addEventListener('input', e => syncAdminAmountInputs(e.target.value));
+      $('qrNoteInput')?.addEventListener('input', e => syncAdminNoteInputs(e.target.value));
+      $('qrMomoNoteInput')?.addEventListener('input', e => syncAdminNoteInputs(e.target.value));
+      ['qrBankSelect', 'qrAccountInput', 'qrAccountNameInput', 'qrMomoPhoneInput', 'qrMomoOwnerInput'].forEach(id => {
         $(id)?.addEventListener('input', updateVietQrPreview);
         $(id)?.addEventListener('change', updateVietQrPreview);
       });
       $('btnSaveSecureVietQr')?.addEventListener('click', () => saveSecurePaymentConfig('VietQR'));
       $('btnSaveSecureMomo')?.addEventListener('click', () => saveSecurePaymentConfig('Ví MoMo'));
       $('btnConfirmQrMomoPayment')?.addEventListener('click', confirmQrOrMomoPayment);
+      const syncMemberNoteInputs = (sourceVal) => {
+        const val = String(sourceVal ?? '');
+        if ($('qrMemberNoteInputBank') && $('qrMemberNoteInputBank').value !== val) $('qrMemberNoteInputBank').value = val;
+        if ($('qrMemberNoteInputMomo') && $('qrMemberNoteInputMomo').value !== val) $('qrMemberNoteInputMomo').value = val;
+        updateVietQrPreview();
+      };
+      $('qrMemberNoteInputBank')?.addEventListener('input', e => syncMemberNoteInputs(e.target.value));
+      $('qrMemberNoteInputMomo')?.addEventListener('input', e => syncMemberNoteInputs(e.target.value));
+
+      const resetMemberNoteToDefault = () => {
+        const targetMem = qrTargetMemberId
+          ? cloudData.members.find(m => String(m.id) === String(qrTargetMemberId))
+          : (isMemberLoggedIn() ? findMemberByFlexibleName(sessionState.currentMember) : null);
+        const defNote = getMemberDefaultTransferNote(targetMem);
+        syncMemberNoteInputs(defNote);
+        showToast('Đã khôi phục nội dung chuyển khoản mặc định!');
+      };
+      $('btnResetBankNote')?.addEventListener('click', resetMemberNoteToDefault);
+      $('btnResetMomoNote')?.addEventListener('click', resetMemberNoteToDefault);
+
+      const copyMemberNote = async (inputId) => {
+        const txt = sanitizeTransferNote($(inputId)?.value) || sanitizeTransferNote(securePaymentVault.defaultNote) || DEFAULT_FALLBACK_TRANSFER_NOTE;
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast(`Đã sao chép nội dung CK: ${txt}`);
+        } catch (e) {
+          alert(txt);
+        }
+      };
+      $('btnCopyBankNote')?.addEventListener('click', () => copyMemberNote('qrMemberNoteInputBank'));
+      $('btnCopyMomoNote')?.addEventListener('click', () => copyMemberNote('qrMemberNoteInputMomo'));
+
       $('btnCopyBankAccount')?.addEventListener('click', async () => {
         const bankAcc = (($('qrAccountInput')?.value || securePaymentVault.accountNo || '').trim());
         if (!bankAcc) return showToast('Chưa có số tài khoản ngân hàng để sao chép!');
